@@ -1,7 +1,7 @@
 # Smart Holiday app: design brief (first draft, for review)
 
 Status: **graphic mockups only, waiting for comments before full development.**
-Live screens: https://claude.ai/artifact/EDtqELr1dGiKx6huWqzugT (sources in `design/screens/`).
+Live screens: https://claude.ai/artifact/EDtqELr1dGiKx6huWqzugT (sources in `design/screens/`, PNG captures in `design/captures/`).
 
 ## What the app is
 
@@ -22,6 +22,7 @@ Nestiy as the guide, in a clean, card-based layout similar to the reference scre
 | My trips | Trips tab, upcoming trip card on Explore |
 | My travel globe: visited / planned countries, flight arcs, "I went", share picture + link | 7 · My travel globe |
 | One Nestiy account, Google sign-in, plans & billing | 1 · Welcome, 8 · Profile & sync |
+| Travel Bag (website v57/v58): per trip, groups per traveller or "Shared" holding PDFs, photos, links and notes; search across and within groups; rename / move; storage shared with Smart Office (free 10 MB) | 9 · Travel Bag, 10 · Bag group, 11 · Add to bag ("Travel Bag" button on 5 · Trip plan). The app adds "Scan with camera" |
 
 ## One account, app and web
 
@@ -32,7 +33,7 @@ Same approach the Smart Office app already uses (see WebSite `README.md`):
 - It sends `X-Nestiy-Client: smart-holiday-app`; login returns a `token`, sent back as `X-Nestiy-Token`.
 - Trips, checklist ticks, "I went" and the globe are stored on the server (`trips` table and
   `holiday.php` actions: `plan`, `step`, `job`, `list`, `get`, `checklist`, `visited`, `share_map`,
-  `unshare_map`, `delete`), so work started in the app continues on nestiy.com and back.
+  `unshare_map`, `delete`) and the Travel Bag (`bag.php`, `bag_groups` / `bag_items`), so work started in the app continues on nestiy.com and back.
 - A plan started in the app keeps running on the server; it appears in My trips on both.
 - Plan limits are checked by the server, so they are the same everywhere. Plans are bought on the website.
 - Saves send the last-known `updatedAt`; if the trip changed elsewhere the server answers 409 and the
@@ -44,7 +45,7 @@ Same approach the Smart Office app already uses (see WebSite `README.md`):
 - **Nestiy** (from `brand/NESTIY_CHARACTER.md`) appears beside content, never instead of the
   official green house logo. Poses used: hello (welcome), front (avatar, search), talking (Ask
   Nestiy), idea (form tip), thinking (loading), celebrate (plan ready), wink (checklist progress),
-  flying (globe), sleeping (empty states), oops (errors).
+  flying (globe), travel (Travel Bag), sleeping (empty states), oops (errors).
 - Font: Nunito (rounded, friendly; matches the website's headings).
 - Large rounded cards (22–32 px radius), soft shadows, pill buttons and chips, simple stroke icons,
   big touch targets (44 px+), bottom tab bar: Explore · Trips · **Plan** (raised button) · Globe · Profile.
