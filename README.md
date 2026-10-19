@@ -67,10 +67,9 @@ removes everything.
    token is addressed to it, which is what keeps the accounts shared. Google ties each phone
    client to one app ID, so add two new clients to that project (Smart Office's are for
    `com.nestiy.smartoffice` and can't be reused):
-   - create an **iOS** OAuth client for `com.nestiy.smartholiday`, put its client ID in
-     `ios/Runner/Info.plist` (`GIDClientID`) and its reversed client ID in `CFBundleURLSchemes`,
-     and build with `--dart-define=GOOGLE_IOS_CLIENT_ID=…` (until then the Google button is hidden
-     on iPhone);
+   - **iOS**: done. The iOS client for `com.nestiy.smartholiday` is in `ios/Runner/Info.plist`
+     (`GIDClientID` and its reversed form in `CFBundleURLSchemes`) and `AppConfig.googleIosClientId`;
+     change all three together;
    - create an **Android** OAuth client for `com.nestiy.smartholiday` with the SHA-1 of your
      upload and Play signing keys.
 5. **Sign in with Apple**: enable it for the bundle ID in Apple Developer > Identifiers (the

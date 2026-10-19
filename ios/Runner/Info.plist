@@ -30,7 +30,22 @@
 		<string>Smart Holiday opens your photo library when you add a photo to your Travel Bag.</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
-		<key>LSRequiresIPhoneOS</key>
+		<!-- Sign in with Google: the iOS OAuth client ID from Google Cloud (same project as the website's
+	     client ID) and its reversed form as a URL scheme. Keep in step with AppConfig.googleIosClientId. -->
+	<key>GIDClientID</key>
+	<string>599386397163-ab12378vfr3j4frss69prtcpmnj04hnv.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.599386397163-ab12378vfr3j4frss69prtcpmnj04hnv</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>
 		<dict>

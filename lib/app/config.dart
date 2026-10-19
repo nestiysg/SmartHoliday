@@ -27,9 +27,9 @@ class AppConfig {
   static const bool showWebUpgradeLink = bool.fromEnvironment('WEB_UPGRADE_LINK', defaultValue: true);
 
   /// The iOS OAuth client ID from Google Cloud (same project as the website's Google client
-  /// ID). It must match `GIDClientID` and the URL scheme in ios/Runner/Info.plist. Until it is
-  /// set, the Google button is hidden on iOS.
-  static const String googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+  /// ID), for com.nestiy.smartholiday. It must match `GIDClientID` and the URL scheme in
+  /// ios/Runner/Info.plist; change all three together.
+  static const String googleIosClientId = '599386397163-ab12378vfr3j4frss69prtcpmnj04hnv.apps.googleusercontent.com';
 
   static bool get googleSignInAvailable => !Platform.isIOS || googleIosClientId.isNotEmpty;
 
