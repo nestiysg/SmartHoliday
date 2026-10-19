@@ -31,6 +31,10 @@ class AppConfig {
   /// ios/Runner/Info.plist; change all three together.
   static const String googleIosClientId = '599386397163-ab12378vfr3j4frss69prtcpmnj04hnv.apps.googleusercontent.com';
 
+  // Android needs no client ID in the app: Google matches the package name and signing key's
+  // SHA-1 to the Android OAuth client (599386397163-36d86qcctqmk8e4abeqg157kjh08ub76) in the
+  // same Google Cloud project.
+
   static bool get googleSignInAvailable => !Platform.isIOS || googleIosClientId.isNotEmpty;
 
   /// Sign in with Apple is offered on iPhone / iPad only.

@@ -70,8 +70,12 @@ removes everything.
    - **iOS**: done. The iOS client for `com.nestiy.smartholiday` is in `ios/Runner/Info.plist`
      (`GIDClientID` and its reversed form in `CFBundleURLSchemes`) and `AppConfig.googleIosClientId`;
      change all three together;
-   - create an **Android** OAuth client for `com.nestiy.smartholiday` with the SHA-1 of your
-     upload and Play signing keys.
+   - **Android**: done. The Android client is
+     `599386397163-36d86qcctqmk8e4abeqg157kjh08ub76.apps.googleusercontent.com`. The app never sends
+     it: Google recognises the app by its package name and signing key, so that client must list
+     the SHA-1 of every key that signs the app (the upload key and Google Play's app signing key,
+     plus your debug key for testing). Add another Android client in the same project for each
+     extra key if needed.
 5. **Sign in with Apple**: enable it for the bundle ID in Apple Developer > Identifiers (the
    entitlement file is already set up).
 6. **Android signing**: create `android/key.properties` (not committed) and a release signing
