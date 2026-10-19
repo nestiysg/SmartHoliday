@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Holiday – Nestiy is planning</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: {{t.heroBg}}; color: {{t.text}}; font-family: Nunito, ui-rounded, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center">
+  <div style="position: absolute; left: 50px; top: 90px; width: 6px; height: 6px; border-radius: 50%; background: {{t.star}}"></div>
+  <div style="position: absolute; right: 70px; top: 70px; width: 4px; height: 4px; border-radius: 50%; background: {{t.star}}"></div>
+  <div style="position: absolute; right: 44px; top: 250px; width: 5px; height: 5px; border-radius: 50%; background: {{t.star}}"></div>
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="position: absolute; left: 64px; top: 200px" fill="{{t.star}}"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/></svg>
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" style="position: absolute; right: 84px; top: 150px" fill="{{t.star}}"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/></svg>
+
+  <img src="/_blob/f7b046542dba2853871b5af2058c52fe" alt="Nestiy thinking" style="width: 250px; height: 250px; margin-top: 40px">
+  <h1 style="margin: 4px 0 0; font-size: 26px; font-weight: 900; letter-spacing: -0.4px">Nestiy is planning your trip…</h1>
+  <p style="margin: 6px 0 0; font-size: 15px; font-weight: 700; color: {{t.muted}}">Tokyo &amp; Kyoto · 7 days · 2 travellers</p>
+
+  <div style="margin-top: 20px; width: 310px; height: 12px; border-radius: 999px; background: {{t.surface}}; overflow: hidden">
+    <div style="width: 62%; height: 100%; border-radius: 999px; background: {{t.primary}}"></div>
+  </div>
+  <span style="margin-top: 6px; font-size: 13px; font-weight: 800; color: {{t.muted}}">Step 3 of 4 · about 40 seconds left</span>
+
+  <ol style="list-style: none; margin: 18px 0 0; padding: 8px 18px; width: 350px; box-sizing: border-box; border-radius: 26px; background: {{t.surface}}; box-shadow: {{t.shadow}}">
+    <li style="height: 52px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid {{t.border}}">
+      <span style="width: 30px; height: 30px; border-radius: 50%; background: {{t.mint}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.mintText}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+      <span style="flex: 1; font-size: 15px; font-weight: 800">Flights &amp; hotels for your dates</span>
+    </li>
+    <li style="height: 52px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid {{t.border}}">
+      <span style="width: 30px; height: 30px; border-radius: 50%; background: {{t.mint}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.mintText}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+      <span style="flex: 1; font-size: 15px; font-weight: 800">Day-by-day plan &amp; local events</span>
+    </li>
+    <li style="height: 52px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid {{t.border}}">
+      <span style="width: 30px; height: 30px; border-radius: 50%; border: 3px solid {{t.peach}}; border-top-color: {{t.primary}}; box-sizing: border-box"></span>
+      <span style="flex: 1; font-size: 15px; font-weight: 900">Visa &amp; entry rules for Singaporeans</span>
+    </li>
+    <li style="height: 52px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 30px; height: 30px; border-radius: 50%; background: {{t.surface2}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: {{t.muted}}">4</span>
+      <span style="flex: 1; font-size: 15px; font-weight: 800; color: {{t.muted}}">Costs &amp; packing checklist</span>
+    </li>
+  </ol>
+
+  <div style="margin-top: 14px; width: 350px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: {{t.surface}}; display: flex; gap: 10px; align-items: center">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{t.skyText}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
+    <span style="font-size: 13px; font-weight: 700; line-height: 1.35; color: {{t.muted}}">You can leave. We’ll let you know when it’s ready, and it’ll be in My trips here and on nestiy.com.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+const THEMES = {
+  light: { bg: '#F6F7FB', surface: '#FFFFFF', surface2: '#EFF1F8', text: '#1C2340', muted: '#5B6280', border: '#E3E6F0', primary: '#D45F57', onPrimary: '#FFFFFF', accent: '#C24E47', peach: '#FDEBD9', sky: '#E6F2FB', skyText: '#2F7395', lavender: '#EEEAFB', mint: '#E0F4EA', mintText: '#2E7D57', heroBg: '#DCEEFB', star: '#FFFFFF', shadow: '0 6px 20px rgba(28,35,64,0.08)' },
+  dark: { bg: '#121733', surface: '#1C2246', surface2: '#262D5A', text: '#F4F2FA', muted: '#B0B4D2', border: '#2F3768', primary: '#F6B98A', onPrimary: '#1C2340', accent: '#F6B98A', peach: '#3A2F4C', sky: '#1D2A57', skyText: '#9BD0EC', lavender: '#2B2A5C', mint: '#1E3B3B', mintText: '#86DDB0', heroBg: '#1A2350', star: '#F6D9B8', shadow: '0 6px 24px rgba(0,0,0,0.35)' }
+};
+class Component extends DCLogic {
+  renderVals() {
+    return { t: THEMES[this.props.theme === 'dark' ? 'dark' : 'light'] };
+  }
+}
+</script>
+</body>
+</html>

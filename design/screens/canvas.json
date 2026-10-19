@@ -1,0 +1,36 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-10-19T14:30:00Z"},
+  "title": "Smart Holiday App Screens",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Welcome & sign in", "radius": 36},
+    "Explore.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Explore (home)", "radius": 36},
+    "PlanTrip.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Plan a trip", "radius": 36},
+    "Planning.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 · Nestiy is planning", "radius": 36},
+    "TripPlan.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "5 · Trip plan", "radius": 36},
+    "Checklist.dc.html": {"x": 2350, "y": 0, "w": 390, "h": 844, "title": "6 · Travel checklist", "radius": 36},
+    "Globe.dc.html": {"x": 2820, "y": 0, "w": 390, "h": 844, "title": "7 · My travel globe", "radius": 36},
+    "Profile.dc.html": {"x": 3290, "y": 0, "w": 390, "h": 844, "title": "8 · Profile & sync", "radius": 36},
+    "Main-Dark.dc.html": {"x": 0, "y": 1264, "w": 390, "h": 844, "title": "1 · Welcome (dark)", "radius": 36},
+    "Explore-Dark.dc.html": {"x": 470, "y": 1264, "w": 390, "h": 844, "title": "2 · Explore (dark)", "radius": 36},
+    "PlanTrip-Dark.dc.html": {"x": 940, "y": 1264, "w": 390, "h": 844, "title": "3 · Plan a trip (dark)", "radius": 36},
+    "Planning-Dark.dc.html": {"x": 1410, "y": 1264, "w": 390, "h": 844, "title": "4 · Planning (dark)", "radius": 36},
+    "TripPlan-Dark.dc.html": {"x": 1880, "y": 1264, "w": 390, "h": 844, "title": "5 · Trip plan (dark)", "radius": 36},
+    "Checklist-Dark.dc.html": {"x": 2350, "y": 1264, "w": 390, "h": 844, "title": "6 · Checklist (dark)", "radius": 36},
+    "Globe-Dark.dc.html": {"x": 2820, "y": 1264, "w": 390, "h": 844, "title": "7 · Globe (dark)", "radius": 36},
+    "Profile-Dark.dc.html": {"x": 3290, "y": 1264, "w": 390, "h": 844, "title": "8 · Profile (dark)", "radius": 36}
+  },
+  "order": [
+    "Main.dc.html", "Explore.dc.html", "PlanTrip.dc.html", "Planning.dc.html",
+    "TripPlan.dc.html", "Checklist.dc.html", "Globe.dc.html", "Profile.dc.html",
+    "Main-Dark.dc.html", "Explore-Dark.dc.html", "PlanTrip-Dark.dc.html", "Planning-Dark.dc.html",
+    "TripPlan-Dark.dc.html", "Checklist-Dark.dc.html", "Globe-Dark.dc.html", "Profile-Dark.dc.html"
+  ],
+  "notes": {
+    "lightTitle": {"x": 0, "y": -300, "text": "Smart Holiday · Light theme (Nestiy sky)", "kind": "title1", "maxW": 3680},
+    "darkTitle": {"x": 0, "y": 964, "text": "Smart Holiday · Dark theme (Nestiy twilight)", "kind": "title1", "maxW": 3680}
+  },
+  "designSystems": []
+}

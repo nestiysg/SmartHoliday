@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Holiday – Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: {{t.bg}}; color: {{t.text}}; font-family: Nunito, ui-rounded, system-ui, sans-serif">
+  <div style="position: relative; height: 430px; margin: 12px 12px 0; border-radius: 32px; background: {{t.heroBg}}; display: flex; flex-direction: column; align-items: center; overflow: hidden">
+    <div style="align-self: stretch; display: flex; align-items: center; gap: 8px; padding: 22px 22px 0">
+      <img src="/_blob/c571439246c56015d0f08b790da68cf9" alt="Nestiy logo" style="width: 30px; height: 30px">
+      <span style="font-weight: 900; font-size: 20px; letter-spacing: -0.3px; color: {{t.text}}">nestiy</span>
+    </div>
+    <div style="position: absolute; left: 48px; top: 96px; width: 6px; height: 6px; border-radius: 50%; background: {{t.star}}"></div>
+    <div style="position: absolute; right: 60px; top: 120px; width: 4px; height: 4px; border-radius: 50%; background: {{t.star}}"></div>
+    <div style="position: absolute; right: 90px; top: 300px; width: 5px; height: 5px; border-radius: 50%; background: {{t.star}}"></div>
+    <div style="position: absolute; left: 70px; top: 330px; width: 4px; height: 4px; border-radius: 50%; background: {{t.star}}"></div>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="position: absolute; right: 52px; top: 180px" fill="{{t.star}}"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/></svg>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" style="position: absolute; left: 56px; top: 220px" fill="{{t.star}}"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/></svg>
+    <img src="/_blob/3090515f884361752badb9007e6fffc2" alt="Nestiy waving hello" style="width: 290px; height: 290px; margin-top: 6px">
+    <div style="position: absolute; bottom: 22px; padding: 8px 14px; border-radius: 999px; background: {{t.surface}}; box-shadow: {{t.shadow}}; font-weight: 800; font-size: 14px">Hi, I’m Nestiy! Let’s plan a trip.</div>
+  </div>
+
+  <div style="padding: 24px 24px 0; display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 34px; font-weight: 900; letter-spacing: -0.6px; line-height: 1.05">Smart Holiday</h1>
+    <p style="margin: 0; font-size: 16px; font-weight: 600; color: {{t.muted}}">Tell Nestiy a little. Get the whole trip.</p>
+  </div>
+
+  <div style="padding: 18px 24px 0; display: flex; flex-direction: column; gap: 10px">
+    <button style="height: 52px; border: 0; border-radius: 16px; background: {{t.text}}; color: {{t.bg}}; font: 800 16px Nunito, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px">
+      <span style="width: 22px; height: 22px; border-radius: 6px; border: 1.5px dashed {{t.bg}}; font-size: 10px; display: flex; align-items: center; justify-content: center">A</span>
+      Continue with Apple
+    </button>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button style="height: 52px; border: 1.5px solid {{t.border}}; border-radius: 16px; background: {{t.surface}}; color: {{t.text}}; font: 800 15px Nunito, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <span style="width: 22px; height: 22px; border-radius: 6px; border: 1.5px dashed {{t.muted}}; font-size: 10px; display: flex; align-items: center; justify-content: center">G</span>
+        Google
+      </button>
+      <button style="height: 52px; border: 0; border-radius: 16px; background: {{t.primary}}; color: {{t.onPrimary}}; font: 800 15px Nunito, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+        Email
+      </button>
+    </div>
+  </div>
+
+  <div style="margin: 16px 24px 0; padding: 12px 14px; border-radius: 16px; background: {{t.mint}}; display: flex; gap: 12px; align-items: center">
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{t.mintText}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="m9.5 13 2 2 3.5-4"/></svg>
+    <p style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; color: {{t.mintText}}">One Nestiy account for the app and nestiy.com. Start a trip here, finish it on the web.</p>
+  </div>
+
+  <p style="margin: auto 24px 22px; font-size: 12px; font-weight: 600; text-align: center; color: {{t.muted}}">By continuing you accept the <a href="https://nestiy.com/terms.html">Terms of Use</a> and <a href="https://nestiy.com/privacy-policy.html">Privacy Policy</a>.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+const THEMES = {
+  light: { bg: '#F6F7FB', surface: '#FFFFFF', surface2: '#EFF1F8', text: '#1C2340', muted: '#5B6280', border: '#E3E6F0', primary: '#D45F57', onPrimary: '#FFFFFF', accent: '#C24E47', peach: '#FDEBD9', sky: '#E6F2FB', skyText: '#2F7395', lavender: '#EEEAFB', mint: '#E0F4EA', mintText: '#2E7D57', heroBg: '#DCEEFB', star: '#FFFFFF', shadow: '0 6px 20px rgba(28,35,64,0.08)' },
+  dark: { bg: '#121733', surface: '#1C2246', surface2: '#262D5A', text: '#F4F2FA', muted: '#B0B4D2', border: '#2F3768', primary: '#F6B98A', onPrimary: '#1C2340', accent: '#F6B98A', peach: '#3A2F4C', sky: '#1D2A57', skyText: '#9BD0EC', lavender: '#2B2A5C', mint: '#1E3B3B', mintText: '#86DDB0', heroBg: '#1A2350', star: '#F6D9B8', shadow: '0 6px 24px rgba(0,0,0,0.35)' }
+};
+class Component extends DCLogic {
+  renderVals() {
+    return { t: THEMES[this.props.theme === 'dark' ? 'dark' : 'light'] };
+  }
+}
+</script>
+</body>
+</html>

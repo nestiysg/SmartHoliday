@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Holiday – Explore</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: {{t.bg}}; color: {{t.text}}; font-family: Nunito, ui-rounded, system-ui, sans-serif">
+  <div style="padding: 22px 20px 0; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 14px; font-weight: 700; color: {{t.muted}}">Good morning, Mei</span>
+      <span style="font-size: 26px; font-weight: 900; letter-spacing: -0.4px">Where to next?</span>
+    </div>
+    <div style="position: relative; width: 48px; height: 48px; border-radius: 50%; background: {{t.peach}}; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: {{t.accent}}">
+      M
+      <span style="position: absolute; right: -1px; bottom: -1px; width: 16px; height: 16px; border-radius: 50%; background: {{t.mintText}}; border: 3px solid {{t.bg}}" title="Synced with nestiy.com"></span>
+    </div>
+  </div>
+
+  <label style="margin: 16px 20px 0; height: 58px; border-radius: 999px; background: {{t.surface}}; box-shadow: {{t.shadow}}; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 20px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.text}}" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input placeholder="Ask Nestiy or search a place" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 700 16px Nunito, system-ui, sans-serif; color: {{t.text}}">
+    <span style="width: 42px; height: 42px; border-radius: 50%; background: {{t.sky}}; display: flex; align-items: center; justify-content: center"><img src="/_blob/0239b9675ad4c1dc443d1a2138e9dcfd" alt="" style="width: 40px; height: 40px"></span>
+  </label>
+
+  <div style="margin-top: 16px; padding: 0 20px; display: flex; gap: 10px; overflow: hidden">
+    <button style="flex-shrink: 0; height: 46px; padding: 0 16px 0 8px; border-radius: 999px; border: 1.5px solid {{t.text}}; background: {{t.surface2}}; color: {{t.text}}; font: 800 15px Nunito, system-ui, sans-serif; display: flex; align-items: center; gap: 6px"><img src="/_blob/0239b9675ad4c1dc443d1a2138e9dcfd" alt="" style="width: 32px; height: 32px">All</button>
+    <button style="flex-shrink: 0; height: 46px; padding: 0 16px 0 8px; border-radius: 999px; border: 1.5px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; font: 800 15px Nunito, system-ui, sans-serif; display: flex; align-items: center; gap: 8px"><span style="width: 30px; height: 30px; border-radius: 50%; background: {{t.sky}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#4C9DBF"><path d="M21 15.5 13.5 12V5.5a1.5 1.5 0 0 0-3 0V12L3 15.5V17l7.5-2v4L8 20.5V22l4-1 4 1v-1.5L13.5 19v-4L21 17z"/></svg></span>Plan a trip</button>
+    <button style="flex-shrink: 0; height: 46px; padding: 0 16px 0 8px; border-radius: 999px; border: 1.5px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; font: 800 15px Nunito, system-ui, sans-serif; display: flex; align-items: center; gap: 8px"><span style="width: 30px; height: 30px; border-radius: 50%; background: {{t.peach}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E9877D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></span>My trips</button>
+    <button style="flex-shrink: 0; height: 46px; padding: 0 16px 0 8px; border-radius: 999px; border: 1.5px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; font: 800 15px Nunito, system-ui, sans-serif; display: flex; align-items: center; gap: 8px"><span style="width: 30px; height: 30px; border-radius: 50%; background: {{t.mint}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.mintText}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>Checklist</button>
+  </div>
+
+  <a href="TripPlan.dc.html" style="margin: 18px 20px 0; padding: 18px 18px 18px 22px; border-radius: 28px; background: {{t.surface}}; box-shadow: {{t.shadow}}; display: flex; align-items: center; gap: 12px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 19px; font-weight: 900; line-height: 1.2">View your Tokyo &amp; Kyoto trip</span>
+      <span style="font-size: 14px; font-weight: 700; color: {{t.muted}}; display: flex; align-items: center; gap: 4px">7–13 Nov · 2 travellers
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </span>
+    </div>
+    <div style="position: relative; width: 84px; height: 88px; flex-shrink: 0">
+      <div style="position: absolute; inset: 8px 0 0; border-radius: 18px; background: #E9877D; box-shadow: 0 6px 12px rgba(201,97,92,0.25)"></div>
+      <div style="position: absolute; left: 6px; right: 6px; top: 14px; bottom: 6px; border-radius: 13px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #1C2340">
+        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #5B6280">IN</span>
+        <span style="font-size: 32px; font-weight: 900; line-height: 1; color: #D45F57">19</span>
+        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #5B6280">DAYS</span>
+      </div>
+      <div style="position: absolute; left: 22px; top: 0; width: 8px; height: 20px; border-radius: 4px; background: #4C9DBF"></div>
+      <div style="position: absolute; right: 22px; top: 0; width: 8px; height: 20px; border-radius: 4px; background: #4C9DBF"></div>
+    </div>
+  </a>
+
+  <div style="margin: 16px 20px 0; padding: 16px; border-radius: 28px; background: {{t.sky}}; display: flex; gap: 12px; align-items: flex-start">
+    <img src="/_blob/eebf816e3e0aa44996e8292236ffd439" alt="Nestiy talking" style="width: 78px; height: 78px; flex-shrink: 0; margin-top: -4px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 16px; font-weight: 900; line-height: 1.25">Plan a whole trip in one sentence</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <button style="height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: {{t.surface}}; color: {{t.text}}; font: 700 13px Nunito, system-ui, sans-serif">Japan for 2, SGD 6,000</button>
+        <button style="height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: {{t.surface}}; color: {{t.text}}; font: 700 13px Nunito, system-ui, sans-serif">Bali, luxury, 5 days</button>
+        <button style="height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: {{t.surface}}; color: {{t.text}}; font: 700 13px Nunito, system-ui, sans-serif">Surprise me</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin: 20px 20px 0; display: flex; align-items: center; justify-content: space-between">
+    <h2 style="margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.3px">Ideas for your next trip</h2>
+    <button aria-label="See all ideas" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: {{t.surface2}}; color: {{t.text}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+
+  <div style="margin-top: 12px; padding: 0 20px; display: flex; gap: 12px; overflow: hidden">
+    <div style="flex-shrink: 0; width: 150px; display: flex; flex-direction: column; gap: 8px">
+      <div style="height: 118px; border-radius: 22px; background: {{t.sky}}; overflow: hidden">
+        <svg aria-hidden="true" viewBox="0 0 150 118" width="150" height="118"><circle cx="112" cy="34" r="14" fill="#F6B98A"/><path d="M0 118 L60 44 Q75 32 90 44 L150 118Z" fill="#6FA8D6"/><path d="M60 44 Q75 32 90 44 L84 52 L76 47 L68 53Z" fill="#FFFFFF"/><circle cx="22" cy="96" r="12" fill="#F2C9E4"/><circle cx="36" cy="102" r="10" fill="#F2B3D6"/><circle cx="130" cy="100" r="11" fill="#F2C9E4"/></svg>
+      </div>
+      <span style="font-size: 15px; font-weight: 800">Japan in autumn</span>
+    </div>
+    <div style="flex-shrink: 0; width: 150px; display: flex; flex-direction: column; gap: 8px">
+      <div style="height: 118px; border-radius: 22px; background: {{t.peach}}; overflow: hidden">
+        <svg aria-hidden="true" viewBox="0 0 150 118" width="150" height="118"><circle cx="96" cy="52" r="22" fill="#F6B98A"/><rect x="0" y="80" width="150" height="38" fill="#7CC3E3"/><path d="M0 90 q12 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 84 q-4 -30 8 -52" stroke="#B07A55" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="32" rx="18" ry="7" fill="#6CBF8A" transform="rotate(-20 34 32)"/><ellipse cx="58" cy="32" rx="18" ry="7" fill="#58AE79" transform="rotate(20 58 32)"/></svg>
+      </div>
+      <span style="font-size: 15px; font-weight: 800">Bali escape</span>
+    </div>
+    <div style="flex-shrink: 0; width: 150px; display: flex; flex-direction: column; gap: 8px">
+      <div style="height: 118px; border-radius: 22px; background: {{t.lavender}}; overflow: hidden">
+        <svg aria-hidden="true" viewBox="0 0 150 118" width="150" height="118"><path d="M75 14 L60 104 H90Z" fill="#C8BDF2"/><path d="M64 70 H86 M67 50 H83" stroke="#8E7FD6" stroke-width="4" stroke-linecap="round"/><path d="M66 104 q9 -18 18 0" fill="#EEEAFB"/><circle cx="30" cy="40" r="10" fill="#FFFFFF" opacity="0.8"/><circle cx="42" cy="38" r="13" fill="#FFFFFF" opacity="0.8"/></svg>
+      </div>
+      <span style="font-size: 15px; font-weight: 800">Europe with kids</span>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 86px; box-sizing: border-box; padding: 8px 10px 20px; background: {{t.surface}}; border-top: 1px solid {{t.border}}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end">
+    <a href="Explore.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: {{t.accent}}; font-size: 12px; font-weight: 800"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explore</a>
+    <a href="TripPlan.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: {{t.muted}}; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Trips</a>
+    <a href="PlanTrip.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: {{t.text}}; font-size: 12px; font-weight: 800"><span style="width: 56px; height: 56px; margin-top: -26px; border-radius: 50%; background: {{t.primary}}; box-shadow: 0 6px 16px rgba(212,95,87,0.35); display: flex; align-items: center; justify-content: center; color: {{t.onPrimary}}"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Plan</a>
+    <a href="Globe.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: {{t.muted}}; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>Globe</a>
+    <a href="Profile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: {{t.muted}}; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+const THEMES = {
+  light: { bg: '#F6F7FB', surface: '#FFFFFF', surface2: '#EFF1F8', text: '#1C2340', muted: '#5B6280', border: '#E3E6F0', primary: '#D45F57', onPrimary: '#FFFFFF', accent: '#C24E47', peach: '#FDEBD9', sky: '#E6F2FB', skyText: '#2F7395', lavender: '#EEEAFB', mint: '#E0F4EA', mintText: '#2E7D57', heroBg: '#DCEEFB', star: '#FFFFFF', shadow: '0 6px 20px rgba(28,35,64,0.08)' },
+  dark: { bg: '#121733', surface: '#1C2246', surface2: '#262D5A', text: '#F4F2FA', muted: '#B0B4D2', border: '#2F3768', primary: '#F6B98A', onPrimary: '#1C2340', accent: '#F6B98A', peach: '#3A2F4C', sky: '#1D2A57', skyText: '#9BD0EC', lavender: '#2B2A5C', mint: '#1E3B3B', mintText: '#86DDB0', heroBg: '#1A2350', star: '#F6D9B8', shadow: '0 6px 24px rgba(0,0,0,0.35)' }
+};
+class Component extends DCLogic {
+  renderVals() {
+    return { t: THEMES[this.props.theme === 'dark' ? 'dark' : 'light'] };
+  }
+}
+</script>
+</body>
+</html>
