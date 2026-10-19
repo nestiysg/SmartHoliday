@@ -1,0 +1,17 @@
+# dart run flutter_native_splash:create
+# The official Nestiy logo on white (dark: on the twilight navy), the same as the Smart Office app.
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/icon/logo_transparent.png
+  color_dark: "#121733"
+  image_dark: assets/icon/logo_transparent.png
+  android_12:
+    image: assets/icon/logo_transparent.png
+    color: "#FFFFFF"
+    icon_background_color: "#FFFFFF"
+    image_dark: assets/icon/logo_transparent.png
+    color_dark: "#121733"
+    icon_background_color_dark: "#121733"
+  android: true
+  ios: true
+  web: false

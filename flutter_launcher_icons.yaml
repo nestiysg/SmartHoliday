@@ -1,0 +1,14 @@
+# dart run flutter_launcher_icons
+# Smart Holiday app icon: a suitcase and a palm tree on a soft blue-to-pink square, supplied by
+# the owner (assets/icon/source/app_icon_original.jpg). tools/make_icon.py crops it to fill the
+# square (app_icon.png, the rounded corners filled with the gradient) and makes Android's
+# adaptive background (the artwork, smaller, on the gradient; the foreground is empty).
+# The splash (flutter_native_splash.yaml) uses the official Nestiy logo, logo_transparent.png.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: "ic_launcher"
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  ios: true
+  remove_alpha_ios: true

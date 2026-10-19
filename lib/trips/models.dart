@@ -1,0 +1,162 @@
+// Trips and Travel Bags as the website's API sends them (`holiday.php`, `bag.php`).
+// Every object keeps the JSON it came from, so the app can store it on the phone as it is
+// and keep anything the website adds later.
+
+Map<String, dynamic> asMap(Object? v) => v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
+List<Map<String, dynamic>> asMaps(Object? v) => v is List ? [for (final x in v.whereType<Map>()) x.cast<String, dynamic>()] : <Map<String, dynamic>>[];
+List<String> asStrings(Object? v) => v is List ? [for (final x in v) if (x != null && '$x'.isNotEmpty) '$x'] : <String>[];
+num? asNum(Object? v) => v is num ? v : num.tryParse('${v ?? ''}');
+String asText(Object? v) => v == null ? '' : '$v';
+
+/// A trip in "My trips" (`holiday.php?action=list`).
+class TripSummary {
+  TripSummary(this.json);
+  final Map<String, dynamic> json;
+
+  int get id => (json['id'] as num).toInt();
+  String get title => asText(json['title']);
+  bool get visited => json['visited'] == true;
+  DateTime get createdAt => DateTime.fromMillisecondsSinceEpoch(asNum(json['createdAt'])?.toInt() ?? 0);
+  Map<String, dynamic> get summary => asMap(json['summary']);
+  Map<String, dynamic> get inputs => asMap(json['inputs']);
+  String get currency => asText(summary['currency']);
+  num? get total => asNum(summary['total']);
+  int? get days => asNum(summary['days'])?.toInt();
+  List<String> get destinations => asStrings(summary['destinations']);
+  String get startDate => asText(summary['startDate']).isNotEmpty ? asText(summary['startDate']) : asText(inputs['startDate']);
+  int get bagItems => asNum(json['bagItems'])?.toInt() ?? 0;
+  List<Map<String, dynamic>> get places => asMaps(summary['places']);
+  Map<String, dynamic> get fromPlace => asMap(summary['fromPlace']);
+
+  /// The start date, or null if the trip has none.
+  DateTime? get start => DateTime.tryParse(startDate);
+}
+
+/// One trip with its plan (`holiday.php?action=get`).
+class Trip {
+  Trip(this.json);
+  final Map<String, dynamic> json;
+
+  int get id => (json['id'] as num).toInt();
+  String get title => asText(json['title']);
+  bool get visited => json['visited'] == true;
+  Map<String, dynamic> get inputs => asMap(json['inputs']);
+  PlanView get plan => PlanView(asMap(json['plan']));
+  Object? get checklist => json['checklist'];
+
+  /// The same trip as a "My trips" row (for trips kept on the phone).
+  TripSummary toSummary({int bagItems = 0}) {
+    final p = plan;
+    return TripSummary({
+      'id': id,
+      'title': title,
+      'createdAt': json['createdAt'],
+      'visited': visited,
+      'inputs': inputs,
+      'bagItems': bagItems,
+      'summary': {
+        'currency': p.currency,
+        'total': p.budget['estimatedTotal'],
+        'days': p.trip['days'],
+        'destinations': p.trip['destinations'] ?? [],
+        'startDate': p.trip['startDate'] ?? '',
+        'places': p.json['places'] ?? [],
+        'fromPlace': p.json['fromPlace'],
+      },
+    });
+  }
+}
+
+/// Typed reading of a Smart Holiday plan (the JSON the website's planner saves).
+class PlanView {
+  PlanView(this.json);
+  final Map<String, dynamic> json;
+
+  String get title => asText(json['title']);
+  String get summary => asText(json['summary']);
+  String get currency => asText(json['currency']);
+  Map<String, dynamic> get trip => asMap(json['trip']);
+  Map<String, dynamic> get budget => asMap(json['budget']);
+  List<Map<String, dynamic>> get flights => asMaps(json['flights']);
+  List<Map<String, dynamic>> get hotels => asMaps(json['hotels']);
+  List<Map<String, dynamic>> get itinerary => asMaps(json['itinerary']);
+  List<Map<String, dynamic>> get extraDestinations => asMaps(json['extraDestinations']);
+  Map<String, dynamic> get food => asMap(json['food']);
+  List<Map<String, dynamic>> get transport => asMaps(json['transport']);
+  List<Map<String, dynamic>> get visa => asMaps(json['visa']);
+  List<Map<String, dynamic>> get costs => asMaps(json['costs']);
+  List<Map<String, dynamic>> get tips => asMaps(json['tips']);
+  List<Map<String, dynamic>> get options => asMaps(json['options']);
+  List<String> get assumptions => asStrings(json['assumptions']);
+
+  /// The plan was removed after 6 months (Google Search rules) but the trip kept its Travel Bag.
+  bool get removed => json['planRemoved'] != null;
+
+  /// Flights and hotels were removed after 6 months.
+  bool get groundedRemoved => json['groundedRemoved'] != null;
+}
+
+class BagGroup {
+  BagGroup(this.json);
+  final Map<String, dynamic> json;
+  int get id => (json['id'] as num).toInt();
+  String get name => asText(json['name']);
+}
+
+enum BagKind { file, link, text }
+
+class BagItem {
+  BagItem(this.json);
+  final Map<String, dynamic> json;
+
+  int get id => (json['id'] as num).toInt();
+  int get groupId => (json['groupId'] as num).toInt();
+  BagKind get kind => switch (json['kind']) {
+    'link' => BagKind.link,
+    'text' => BagKind.text,
+    _ => BagKind.file,
+  };
+  String get name => asText(json['name']);
+  String get mime => asText(json['mime']);
+  String get fileName => asText(json['fileName']);
+  String get url => asText(json['url']);
+  String get text => asText(json['text']);
+  int get size => asNum(json['size'])?.toInt() ?? 0;
+  DateTime get updatedAt => DateTime.fromMillisecondsSinceEpoch(asNum(json['updatedAt'])?.toInt() ?? 0);
+  bool get isPdf => mime == 'application/pdf';
+  bool get isImage => mime.startsWith('image/');
+
+  /// On the phone: the downloaded copy (a path inside the trip's offline folder).
+  String? get localFile => json['localFile'] as String?;
+
+  /// Added on the phone while offline and not uploaded yet (it has a temporary negative id).
+  bool get pending => id < 0;
+
+  /// The words searched by the Travel Bag's search box.
+  String get searchText => '$name $fileName $url $text'.toLowerCase();
+}
+
+/// A trip's Travel Bag (`bag.php?action=get`).
+class Bag {
+  Bag(this.json);
+  final Map<String, dynamic> json;
+
+  List<BagGroup> get groups => [for (final g in asMaps(json['groups'])) BagGroup(g)];
+  List<BagItem> get items => [for (final i in asMaps(json['items'])) BagItem(i)];
+  Map<String, dynamic> get storage => asMap(json['storage']);
+  int get usedBytes => asNum(storage['usedBytes'])?.toInt() ?? 0;
+  int? get limitBytes => asNum(storage['limitBytes'])?.toInt();
+  int get maxFileBytes => asNum(json['maxFileBytes'])?.toInt() ?? 10 * 1024 * 1024;
+
+  List<BagItem> itemsIn(int groupId) => items.where((i) => i.groupId == groupId).toList();
+}
+
+/// "3.4 MB", "820 KB".
+String formatBytes(int n) {
+  if (n >= 1024 * 1024) {
+    final mb = n / (1024 * 1024);
+    return '${mb >= 10 ? mb.round() : (mb * 10).round() / 10} MB';
+  }
+  if (n >= 1024) return '${(n / 1024).round()} KB';
+  return '$n B';
+}

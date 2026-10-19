@@ -1,0 +1,518 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../app/config.dart';
+import '../../app/theme.dart';
+import '../../offline/trip_repository.dart';
+import '../../trips/models.dart';
+import '../../widgets/common.dart';
+import '../../widgets/offline_toggle.dart';
+import '../bag/bag_page.dart';
+import '../checklist/checklist_page.dart';
+
+/// One trip: the offline / online switch on top, then the plan in tabs.
+class TripPage extends StatefulWidget {
+  const TripPage({super.key, required this.tripId, required this.title});
+  final int tripId;
+  final String title;
+
+  @override
+  State<TripPage> createState() => _TripPageState();
+}
+
+class _TripPageState extends State<TripPage> {
+  final _repo = Get.find<TripRepository>();
+  Trip? _trip;
+  String? _error;
+  bool _offlineError = false;
+  int _tab = 0;
+  late final Worker _watch;
+
+  static const _tabs = ['Overview', 'Days', 'Flights', 'Hotels', 'Visa', 'Costs'];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    // A kept trip is refreshed from the website in the background; show it when it lands.
+    _watch = ever(_repo.revision, (_) => _load(quiet: true));
+    if (_repo.isOffline(widget.tripId)) unawaited(_repo.refreshOfflineTrip(widget.tripId).catchError((_) {}));
+  }
+
+  @override
+  void dispose() {
+    _watch.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet) setState(() => _error = null);
+    try {
+      final t = await _repo.trip(widget.tripId);
+      if (mounted) setState(() => _trip = t);
+    } on TripException catch (e) {
+      if (mounted && !quiet) {
+        setState(() {
+          _error = e.message;
+          _offlineError = e.offline;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = _trip;
+    return Scaffold(
+      body: t == null
+          ? SafeArea(
+              child: Column(
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.all(12), child: RoundButton(icon: Icons.arrow_back_rounded, tooltip: 'Back', onPressed: Get.back))),
+                  Expanded(
+                    child: _error == null
+                        ? const NestiyMessage(pose: NestiyPose.thinking, title: 'Nestiy is opening your trip…')
+                        : NestiyMessage(pose: _offlineError ? NestiyPose.sleeping : NestiyPose.oops, title: _offlineError ? 'This trip needs internet' : 'Something went wrong', text: _error, action: 'Try again', onAction: _load),
+                  ),
+                ],
+              ),
+            )
+          : _body(t),
+    );
+  }
+
+  Widget _body(Trip t) {
+    final p = t.plan;
+    return RefreshIndicator(
+      onRefresh: () async {
+        if (_repo.isOffline(t.id)) await _repo.refreshOfflineTrip(t.id);
+        await _load(quiet: true);
+      },
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: _header(t)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              child: Column(
+                children: [
+                  OfflineToggle(tripId: t.id, title: t.title),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: _bigButton(Icons.checklist_rounded, 'Checklist', AppColors.mint, AppColors.mintText, () => Get.to(() => ChecklistPage(tripId: t.id, title: t.title)))),
+                      const SizedBox(width: 10),
+                      Expanded(child: _bigButton(Icons.luggage_rounded, 'Travel Bag', AppColors.lavender, AppColors.lavenderText, () => Get.to(() => BagPage(tripId: t.id, title: t.title)))),
+                    ],
+                  ),
+                  if (!p.removed) ...[const SizedBox(height: 14), _budget(p)],
+                ],
+              ),
+            ),
+          ),
+          if (!p.removed)
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 58,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  children: [
+                    for (var i = 0; i < _tabs.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(_tabs[i]),
+                          selected: _tab == i,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _tab = i),
+                          labelStyle: body(14, color: _tab == i ? AppColors.bg : AppColors.ink, weight: FontWeight.w800),
+                          selectedColor: AppColors.ink,
+                          backgroundColor: AppColors.card,
+                          side: BorderSide(color: _tab == i ? AppColors.ink : AppColors.line, width: 1.5),
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+            sliver: SliverList.list(children: p.removed ? [_removedNote()] : _section(p)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(Trip t) {
+    final p = t.plan;
+    final trip = p.trip;
+    final start = DateTime.tryParse(asText(trip['startDate']));
+    final days = asNum(trip['days'])?.toInt();
+    final adults = asNum(trip['adults'])?.toInt() ?? 0, kids = asNum(trip['children'])?.toInt() ?? 0;
+    final when = start == null ? 'Any dates' : '${DateFormat('d MMM').format(start)}${days != null ? ' – ${DateFormat('d MMM').format(start.add(Duration(days: days - 1)))}' : ''}';
+    final who = '$adults adult${adults == 1 ? '' : 's'}${kids > 0 ? ', $kids child${kids == 1 ? '' : 'ren'}' : ''}';
+    return Container(
+      decoration: BoxDecoration(color: AppColors.sky, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  RoundButton(icon: Icons.arrow_back_rounded, tooltip: 'Back', onPressed: Get.back),
+                  const Spacer(),
+                  RoundButton(icon: Icons.open_in_new_rounded, tooltip: 'Open on nestiy.com', onPressed: () => launchUrl(Uri.parse(AppConfig.webHolidayUrl), mode: LaunchMode.externalApplication)),
+                  const SizedBox(width: 8),
+                  PopupMenuButton<String>(
+                    tooltip: 'More',
+                    icon: const Icon(Icons.more_horiz_rounded),
+                    style: IconButton.styleFrom(backgroundColor: AppColors.card, fixedSize: const Size(46, 46)),
+                    onSelected: (v) => v == 'visited' ? _toggleVisited(t) : _delete(t),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'visited', child: Text(t.visited ? 'Mark as not visited' : 'I went on this trip')),
+                      PopupMenuItem(value: 'delete', child: Text('Delete trip', style: TextStyle(color: AppColors.danger))),
+                    ],
+                  ),
+                ],
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 6, bottom: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.title, style: heading(25)),
+                          const SizedBox(height: 6),
+                          Text('$when · $who · ${asText(trip['class']).isEmpty ? 'Middle' : trip['class']}', style: body(14, color: AppColors.muted)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Nestiy(NestiyPose.celebrate, size: 116),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bigButton(IconData icon, String label, Color bg, Color fg, VoidCallback onTap) => Material(
+    color: bg,
+    borderRadius: BorderRadius.circular(18),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: SizedBox(
+        height: 54,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [Icon(icon, color: fg), const SizedBox(width: 8), Text(label, style: heading(15, color: fg))],
+        ),
+      ),
+    ),
+  );
+
+  Widget _budget(PlanView p) {
+    final b = p.budget;
+    final total = asNum(b['estimatedTotal']);
+    if (total == null) return const SizedBox.shrink();
+    final given = asNum(b['given']);
+    final low = asNum(b['low']), high = asNum(b['high']);
+    final status = asText(b['status']);
+    final (label, fg, bg) = switch (status) {
+      'over' => ('Over budget', AppColors.danger, AppColors.errorFill),
+      'tight' => ('Fits, but tight', AppColors.accent, AppColors.peach),
+      'within' => ('Within budget', AppColors.mintText, AppColors.mint),
+      _ => ('Estimate', AppColors.skyText, AppColors.skyTint),
+    };
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('Typical total', style: body(13, color: AppColors.muted, weight: FontWeight.w800))),
+              if (given != null) Tag(label, color: fg, background: bg),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            children: [
+              Text(money(p.currency, total), style: heading(28)),
+              Text(
+                [if (given != null) 'of ${money(p.currency, given)}', if (low != null && high != null) range(p.currency, low, high)].join(' · '),
+                style: body(13, color: AppColors.muted),
+              ),
+            ],
+          ),
+          if (given != null && given > 0) ...[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(value: (total / given).clamp(0, 1).toDouble(), minHeight: 10, color: status == 'over' ? AppColors.danger : AppColors.roof),
+            ),
+          ],
+          if (asText(b['note']).isNotEmpty) ...[const SizedBox(height: 10), Text(asText(b['note']), style: body(13, color: AppColors.muted, weight: FontWeight.w600))],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _section(PlanView p) => switch (_tab) {
+    0 => _overview(p),
+    1 => _days(p),
+    2 => _flights(p),
+    3 => _hotels(p),
+    4 => _visa(p),
+    _ => _costs(p),
+  };
+
+  List<Widget> _overview(PlanView p) => [
+    if (p.summary.isNotEmpty) AppCard(child: Text(p.summary, style: body(15, weight: FontWeight.w600))),
+    for (final o in p.options)
+      _item(
+        icon: Icons.savings_outlined,
+        tint: AppColors.peach,
+        color: AppColors.roof,
+        title: asText(o['label']),
+        lines: [if (asNum(o['total']) != null) money(p.currency, asNum(o['total'])!), asText(o['description']), ...asStrings(o['changes']).map((c) => '• $c')],
+      ),
+    for (final e in asMaps(p.json['events']))
+      _item(
+        icon: Icons.celebration_outlined,
+        tint: AppColors.lavender,
+        color: AppColors.wing,
+        title: asText(e['name']),
+        lines: [[asText(e['date']), asText(e['city'])].where((s) => s.isNotEmpty).join(' · '), asText(e['why'])],
+      ),
+    if (p.extraDestinations.isNotEmpty) _subtitle('Popular places nearby'),
+    for (final x in p.extraDestinations)
+      _item(icon: Icons.place_outlined, tint: AppColors.mint, color: AppColors.mintText, title: asText(x['name']), lines: [asText(x['why']), asText(x['howToAdd'])]),
+    if (p.tips.isNotEmpty) _subtitle('Tips'),
+    for (final t in p.tips) _item(icon: Icons.lightbulb_outline_rounded, tint: AppColors.skyTint, color: AppColors.chimney, title: asText(t['title']), lines: [asText(t['text'])]),
+    if (p.assumptions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Assumed: ${p.assumptions.join(' · ')}', style: body(12.5, color: AppColors.muted))),
+  ];
+
+  List<Widget> _days(PlanView p) => [
+    if (p.itinerary.isEmpty) _empty('No day-by-day plan in this trip.'),
+    for (final d in p.itinerary)
+      AppCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('Day ${asText(d['day'])} · ${asText(d['title'])}', style: heading(16))),
+                if (asText(d['city']).isNotEmpty) Text(asText(d['city']), style: body(12, color: AppColors.skyText, weight: FontWeight.w900)),
+              ],
+            ),
+            for (final (k, label, color) in [('morning', 'Morning', AppColors.glow), ('afternoon', 'Afternoon', AppColors.roof), ('evening', 'Evening', AppColors.wing)])
+              if (asText(d[k]).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(width: 10, height: 10, margin: const EdgeInsets.only(top: 5, right: 10), decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: '$label · ', style: body(13.5, weight: FontWeight.w900)),
+                              TextSpan(text: asText(d[k]), style: body(13.5, color: AppColors.muted, weight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            if (asText(d['tip']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Tip: ${asText(d['tip'])}', style: body(13, color: AppColors.accent))),
+          ],
+        ),
+      ),
+  ].expand((w) => [w, const SizedBox(height: 10)]).toList();
+
+  List<Widget> _flights(PlanView p) => [
+    if (p.groundedRemoved) _empty('Flight suggestions are removed 6 months after a plan is made. Plan this trip again for current flights.'),
+    for (final (i, f) in p.flights.indexed)
+      _item(
+        icon: Icons.flight_rounded,
+        tint: AppColors.skyTint,
+        color: AppColors.chimney,
+        title: '${i == 0 ? 'Our pick · ' : ''}${asText(f['airline'])}',
+        lines: [
+          [asText(f['route']), asText(f['stops']), asText(f['duration']), asText(f['cabin'])].where((s) => s.isNotEmpty).join(' · '),
+          asText(f['why']),
+          asNum(f['priceLow']) != null ? '${range(p.currency, asNum(f['priceLow'])!, asNum(f['priceHigh']) ?? asNum(f['priceLow'])!)} per person, return' : money(p.currency, asNum(f['pricePerPerson']) ?? 0),
+        ],
+      ),
+    if (p.flights.isNotEmpty) Text('Fares are estimates for your dates. Check today’s price before you book.', style: body(12.5, color: AppColors.muted)),
+  ];
+
+  List<Widget> _hotels(PlanView p) => [
+    if (p.groundedRemoved) _empty('Hotel suggestions are removed 6 months after a plan is made. Plan this trip again for current hotels.'),
+    for (final h in p.hotels)
+      _item(
+        icon: Icons.hotel_rounded,
+        tint: AppColors.lavender,
+        color: AppColors.wing,
+        title: asText(h['name']),
+        lines: [
+          [if (asNum(h['stars']) != null) '${h['stars']}-star', asText(h['area']), asText(h['city'])].where((s) => s.isNotEmpty).join(' · '),
+          [asText(h['rating']), if (asNum(h['reviews']) != null) '${NumberFormat.decimalPattern().format(h['reviews'])} reviews'].where((s) => s.isNotEmpty).join(' · '),
+          asText(h['why']),
+          if (asNum(h['nightLow']) != null) '${range(p.currency, asNum(h['nightLow'])!, asNum(h['nightHigh']) ?? asNum(h['nightLow'])!)} per night · ${asText(h['nights'])} nights',
+        ],
+      ),
+  ];
+
+  List<Widget> _visa(PlanView p) => [
+    for (final v in p.visa)
+      _item(
+        icon: Icons.verified_user_outlined,
+        tint: AppColors.mint,
+        color: AppColors.mintText,
+        title: '${asText(v['country'])}: ${asText(v['requirement'])}',
+        lines: [
+          [asText(v['stay']), asText(v['cost']), asText(v['processing'])].where((s) => s.isNotEmpty && s != 'None').join(' · '),
+          asText(v['notes']),
+          ...asStrings(v['otherEntry']).map((e) => '• $e'),
+          if (asText(v['sourceName']).isNotEmpty) 'Source: ${asText(v['sourceName'])}${asText(v['checkedOn']).isNotEmpty ? ', checked ${asText(v['checkedOn'])}' : ''}',
+        ],
+        onTap: asText(v['sourceUrl']).startsWith('https://') ? () => launchUrl(Uri.parse(asText(v['sourceUrl'])), mode: LaunchMode.externalApplication) : null,
+      ),
+    Text('Entry rules can change. Always check the official source before you travel.', style: body(12.5, color: AppColors.muted)),
+  ];
+
+  List<Widget> _costs(PlanView p) {
+    final food = p.food;
+    return [
+      AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Column(
+          children: [
+            for (final c in p.costs)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(asText(c['category']), style: body(15))),
+                    Text(
+                      asNum(c['low']) != null ? range(p.currency, asNum(c['low'])!, asNum(c['high']) ?? asNum(c['low'])!) : money(p.currency, asNum(c['amount']) ?? 0),
+                      style: heading(15, weight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (p.transport.isNotEmpty) _subtitle('Getting around'),
+      for (final t in p.transport)
+        _item(
+          icon: Icons.train_outlined,
+          tint: AppColors.skyTint,
+          color: AppColors.chimney,
+          title: asText(t['item']),
+          lines: [asText(t['detail']), if (asNum(t['cost']) != null) money(p.currency, asNum(t['cost'])!)],
+        ),
+      if (food.isNotEmpty) _subtitle('Food'),
+      if (food.isNotEmpty)
+        _item(
+          icon: Icons.ramen_dining_outlined,
+          tint: AppColors.peach,
+          color: AppColors.roof,
+          title: 'Try: ${asStrings(food['dishes']).join(', ')}',
+          lines: [
+            if (asNum(food['dailyPerPerson']) != null) 'About ${money(p.currency, asNum(food['dailyPerPerson'])!)} a day per person',
+            for (final pl in asMaps(food['places'])) '${asText(pl['name'])} (${asText(pl['city'])}): ${asText(pl['type'])}',
+          ],
+        ),
+    ];
+  }
+
+  Widget _subtitle(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 8), child: Text(t, style: heading(18)));
+
+  Widget _empty(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(t, style: body(14, color: AppColors.muted)));
+
+  Widget _removedNote() => AppCard(
+    child: Column(
+      children: [
+        const Nestiy(NestiyPose.sleeping, size: 110),
+        Text(
+          'The plan of this trip was removed 6 months after it was made (flight and hotel research may only be kept that long). Its checklist and Travel Bag are still here.',
+          textAlign: TextAlign.center,
+          style: body(14, color: AppColors.muted),
+        ),
+      ],
+    ),
+  );
+
+  Widget _item({required IconData icon, required Color tint, required Color color, required String title, required List<String> lines, VoidCallback? onTap}) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconTile(icon, color: color, background: tint),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: heading(15.5)),
+                for (final l in lines.where((l) => l.trim().isNotEmpty)) Padding(padding: const EdgeInsets.only(top: 3), child: Text(l, style: body(13.5, color: AppColors.muted))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _toggleVisited(Trip t) async {
+    try {
+      await _repo.setVisited(t.id, !t.visited);
+      await _load(quiet: true);
+    } on TripException catch (e) {
+      showMessage(e.message, error: true);
+    }
+  }
+
+  Future<void> _delete(Trip t) async {
+    if (!await confirmDialog('Delete this trip?', '“${t.title}” and its Travel Bag will be deleted from your account, on the website too. This can’t be undone.')) return;
+    try {
+      await busy(() => _repo.deleteTrip(t.id), label: 'Deleting…');
+      Get.back();
+      showMessage('Trip deleted.');
+    } on TripException catch (e) {
+      showMessage(e.offline ? 'Connect to the internet to delete a trip.' : e.message, error: true);
+    }
+  }
+}
+
+final _whole = NumberFormat.decimalPattern();
+
+String money(String currency, num n) => '${currency.isEmpty ? '' : '$currency '}${_whole.format(n.round())}';
+
+String range(String currency, num low, num high) => low.round() == high.round() ? money(currency, low) : '${money(currency, low)}–${_whole.format(high.round())}';

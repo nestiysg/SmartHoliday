@@ -1,7 +1,118 @@
-# Smart Holiday
+# Smart Holiday (iPhone and Android)
 
-The Nestiy **Smart Holiday** phone app: the AI trip planner from nestiy.com, with Nestiy as your guide.
-One Nestiy account works in the app and on the website, and trips continue between them.
+The Nestiy **Smart Holiday** app: AI trip plans, a travel checklist and a Travel Bag for every
+trip, with Nestiy as the guide. It uses the **same accounts, trips, checklists, Travel Bags and
+plan limits as Smart Holiday on the website** (www.nestiy.com/smart-holiday.html): it talks to the
+website's PHP API in `nestiysg/WebSite` → `api/` (`auth.php`, `holiday.php`, `bag.php`), like the
+Smart Office app does. Work started in the app continues on the website and the other way round.
 
-Current stage: **design review**. See `design/DESIGN_BRIEF.md` and the screen mockups in `design/screens/`.
-Brand assets (official logo, Nestiy poses, turnaround) are in `design/brand/`, copied from the WebSite repo.
+Built with Flutter, the same stack and structure as the Smart Office app (`nestiysg/SmartOffice`).
+
+## What it does
+
+- **Sign in / create account** with email and password, Google, or Apple (iPhone): the same
+  Nestiy account as the website and Smart Office.
+- **Explore**: the next trip with an "in 19 days" calendar, "plan a whole trip in one sentence"
+  and trip ideas.
+- **Plan a trip**: the website's form (destinations, budget and currency, exact dates or a number
+  of days, travel style, adults, children and their ages, travelling from, nationality, terms).
+  "Nestiy is planning" runs the website's three planning steps and saves the trip in My trips.
+- **My trips** and **a trip's page**: overview, day-by-day, flights, hotels, visa and entry rules,
+  costs, transport and food, budget status, "I went", delete, open on nestiy.com.
+- **Travel checklist**: exactly the website's items (same keys, so ticks show on both), plugs and
+  voltage, weather, per-traveller items, your own items, "Buy" links to local online stores.
+- **Travel Bag** for each trip: groups (one per traveller, or "Shared") holding PDFs, photos,
+  links and notes; search; rename, move and delete; **scan with the camera** (app only); big
+  photos are made smaller first; storage shared with Smart Office, as on the website.
+- **My travel globe**: the trips' cities on a globe you can spin, flight arcs from home, visited
+  and planned countries.
+- **Profile**: plan, sync status, trips kept on the phone and the space they use, Light / Dark /
+  Auto theme, sign out, delete account.
+
+### Offline or online, per trip
+
+At the top of every trip (on its card in My trips, and on the trip's page) is a switch:
+
+- **Online** (the default): the trip lives on the Nestiy website; the phone keeps nothing.
+  Opening it needs internet.
+- **Available offline**: everything is downloaded to the phone (the plan, the checklist, the
+  Travel Bag and every PDF and photo in it), so the trip works with no internet: read the plan,
+  tick the checklist, open documents, add notes, links, photos and scans, rename or move things.
+  The trip is still saved on the website too. Changes made without internet wait in an outbox and
+  are sent as soon as the phone is online (things made and removed offline are never sent);
+  changes made on the website are picked up when the trip is opened online.
+- Switching back to **Online** sends anything still waiting, then deletes the phone's copy and
+  gives the space back. If there are unsent changes and no internet, the app keeps the copy and
+  says so, so nothing is lost.
+
+The phone's copies live in the app's private storage (`<app support>/offline-trips/`, see
+`lib/offline/offline_store.dart`). Signing out (or another account signing in) removes them.
+
+## Before the first release
+
+1. **Website**: the Travel Bag needs the website's release 57 or later (`api/bag.php`), which is
+   on the WebSite branch `claude/drawing-admin-updates-og54vc`. Nothing else changes on the
+   server: the app uses the website's existing actions.
+2. **App sign-in token**: the website hands out app sign-in tokens only to the client name it
+   knows (`is_app_client()` in `api/lib.php` checks for `smart-office-app`), so for now the app
+   sends that name (`AppConfig.clientName`). When the website also accepts `smart-holiday-app`,
+   build with `--dart-define=NESTIY_CLIENT=smart-holiday-app` so the two apps can be told apart.
+3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. Add it to `apple_client_ids` in the
+   website's `api/config.php` (next to Smart Office's) for Sign in with Apple.
+4. **Sign in with Google**: in the Google Cloud project with the website's OAuth client:
+   - create an **iOS** OAuth client for `com.nestiy.smartholiday`, put its client ID in
+     `ios/Runner/Info.plist` (`GIDClientID`) and its reversed client ID in `CFBundleURLSchemes`,
+     and build with `--dart-define=GOOGLE_IOS_CLIENT_ID=…` (until then the Google button is hidden
+     on iPhone);
+   - create an **Android** OAuth client for `com.nestiy.smartholiday` with the SHA-1 of your
+     upload and Play signing keys.
+5. **Sign in with Apple**: enable it for the bundle ID in Apple Developer > Identifiers (the
+   entitlement file is already set up).
+6. **Android signing**: create `android/key.properties` (not committed) and a release signing
+   config, as in the Smart Office app.
+7. **Store listings** need the privacy policy URL and must say accounts can be deleted in the app
+   (Profile > Delete account).
+
+## Look and feel
+
+The design in `design/` (brief, mockups for both themes, and `design/app-screens/` with pictures of
+the real screens): "Nestiy sky" by day and "Nestiy twilight" at night, white rounded cards, coral
+buttons, Nunito, and **Nestiy** (`assets/nestiy/`, renders of the website repo's `brand/nestiy/`).
+The **app icon** is the owner's artwork (a suitcase and a palm tree on a soft blue-to-pink square,
+`assets/icon/source/app_icon_original.jpg`; `python3 tools/make_icon.py`, then
+`dart run flutter_launcher_icons`). The splash screen and the sign-in header use the **official
+Nestiy logo**, unchanged.
+
+## Develop
+
+```sh
+flutter pub get
+flutter run                                                    # uses https://www.nestiy.com
+flutter run --dart-define=NESTIY_SITE=http://10.0.2.2:8099      # a local copy of the website (Android emulator)
+```
+
+Tests:
+
+```sh
+flutter analyze
+flutter test                                                   # checklist parity, offline / online, screens
+flutter test test/screens_test.dart --update-goldens --dart-define=SCREENSHOTS=../design/app-screens   # pictures of every screen
+```
+
+When the website's checklist changes (`assets/js/travel-checklist.js`):
+
+```sh
+node tools/gen_checklist_data.js ../WebSite/assets/js/travel-checklist.js           # the knowledge tables
+node tools/gen_checklist_fixture.js ../WebSite/assets/js/travel-checklist.js ../WebSite/assets/data/holiday-example.json
+flutter test test/checklist_parity_test.dart                    # then port any logic change until it passes
+```
+
+## Code map
+
+| Folder | What is in it |
+| --- | --- |
+| `lib/api`, `lib/services` | API client (token sign-in, uploads, streamed plan steps), account, `holiday.php` and `bag.php` |
+| `lib/offline` | The phone's copies of offline trips, the outbox of offline changes, and `TripRepository`, where every screen gets its trips from |
+| `lib/checklist` | The travel checklist, ported from the website (`checklist_data.dart` is generated) |
+| `lib/trips` | Trips, plans and Travel Bags as the website sends them |
+| `lib/modules` | Screens: sign-in, Explore, My trips, a trip, plan a trip, checklist, Travel Bag, globe, profile |

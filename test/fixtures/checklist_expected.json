@@ -1,0 +1,2895 @@
+{
+ "example": {
+  "plan": {
+   "title": "7 days in Tokyo & Kyoto",
+   "summary": "A mid-range first trip to Japan in spring: four nights in Tokyo for food, neighbourhoods and day trips, then the bullet train to Kyoto for temples and gardens, flying home from Osaka so you never backtrack.",
+   "currency": "SGD",
+   "assumptions": [
+    "Travel dates assumed as 15–21 March 2027 (7 days, 6 nights)",
+    "One double room for 2 adults",
+    "Flying into Tokyo and home from Osaka (open-jaw) to save a day of travel"
+   ],
+   "trip": {
+    "from": "Singapore",
+    "destinations": [
+     "Tokyo",
+     "Kyoto"
+    ],
+    "startDate": "2027-03-15",
+    "endDate": "2027-03-21",
+    "days": 7,
+    "nights": 6,
+    "adults": 2,
+    "children": 0,
+    "class": "Middle",
+    "nationality": "Singaporean"
+   },
+   "places": [
+    {
+     "name": "Tokyo",
+     "country": "Japan",
+     "lat": 35.68,
+     "lng": 139.69
+    },
+    {
+     "name": "Kyoto",
+     "country": "Japan",
+     "lat": 35.01,
+     "lng": 135.77
+    },
+    {
+     "name": "Osaka",
+     "country": "Japan",
+     "lat": 34.69,
+     "lng": 135.5
+    }
+   ],
+   "fromPlace": {
+    "name": "Singapore",
+    "country": "Singapore",
+    "lat": 1.35,
+    "lng": 103.82
+   },
+   "budget": {
+    "given": 6000,
+    "estimatedTotal": 5940,
+    "perPerson": 2970,
+    "status": "tight",
+    "recommendedBudget": 6650,
+    "note": "The typical total of SGD 5,940 fits your SGD 6,000 budget, but prices at the high end would take it a little over. Booking flights 2–3 months ahead helps you stay near the low end.",
+    "low": 5570,
+    "high": 6610
+   },
+   "options": [],
+   "flights": [
+    {
+     "airline": "Singapore Airlines",
+     "fromCode": "SIN",
+     "toCode": "NRT",
+     "route": "Singapore → Tokyo Narita, return Osaka Kansai → Singapore",
+     "stops": "Direct both ways",
+     "duration": "about 7h out, 6h 30m back",
+     "cabin": "Economy",
+     "pricePerPerson": 880,
+     "total": 1760,
+     "why": "Direct, good overnight timing and a full-service fare with checked bags.",
+     "date": "2027-03-15",
+     "priceLow": 830,
+     "priceHigh": 990,
+     "totalLow": 1650,
+     "totalHigh": 1950
+    },
+    {
+     "airline": "Japan Airlines",
+     "fromCode": "SIN",
+     "toCode": "HND",
+     "route": "Singapore → Tokyo Haneda, return Osaka Kansai → Singapore",
+     "stops": "Direct both ways",
+     "duration": "about 7h out, 6h 30m back",
+     "cabin": "Economy",
+     "pricePerPerson": 920,
+     "total": 1840,
+     "why": "Haneda is closer to central Tokyo, saving about 45 minutes on arrival.",
+     "date": "2027-03-15",
+     "priceLow": 870,
+     "priceHigh": 1000,
+     "totalLow": 1700,
+     "totalHigh": 2000
+    },
+    {
+     "airline": "Scoot",
+     "fromCode": "SIN",
+     "toCode": "NRT",
+     "route": "Singapore → Tokyo Narita, return Osaka Kansai → Singapore",
+     "stops": "Direct both ways",
+     "duration": "about 7h out, 6h 30m back",
+     "cabin": "Economy (bags extra)",
+     "pricePerPerson": 560,
+     "total": 1120,
+     "why": "Cheapest option if you travel light; adds SGD 640 back to the budget.",
+     "date": "2027-03-15",
+     "priceLow": 530,
+     "priceHigh": 630,
+     "totalLow": 1050,
+     "totalHigh": 1250
+    }
+   ],
+   "hotels": [
+    {
+     "city": "Tokyo",
+     "name": "Hotel Gracery Shinjuku",
+     "stars": 4,
+     "area": "Shinjuku",
+     "why": "Right next to the trains and nightlife, compact but comfortable rooms.",
+     "pricePerNight": 230,
+     "nights": 4,
+     "rooms": 1,
+     "total": 920,
+     "checkIn": "2027-03-15",
+     "checkOut": "2027-03-19",
+     "nightLow": 210,
+     "nightHigh": 250,
+     "totalLow": 870,
+     "totalHigh": 1000,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com",
+      "Agoda"
+     ],
+     "reviews": 12400,
+     "rating": "8.4/10"
+    },
+    {
+     "city": "Tokyo",
+     "name": "Mitsui Garden Hotel Ginza Premier",
+     "stars": 4,
+     "area": "Ginza",
+     "why": "Quieter area with city views, easy subway to Tokyo Station for the bullet train.",
+     "pricePerNight": 260,
+     "nights": 4,
+     "rooms": 1,
+     "total": 1040,
+     "checkIn": "2027-03-15",
+     "checkOut": "2027-03-19",
+     "nightLow": 240,
+     "nightHigh": 280,
+     "totalLow": 980,
+     "totalHigh": 1150,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com"
+     ],
+     "reviews": 3900,
+     "rating": "8.9/10"
+    },
+    {
+     "city": "Kyoto",
+     "name": "Daiwa Roynet Hotel Kyoto Shijo Karasuma",
+     "stars": 3,
+     "area": "Shijo-Karasuma",
+     "why": "Central for buses and the subway, walking distance to Nishiki Market.",
+     "pricePerNight": 210,
+     "nights": 2,
+     "rooms": 1,
+     "total": 420,
+     "checkIn": "2027-03-19",
+     "checkOut": "2027-03-21",
+     "nightLow": 190,
+     "nightHigh": 220,
+     "totalLow": 390,
+     "totalHigh": 460,
+     "listedOn": [
+      "Google Maps",
+      "Agoda"
+     ],
+     "reviews": 2100,
+     "rating": "8.6/10"
+    },
+    {
+     "city": "Kyoto",
+     "name": "Cross Hotel Kyoto",
+     "stars": 4,
+     "area": "Kawaramachi",
+     "why": "Stylish, close to Gion and the river for evening walks.",
+     "pricePerNight": 250,
+     "nights": 2,
+     "rooms": 1,
+     "total": 500,
+     "checkIn": "2027-03-19",
+     "checkOut": "2027-03-21",
+     "nightLow": 230,
+     "nightHigh": 270,
+     "totalLow": 470,
+     "totalHigh": 560,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com"
+     ],
+     "reviews": 4300,
+     "rating": "9.0/10"
+    }
+   ],
+   "itinerary": [
+    {
+     "day": 1,
+     "date": "2027-03-15",
+     "city": "Tokyo",
+     "title": "Arrive and settle in",
+     "morning": "Land at Narita, take the Narita Express to Shinjuku (about 80 min).",
+     "afternoon": "Check in, buy a Suica card on your phone, walk around Shinjuku Gyoen if open.",
+     "evening": "Dinner in Omoide Yokocho, then the free Tokyo Metropolitan Government observatory.",
+     "tip": "Load Suica in Apple Wallet or Google Wallet before you land."
+    },
+    {
+     "day": 2,
+     "date": "2027-03-16",
+     "city": "Tokyo",
+     "title": "Old and new Tokyo",
+     "morning": "Senso-ji temple in Asakusa before the crowds.",
+     "afternoon": "Walk to Tokyo Skytree area, then Akihabara.",
+     "evening": "Shibuya Crossing and dinner in Shibuya.",
+     "tip": "Temples are calmest before 9am."
+    },
+    {
+     "day": 3,
+     "date": "2027-03-17",
+     "city": "Tokyo",
+     "title": "Day trip to Nikko or Kamakura",
+     "morning": "Train to Kamakura (about 1 hour) for the Great Buddha.",
+     "afternoon": "Hase-dera and the coastal Enoden line.",
+     "evening": "Back in Tokyo, izakaya dinner.",
+     "tip": "Pick Nikko instead if you prefer mountains and shrines."
+    },
+    {
+     "day": 4,
+     "date": "2027-03-18",
+     "city": "Tokyo",
+     "title": "Gardens, art and shopping",
+     "morning": "Meiji Jingu and Harajuku.",
+     "afternoon": "teamLab or a museum in Ueno.",
+     "evening": "Ginza for dinner and window shopping.",
+     "tip": "Book teamLab tickets online a few days ahead."
+    },
+    {
+     "day": 5,
+     "date": "2027-03-19",
+     "city": "Kyoto",
+     "title": "Bullet train to Kyoto",
+     "morning": "Shinkansen from Tokyo Station (about 2h 15m).",
+     "afternoon": "Fushimi Inari shrine gates.",
+     "evening": "Walk Gion and Pontocho.",
+     "tip": "Send big luggage ahead with a same-day delivery service."
+    },
+    {
+     "day": 6,
+     "date": "2027-03-20",
+     "city": "Kyoto",
+     "title": "Temples and bamboo",
+     "morning": "Arashiyama bamboo grove early, then Tenryu-ji.",
+     "afternoon": "Kinkaku-ji (Golden Pavilion).",
+     "evening": "Nishiki Market snacks and dinner nearby.",
+     "tip": "Buses get busy; use the subway plus short taxi rides."
+    },
+    {
+     "day": 7,
+     "date": "2027-03-21",
+     "city": "Osaka",
+     "title": "Fly home from Osaka",
+     "morning": "Kiyomizu-dera if time allows.",
+     "afternoon": "Haruka train to Kansai Airport (about 75 min).",
+     "evening": "Flight home.",
+     "tip": "Leave Kyoto at least 3.5 hours before your flight."
+    }
+   ],
+   "extraDestinations": [
+    {
+     "name": "Nara",
+     "why": "Friendly deer and the giant Buddha at Todai-ji.",
+     "howToAdd": "Half-day trip from Kyoto, 45 minutes by train."
+    },
+    {
+     "name": "Hakone",
+     "why": "Hot springs and views of Mount Fuji.",
+     "howToAdd": "Swap the Kamakura day, or add one night between Tokyo and Kyoto."
+    },
+    {
+     "name": "Osaka",
+     "why": "Street food in Dotonbori and Osaka Castle.",
+     "howToAdd": "Add one night before flying home from Kansai."
+    }
+   ],
+   "food": {
+    "dailyPerPerson": 75,
+    "total": 1050,
+    "dishes": [
+     "Sushi",
+     "Ramen",
+     "Tempura",
+     "Okonomiyaki",
+     "Kaiseki (Kyoto)",
+     "Matcha sweets"
+    ],
+    "places": [
+     {
+      "city": "Tokyo",
+      "name": "Tsukiji Outer Market",
+      "type": "Market breakfast and seafood",
+      "priceLevel": "$$"
+     },
+     {
+      "city": "Tokyo",
+      "name": "Omoide Yokocho",
+      "type": "Small grill stalls",
+      "priceLevel": "$"
+     },
+     {
+      "city": "Kyoto",
+      "name": "Nishiki Market",
+      "type": "Snacks and local specialities",
+      "priceLevel": "$"
+     },
+     {
+      "city": "Kyoto",
+      "name": "Pontocho Alley",
+      "type": "Riverside dining",
+      "priceLevel": "$$$"
+     }
+    ]
+   },
+   "transport": [
+    {
+     "item": "Narita Express (airport to Shinjuku)",
+     "detail": "One way for 2 people",
+     "cost": 70
+    },
+    {
+     "item": "Shinkansen Tokyo → Kyoto",
+     "detail": "Reserved seats for 2",
+     "cost": 250
+    },
+    {
+     "item": "Haruka (Kyoto → Kansai Airport)",
+     "detail": "For 2 people",
+     "cost": 50
+    },
+    {
+     "item": "Subway, buses and trains",
+     "detail": "Suica top-ups, about SGD 20 per person per day",
+     "cost": 280
+    }
+   ],
+   "visa": [
+    {
+     "country": "Japan",
+     "requirement": "No visa needed for short visits",
+     "stay": "Up to 30 days",
+     "cost": "Free",
+     "processing": "None",
+     "notes": "Your passport should be valid for your whole stay and you may be asked for a return ticket.",
+     "otherEntry": [
+      "Fill in Visit Japan Web before arrival to speed up immigration and customs",
+      "Check the official site for any new travel authorisation rules"
+     ],
+     "sourceName": "Ministry of Foreign Affairs of Japan",
+     "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+     "checkedOn": "2026-10-09"
+    }
+   ],
+   "costs": [
+    {
+     "category": "Flights",
+     "amount": 1760,
+     "low": 1650,
+     "high": 1950
+    },
+    {
+     "category": "Hotels",
+     "amount": 1340,
+     "low": 1250,
+     "high": 1500
+    },
+    {
+     "category": "Food",
+     "amount": 1050,
+     "low": 990,
+     "high": 1150
+    },
+    {
+     "category": "Transport",
+     "amount": 650,
+     "low": 610,
+     "high": 730
+    },
+    {
+     "category": "Activities",
+     "amount": 600,
+     "low": 570,
+     "high": 680
+    },
+    {
+     "category": "Contingency (10%)",
+     "amount": 540,
+     "low": 500,
+     "high": 600
+    }
+   ],
+   "tips": [
+    {
+     "title": "Weather",
+     "text": "Mid-March is cool, about 8–16°C. Early cherry blossoms may start in Tokyo late in the month."
+    },
+    {
+     "title": "Money",
+     "text": "Cards work in most places, but carry some cash for small shops, temples and markets."
+    },
+    {
+     "title": "Power",
+     "text": "Type A plugs, 100V. Bring an adapter."
+    },
+    {
+     "title": "Data",
+     "text": "An eSIM for 7 days costs about SGD 15–25."
+    }
+   ],
+   "fxRates": {
+    "SGD": 1,
+    "USD": 0.77,
+    "EUR": 0.68,
+    "GBP": 0.58,
+    "AUD": 1.15,
+    "NZD": 1.27,
+    "MYR": 3.3,
+    "IDR": 12100,
+    "THB": 25.5,
+    "INR": 64,
+    "JPY": 112,
+    "CNY": 5.5,
+    "HKD": 6
+   },
+   "sources": [
+    {
+     "title": "Ministry of Foreign Affairs of Japan: visa exemptions",
+     "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
+    },
+    {
+     "title": "Japan National Tourism Organization",
+     "url": "https://www.japan.travel/en/"
+    }
+   ],
+   "generatedAt": "2026-10-09T12:00:00+08:00",
+   "example": true,
+   "climate": {
+    "lowC": 5,
+    "highC": 14,
+    "rain": "medium",
+    "snow": false,
+    "summary": "Cool spring days, chilly evenings; cherry blossoms from late March",
+    "src": "plan",
+    "band": "cool",
+    "lo": 5,
+    "hi": 14
+   },
+   "packing": [
+    {
+     "category": "Local customs",
+     "item": "Picnic mat for hanami (cherry-blossom viewing)",
+     "why": "Parks fill up with picnics in late March"
+    },
+    {
+     "category": "Clothing",
+     "item": "Socks without holes and easy-off shoes",
+     "why": "Shoes come off at Kyoto temples and traditional restaurants"
+    },
+    {
+     "category": "Electronics",
+     "item": "Japan Rail (JR) app or tickets for the Tokyo–Kyoto Shinkansen",
+     "why": "Seat reservations sell out in blossom season"
+    },
+    {
+     "category": "Money",
+     "item": "Cash for temple entry fees and shrines",
+     "why": "Many temples only take cash"
+    },
+    {
+     "category": "Local customs",
+     "item": "Large bag for luggage forwarding (takkyubin) labels",
+     "why": "Send suitcases ahead between cities instead of carrying them on trains"
+    }
+   ],
+   "events": [
+    {
+     "name": "Cherry blossom season",
+     "date": "2027-03-20",
+     "endDate": "2027-04-05",
+     "city": "Tokyo & Kyoto",
+     "type": "seasonal",
+     "why": "Sakura usually starts blooming in late March. Expect beautiful parks such as Ueno and Maruyama, busier sights and higher hotel prices, so book early.",
+     "url": "https://www.japan.travel/en/see-and-do/cherry-blossom/"
+    },
+    {
+     "name": "Vernal Equinox Day",
+     "date": "2027-03-21",
+     "endDate": "",
+     "city": "Japan",
+     "type": "public holiday",
+     "why": "A national holiday on your last day. Trains and airports are busier, but most shops and sights stay open.",
+     "url": "https://www.japan.travel/en/plan/"
+    },
+    {
+     "name": "Higashiyama Hanatoro",
+     "date": "2027-03-12",
+     "endDate": "2027-03-21",
+     "city": "Kyoto",
+     "type": "festival",
+     "why": "Thousands of lanterns light the lanes around Kiyomizu-dera and Yasaka Shrine in the evenings — a lovely night walk while you are in Kyoto.",
+     "url": "https://www.hanatouro.jp/"
+    }
+   ]
+  },
+  "groups": [
+   {
+    "name": "Documents",
+    "items": [
+     {
+      "key": "documents:passport-for-each-traveller-2",
+      "text": "Passport for each traveller (2)",
+      "why": "Most countries want at least 6 months’ validity left",
+      "shop": ""
+     },
+     {
+      "key": "documents:flight-tickets-e-tickets",
+      "text": "Flight tickets / e-tickets",
+      "why": "Saved offline in your phone and emailed to yourself",
+      "shop": ""
+     },
+     {
+      "key": "documents:hotel-booking-confirmations",
+      "text": "Hotel booking confirmations",
+      "why": "Immigration may ask where you are staying",
+      "shop": ""
+     },
+     {
+      "key": "documents:travel-insurance-policy-and-emergency-number",
+      "text": "Travel insurance policy and emergency number",
+      "why": "Covers medical costs, delays and lost bags",
+      "shop": ""
+     },
+     {
+      "key": "documents:copies-of-passports-and-visas-photo-paper",
+      "text": "Copies of passports and visas (photo + paper)",
+      "why": "Kept apart from the originals",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Money",
+    "items": [
+     {
+      "key": "money:some-local-cash-japanese-yen",
+      "text": "Some local cash (Japanese yen)",
+      "why": "For taxis, markets and small shops",
+      "shop": ""
+     },
+     {
+      "key": "money:two-payment-cards-kept-in-different-bags",
+      "text": "Two payment cards kept in different bags",
+      "why": "A back-up if one is lost or blocked",
+      "shop": ""
+     },
+     {
+      "key": "money:tell-your-bank-you-are-travelling-and-check-overseas-fees",
+      "text": "Tell your bank you are travelling and check overseas fees",
+      "why": "Avoids blocked cards",
+      "shop": ""
+     },
+     {
+      "key": "money:trip-budget-noted-on-your-phone",
+      "text": "Trip budget noted on your phone",
+      "why": "Estimated total: SGD 5,570 – 6,610",
+      "shop": ""
+     },
+     {
+      "key": "money:small-notes-and-coins",
+      "text": "Small notes and coins",
+      "why": "Markets rarely take cards",
+      "shop": ""
+     },
+     {
+      "key": "money:coin-purse",
+      "text": "Coin purse",
+      "why": "Cash is still common and coins add up fast (Japan)",
+      "shop": "coin purse"
+     },
+     {
+      "key": "money:cash-for-temple-entry-fees-and-shrines",
+      "text": "Cash for temple entry fees and shrines",
+      "why": "Many temples only take cash",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Electronics",
+    "items": [
+     {
+      "key": "electronics:plug-adapter-for-japan-type-a-b",
+      "text": "Plug adapter for Japan: type A / B",
+      "why": "A = two flat pins; B = two flat pins + earth pin. Your plugs from home won’t fit",
+      "shop": "travel adapter type A"
+     },
+     {
+      "key": "electronics:japan-is-100-v-home-is-230-v-check-your-devices-say-100-240-",
+      "text": "Japan is 100 V (home is 230 V): check your devices say 100–240 V",
+      "why": "Phone and laptop chargers usually do. Hair dryers, straighteners and kettles may need a voltage converter or a dual-voltage model",
+      "shop": "travel voltage converter 110v 220v"
+     },
+     {
+      "key": "electronics:phone-and-chargers-one-cable-per-device",
+      "text": "Phone and chargers (one cable per device)",
+      "why": "",
+      "shop": "usb c fast charger travel"
+     },
+     {
+      "key": "electronics:power-bank-in-your-hand-luggage",
+      "text": "Power bank in your hand luggage",
+      "why": "Airlines don’t allow power banks in checked bags",
+      "shop": "power bank 10000mAh"
+     },
+     {
+      "key": "electronics:esim-local-sim-or-pocket-wi-fi",
+      "text": "eSIM, local SIM or pocket Wi-Fi",
+      "why": "Maps, translation and ride apps on the go",
+      "shop": ""
+     },
+     {
+      "key": "electronics:offline-maps-and-the-translation-app-downloaded",
+      "text": "Offline maps and the translation app downloaded",
+      "why": "Works without signal",
+      "shop": ""
+     },
+     {
+      "key": "electronics:japan-rail-jr-app-or-tickets-for-the-tokyo-kyoto-shinkansen",
+      "text": "Japan Rail (JR) app or tickets for the Tokyo–Kyoto Shinkansen",
+      "why": "Seat reservations sell out in blossom season",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Clothing",
+    "items": [
+     {
+      "key": "clothing:7-tops-t-shirts-each",
+      "text": "7 tops / T-shirts each",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:8-sets-of-underwear-and-socks-each",
+      "text": "8 sets of underwear and socks each",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:4-trousers-shorts-skirts-each",
+      "text": "4 trousers / shorts / skirts each",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:sleepwear",
+      "text": "Sleepwear",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:comfortable-walking-shoes-worn-in",
+      "text": "Comfortable walking shoes (worn in)",
+      "why": "Expect 15,000+ steps on city days",
+      "shop": "comfortable walking shoes"
+     },
+     {
+      "key": "clothing:light-jacket-or-warm-hoodie-each",
+      "text": "Light jacket or warm hoodie each",
+      "why": "Expected 5–14°C, chilly mornings and evenings",
+      "shop": "packable light jacket"
+     },
+     {
+      "key": "clothing:long-trousers-and-a-jumper",
+      "text": "Long trousers and a jumper",
+      "why": "Layers you can add and remove",
+      "shop": ""
+     },
+     {
+      "key": "clothing:compact-umbrella-or-rain-jacket",
+      "text": "Compact umbrella or rain jacket",
+      "why": "Some rain is likely",
+      "shop": "compact travel umbrella"
+     },
+     {
+      "key": "clothing:shoes-that-slip-off-easily",
+      "text": "Shoes that slip off easily",
+      "why": "You take shoes off in temples, ryokan and some restaurants (Japan)",
+      "shop": ""
+     },
+     {
+      "key": "clothing:socks-without-holes-and-easy-off-shoes",
+      "text": "Socks without holes and easy-off shoes",
+      "why": "Shoes come off at Kyoto temples and traditional restaurants",
+      "shop": "Socks without holes and easy-off shoes"
+     }
+    ]
+   },
+   {
+    "name": "Toiletries",
+    "items": [
+     {
+      "key": "toiletries:toothbrush-toothpaste-and-travel-size-toiletries",
+      "text": "Toothbrush, toothpaste and travel-size toiletries",
+      "why": "Liquids in hand luggage: 100 ml bottles in a clear bag",
+      "shop": "travel toiletry bottles set"
+     },
+     {
+      "key": "toiletries:deodorant-razor-hairbrush",
+      "text": "Deodorant, razor, hairbrush",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "toiletries:small-hand-towel",
+      "text": "Small hand towel",
+      "why": "Many public washrooms have no paper towels (Japan)",
+      "shop": "hand towel handkerchief"
+     }
+    ]
+   },
+   {
+    "name": "Health",
+    "items": [
+     {
+      "key": "health:personal-medicines-copy-of-prescriptions",
+      "text": "Personal medicines + copy of prescriptions",
+      "why": "Pack enough for the trip plus 2 days, in your hand luggage",
+      "shop": ""
+     },
+     {
+      "key": "health:small-first-aid-kit-plasters-pain-relief-antiseptic",
+      "text": "Small first-aid kit (plasters, pain relief, antiseptic)",
+      "why": "",
+      "shop": "travel first aid kit"
+     },
+     {
+      "key": "health:hand-sanitiser-and-face-masks",
+      "text": "Hand sanitiser and face masks",
+      "why": "Useful on flights and busy transport",
+      "shop": "hand sanitiser travel size"
+     }
+    ]
+   },
+   {
+    "name": "Flight & comfort",
+    "items": [
+     {
+      "key": "flight-comfort:neck-pillow-eye-mask-and-earplugs",
+      "text": "Neck pillow, eye mask and earplugs",
+      "why": "Your longest flight is about 7 hours",
+      "shop": "travel neck pillow eye mask earplugs"
+     },
+     {
+      "key": "flight-comfort:compression-socks",
+      "text": "Compression socks",
+      "why": "Help circulation on long flights",
+      "shop": "compression socks flight"
+     },
+     {
+      "key": "flight-comfort:change-of-clothes-in-your-hand-luggage",
+      "text": "Change of clothes in your hand luggage",
+      "why": "In case checked bags are delayed",
+      "shop": ""
+     },
+     {
+      "key": "flight-comfort:pen-for-arrival-forms",
+      "text": "Pen for arrival forms",
+      "why": "Some countries still use paper forms",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Activities",
+    "items": [
+     {
+      "key": "activities:hiking-shoes-and-a-daypack",
+      "text": "Hiking shoes and a daypack",
+      "why": "Walks and trails in your plan",
+      "shop": "hiking daypack"
+     },
+     {
+      "key": "activities:light-rain-shell-and-a-refillable-bottle",
+      "text": "Light rain shell and a refillable bottle",
+      "why": "",
+      "shop": "packable rain jacket"
+     },
+     {
+      "key": "activities:check-onsen-rules-many-ask-to-cover-tattoos",
+      "text": "Check onsen rules (many ask to cover tattoos)",
+      "why": "Hot springs in your plan",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Local customs",
+    "items": [
+     {
+      "key": "local-customs:outfit-that-covers-shoulders-and-knees",
+      "text": "Outfit that covers shoulders and knees",
+      "why": "For temples, shrines and churches in your plan",
+      "shop": "lightweight long sleeve shirt"
+     },
+     {
+      "key": "local-customs:transport-ic-card-suica-icoca-on-your-phone-or-as-a-card",
+      "text": "Transport IC card (Suica / ICOCA) on your phone or as a card",
+      "why": "Tap in on trains, buses and at shops (Japan)",
+      "shop": ""
+     },
+     {
+      "key": "local-customs:pocket-bag-for-your-rubbish",
+      "text": "Pocket bag for your rubbish",
+      "why": "Public bins are rare (Japan)",
+      "shop": ""
+     },
+     {
+      "key": "local-customs:picnic-mat-for-hanami-cherry-blossom-viewing",
+      "text": "Picnic mat for hanami (cherry-blossom viewing)",
+      "why": "Parks fill up with picnics in late March",
+      "shop": "picnic mat waterproof"
+     },
+     {
+      "key": "local-customs:large-bag-for-luggage-forwarding-takkyubin-labels",
+      "text": "Large bag for luggage forwarding (takkyubin) labels",
+      "why": "Send suitcases ahead between cities instead of carrying them on trains",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Before you leave",
+    "items": [
+     {
+      "key": "before-you-leave:check-in-online-and-save-boarding-passes",
+      "text": "Check in online and save boarding passes",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:arrange-airport-transfer-or-parking",
+      "text": "Arrange airport transfer or parking",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:share-your-plan-with-family-or-a-friend",
+      "text": "Share your plan with family or a friend",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:turn-on-roaming-or-install-your-esim",
+      "text": "Turn on roaming or install your eSIM",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:lock-up-empty-the-bins-unplug-appliances",
+      "text": "Lock up, empty the bins, unplug appliances",
+      "why": "",
+      "shop": ""
+     }
+    ]
+   }
+  ],
+  "facts": [
+   "5–14°C",
+   "Type A / B",
+   "100 V in Japan",
+   "~7 h flight"
+  ],
+  "who": "2 adults",
+  "days": 7,
+  "home": "singapore",
+  "stores": [
+   "Shopee",
+   "Lazada",
+   "Amazon"
+  ]
+ },
+ "winter": {
+  "plan": {
+   "title": "7 days in Tokyo & Kyoto",
+   "summary": "A mid-range first trip to Japan in spring: four nights in Tokyo for food, neighbourhoods and day trips, then the bullet train to Kyoto for temples and gardens, flying home from Osaka so you never backtrack.",
+   "currency": "SGD",
+   "assumptions": [
+    "Travel dates assumed as 15–21 March 2027 (7 days, 6 nights)",
+    "One double room for 2 adults",
+    "Flying into Tokyo and home from Osaka (open-jaw) to save a day of travel"
+   ],
+   "trip": {
+    "from": "Singapore",
+    "destinations": [
+     "Zurich",
+     "Zermatt"
+    ],
+    "startDate": "2027-01-10",
+    "endDate": "2027-03-21",
+    "days": 12,
+    "nights": 6,
+    "adults": 1,
+    "children": 3,
+    "class": "Luxury",
+    "nationality": "Singaporean",
+    "childAges": [
+     "infant",
+     "toddler",
+     "teen"
+    ]
+   },
+   "places": [
+    {
+     "name": "Zurich",
+     "country": "Switzerland",
+     "lat": 47.37,
+     "lng": 8.54
+    }
+   ],
+   "fromPlace": {
+    "name": "London",
+    "country": "United Kingdom",
+    "lat": 51.5,
+    "lng": -0.12
+   },
+   "budget": {
+    "given": 6000,
+    "estimatedTotal": 5940,
+    "perPerson": 2970,
+    "status": "tight",
+    "recommendedBudget": 6650,
+    "note": "The typical total of SGD 5,940 fits your SGD 6,000 budget, but prices at the high end would take it a little over. Booking flights 2–3 months ahead helps you stay near the low end.",
+    "low": 5570,
+    "high": 6610
+   },
+   "options": [],
+   "flights": [
+    {
+     "airline": "Singapore Airlines",
+     "fromCode": "SIN",
+     "toCode": "NRT",
+     "route": "Singapore → Tokyo Narita, return Osaka Kansai → Singapore",
+     "stops": "Direct both ways",
+     "duration": "about 7h out, 6h 30m back",
+     "cabin": "Economy",
+     "pricePerPerson": 880,
+     "total": 1760,
+     "why": "Direct, good overnight timing and a full-service fare with checked bags.",
+     "date": "2027-03-15",
+     "priceLow": 830,
+     "priceHigh": 990,
+     "totalLow": 1650,
+     "totalHigh": 1950
+    },
+    {
+     "airline": "Japan Airlines",
+     "fromCode": "SIN",
+     "toCode": "HND",
+     "route": "Singapore → Tokyo Haneda, return Osaka Kansai → Singapore",
+     "stops": "Direct both ways",
+     "duration": "about 7h out, 6h 30m back",
+     "cabin": "Economy",
+     "pricePerPerson": 920,
+     "total": 1840,
+     "why": "Haneda is closer to central Tokyo, saving about 45 minutes on arrival.",
+     "date": "2027-03-15",
+     "priceLow": 870,
+     "priceHigh": 1000,
+     "totalLow": 1700,
+     "totalHigh": 2000
+    },
+    {
+     "airline": "Scoot",
+     "fromCode": "SIN",
+     "toCode": "NRT",
+     "route": "Singapore → Tokyo Narita, return Osaka Kansai → Singapore",
+     "stops": "Direct both ways",
+     "duration": "about 7h out, 6h 30m back",
+     "cabin": "Economy (bags extra)",
+     "pricePerPerson": 560,
+     "total": 1120,
+     "why": "Cheapest option if you travel light; adds SGD 640 back to the budget.",
+     "date": "2027-03-15",
+     "priceLow": 530,
+     "priceHigh": 630,
+     "totalLow": 1050,
+     "totalHigh": 1250
+    }
+   ],
+   "hotels": [
+    {
+     "city": "Tokyo",
+     "name": "Hotel Gracery Shinjuku",
+     "stars": 4,
+     "area": "Shinjuku",
+     "why": "Right next to the trains and nightlife, compact but comfortable rooms.",
+     "pricePerNight": 230,
+     "nights": 4,
+     "rooms": 1,
+     "total": 920,
+     "checkIn": "2027-03-15",
+     "checkOut": "2027-03-19",
+     "nightLow": 210,
+     "nightHigh": 250,
+     "totalLow": 870,
+     "totalHigh": 1000,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com",
+      "Agoda"
+     ],
+     "reviews": 12400,
+     "rating": "8.4/10"
+    },
+    {
+     "city": "Tokyo",
+     "name": "Mitsui Garden Hotel Ginza Premier",
+     "stars": 4,
+     "area": "Ginza",
+     "why": "Quieter area with city views, easy subway to Tokyo Station for the bullet train.",
+     "pricePerNight": 260,
+     "nights": 4,
+     "rooms": 1,
+     "total": 1040,
+     "checkIn": "2027-03-15",
+     "checkOut": "2027-03-19",
+     "nightLow": 240,
+     "nightHigh": 280,
+     "totalLow": 980,
+     "totalHigh": 1150,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com"
+     ],
+     "reviews": 3900,
+     "rating": "8.9/10"
+    },
+    {
+     "city": "Kyoto",
+     "name": "Daiwa Roynet Hotel Kyoto Shijo Karasuma",
+     "stars": 3,
+     "area": "Shijo-Karasuma",
+     "why": "Central for buses and the subway, walking distance to Nishiki Market.",
+     "pricePerNight": 210,
+     "nights": 2,
+     "rooms": 1,
+     "total": 420,
+     "checkIn": "2027-03-19",
+     "checkOut": "2027-03-21",
+     "nightLow": 190,
+     "nightHigh": 220,
+     "totalLow": 390,
+     "totalHigh": 460,
+     "listedOn": [
+      "Google Maps",
+      "Agoda"
+     ],
+     "reviews": 2100,
+     "rating": "8.6/10"
+    },
+    {
+     "city": "Kyoto",
+     "name": "Cross Hotel Kyoto",
+     "stars": 4,
+     "area": "Kawaramachi",
+     "why": "Stylish, close to Gion and the river for evening walks.",
+     "pricePerNight": 250,
+     "nights": 2,
+     "rooms": 1,
+     "total": 500,
+     "checkIn": "2027-03-19",
+     "checkOut": "2027-03-21",
+     "nightLow": 230,
+     "nightHigh": 270,
+     "totalLow": 470,
+     "totalHigh": 560,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com"
+     ],
+     "reviews": 4300,
+     "rating": "9.0/10"
+    }
+   ],
+   "itinerary": [
+    {
+     "day": 1,
+     "title": "Ski day",
+     "morning": "Ski lessons",
+     "afternoon": "Hot spring spa",
+     "evening": "Taxi to dinner"
+    }
+   ],
+   "extraDestinations": [
+    {
+     "name": "Nara",
+     "why": "Friendly deer and the giant Buddha at Todai-ji.",
+     "howToAdd": "Half-day trip from Kyoto, 45 minutes by train."
+    },
+    {
+     "name": "Hakone",
+     "why": "Hot springs and views of Mount Fuji.",
+     "howToAdd": "Swap the Kamakura day, or add one night between Tokyo and Kyoto."
+    },
+    {
+     "name": "Osaka",
+     "why": "Street food in Dotonbori and Osaka Castle.",
+     "howToAdd": "Add one night before flying home from Kansai."
+    }
+   ],
+   "food": {
+    "dailyPerPerson": 75,
+    "total": 1050,
+    "dishes": [
+     "Sushi",
+     "Ramen",
+     "Tempura",
+     "Okonomiyaki",
+     "Kaiseki (Kyoto)",
+     "Matcha sweets"
+    ],
+    "places": [
+     {
+      "city": "Tokyo",
+      "name": "Tsukiji Outer Market",
+      "type": "Market breakfast and seafood",
+      "priceLevel": "$$"
+     },
+     {
+      "city": "Tokyo",
+      "name": "Omoide Yokocho",
+      "type": "Small grill stalls",
+      "priceLevel": "$"
+     },
+     {
+      "city": "Kyoto",
+      "name": "Nishiki Market",
+      "type": "Snacks and local specialities",
+      "priceLevel": "$"
+     },
+     {
+      "city": "Kyoto",
+      "name": "Pontocho Alley",
+      "type": "Riverside dining",
+      "priceLevel": "$$$"
+     }
+    ]
+   },
+   "transport": [
+    {
+     "item": "Narita Express (airport to Shinjuku)",
+     "detail": "One way for 2 people",
+     "cost": 70
+    },
+    {
+     "item": "Shinkansen Tokyo → Kyoto",
+     "detail": "Reserved seats for 2",
+     "cost": 250
+    },
+    {
+     "item": "Haruka (Kyoto → Kansai Airport)",
+     "detail": "For 2 people",
+     "cost": 50
+    },
+    {
+     "item": "Subway, buses and trains",
+     "detail": "Suica top-ups, about SGD 20 per person per day",
+     "cost": 280
+    }
+   ],
+   "visa": [
+    {
+     "country": "Switzerland",
+     "requirement": "ETIAS travel authorisation",
+     "processing": "4 days"
+    }
+   ],
+   "costs": [
+    {
+     "category": "Flights",
+     "amount": 1760,
+     "low": 1650,
+     "high": 1950
+    },
+    {
+     "category": "Hotels",
+     "amount": 1340,
+     "low": 1250,
+     "high": 1500
+    },
+    {
+     "category": "Food",
+     "amount": 1050,
+     "low": 990,
+     "high": 1150
+    },
+    {
+     "category": "Transport",
+     "amount": 650,
+     "low": 610,
+     "high": 730
+    },
+    {
+     "category": "Activities",
+     "amount": 600,
+     "low": 570,
+     "high": 680
+    },
+    {
+     "category": "Contingency (10%)",
+     "amount": 540,
+     "low": 500,
+     "high": 600
+    }
+   ],
+   "tips": [
+    {
+     "title": "Weather",
+     "text": "Mid-March is cool, about 8–16°C. Early cherry blossoms may start in Tokyo late in the month."
+    },
+    {
+     "title": "Money",
+     "text": "Cards work in most places, but carry some cash for small shops, temples and markets."
+    },
+    {
+     "title": "Power",
+     "text": "Type A plugs, 100V. Bring an adapter."
+    },
+    {
+     "title": "Data",
+     "text": "An eSIM for 7 days costs about SGD 15–25."
+    }
+   ],
+   "fxRates": {
+    "SGD": 1,
+    "USD": 0.77,
+    "EUR": 0.68,
+    "GBP": 0.58,
+    "AUD": 1.15,
+    "NZD": 1.27,
+    "MYR": 3.3,
+    "IDR": 12100,
+    "THB": 25.5,
+    "INR": 64,
+    "JPY": 112,
+    "CNY": 5.5,
+    "HKD": 6
+   },
+   "sources": [
+    {
+     "title": "Ministry of Foreign Affairs of Japan: visa exemptions",
+     "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
+    },
+    {
+     "title": "Japan National Tourism Organization",
+     "url": "https://www.japan.travel/en/"
+    }
+   ],
+   "generatedAt": "2026-10-09T12:00:00+08:00",
+   "example": true,
+   "climate": {
+    "lowC": -4,
+    "highC": 2,
+    "rain": "medium",
+    "snow": true,
+    "src": "plan",
+    "band": "cold",
+    "lo": -4,
+    "hi": 2
+   },
+   "packing": [
+    {
+     "category": "Kids",
+     "item": "Kids ski helmet",
+     "why": "Required on slopes"
+    },
+    {
+     "category": "Documents",
+     "item": "Swiss Travel Pass",
+     "why": "Trains"
+    }
+   ],
+   "events": [
+    {
+     "name": "Cherry blossom season",
+     "date": "2027-03-20",
+     "endDate": "2027-04-05",
+     "city": "Tokyo & Kyoto",
+     "type": "seasonal",
+     "why": "Sakura usually starts blooming in late March. Expect beautiful parks such as Ueno and Maruyama, busier sights and higher hotel prices, so book early.",
+     "url": "https://www.japan.travel/en/see-and-do/cherry-blossom/"
+    },
+    {
+     "name": "Vernal Equinox Day",
+     "date": "2027-03-21",
+     "endDate": "",
+     "city": "Japan",
+     "type": "public holiday",
+     "why": "A national holiday on your last day. Trains and airports are busier, but most shops and sights stay open.",
+     "url": "https://www.japan.travel/en/plan/"
+    },
+    {
+     "name": "Higashiyama Hanatoro",
+     "date": "2027-03-12",
+     "endDate": "2027-03-21",
+     "city": "Kyoto",
+     "type": "festival",
+     "why": "Thousands of lanterns light the lanes around Kiyomizu-dera and Yasaka Shrine in the evenings — a lovely night walk while you are in Kyoto.",
+     "url": "https://www.hanatouro.jp/"
+    }
+   ]
+  },
+  "groups": [
+   {
+    "name": "Documents",
+    "items": [
+     {
+      "key": "documents:passport-for-each-traveller-4",
+      "text": "Passport for each traveller (4)",
+      "why": "Most countries want at least 6 months’ validity left",
+      "shop": ""
+     },
+     {
+      "key": "documents:etias-travel-authorisation-for-switzerland",
+      "text": "ETIAS travel authorisation for Switzerland",
+      "why": "Allow 4 days. Apply on the official site only",
+      "shop": ""
+     },
+     {
+      "key": "documents:flight-tickets-e-tickets",
+      "text": "Flight tickets / e-tickets",
+      "why": "Saved offline in your phone and emailed to yourself",
+      "shop": ""
+     },
+     {
+      "key": "documents:hotel-booking-confirmations",
+      "text": "Hotel booking confirmations",
+      "why": "Immigration may ask where you are staying",
+      "shop": ""
+     },
+     {
+      "key": "documents:travel-insurance-policy-and-emergency-number",
+      "text": "Travel insurance policy and emergency number",
+      "why": "Make sure every child is covered",
+      "shop": ""
+     },
+     {
+      "key": "documents:copies-of-passports-and-visas-photo-paper",
+      "text": "Copies of passports and visas (photo + paper)",
+      "why": "Kept apart from the originals",
+      "shop": ""
+     },
+     {
+      "key": "documents:children-s-birth-certificates-copies",
+      "text": "Children’s birth certificates (copies)",
+      "why": "Helpful if names differ or one parent travels alone",
+      "shop": ""
+     },
+     {
+      "key": "documents:consent-letter-from-the-other-parent",
+      "text": "Consent letter from the other parent",
+      "why": "Often asked at borders when a child travels with one parent",
+      "shop": ""
+     },
+     {
+      "key": "documents:swiss-travel-pass",
+      "text": "Swiss Travel Pass",
+      "why": "Trains",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Money",
+    "items": [
+     {
+      "key": "money:some-local-cash-swiss-francs",
+      "text": "Some local cash (Swiss francs)",
+      "why": "For taxis, markets and small shops",
+      "shop": ""
+     },
+     {
+      "key": "money:two-payment-cards-kept-in-different-bags",
+      "text": "Two payment cards kept in different bags",
+      "why": "A back-up if one is lost or blocked",
+      "shop": ""
+     },
+     {
+      "key": "money:tell-your-bank-you-are-travelling-and-check-overseas-fees",
+      "text": "Tell your bank you are travelling and check overseas fees",
+      "why": "Avoids blocked cards",
+      "shop": ""
+     },
+     {
+      "key": "money:trip-budget-noted-on-your-phone",
+      "text": "Trip budget noted on your phone",
+      "why": "Estimated total: SGD 5,570 – 6,610",
+      "shop": ""
+     },
+     {
+      "key": "money:small-notes-and-coins",
+      "text": "Small notes and coins",
+      "why": "Markets rarely take cards",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Electronics",
+    "items": [
+     {
+      "key": "electronics:plug-adapter-for-switzerland-type-c-j",
+      "text": "Plug adapter for Switzerland: type C / J",
+      "why": "C = two round pins; J = three round pins (Swiss). Your plugs from home won’t fit",
+      "shop": "travel adapter type C"
+     },
+     {
+      "key": "electronics:phone-and-chargers-one-cable-per-device",
+      "text": "Phone and chargers (one cable per device)",
+      "why": "",
+      "shop": "usb c fast charger travel"
+     },
+     {
+      "key": "electronics:power-bank-in-your-hand-luggage",
+      "text": "Power bank in your hand luggage",
+      "why": "Airlines don’t allow power banks in checked bags",
+      "shop": "power bank 10000mAh"
+     },
+     {
+      "key": "electronics:esim-local-sim-or-pocket-wi-fi",
+      "text": "eSIM, local SIM or pocket Wi-Fi",
+      "why": "Maps, translation and ride apps on the go",
+      "shop": ""
+     },
+     {
+      "key": "electronics:offline-maps-and-the-translation-app-downloaded",
+      "text": "Offline maps and the translation app downloaded",
+      "why": "Works without signal",
+      "shop": ""
+     },
+     {
+      "key": "electronics:small-multi-socket-extension",
+      "text": "Small multi-socket extension",
+      "why": "Hotel rooms rarely have enough sockets",
+      "shop": "travel extension socket usb"
+     }
+    ]
+   },
+   {
+    "name": "Clothing",
+    "items": [
+     {
+      "key": "clothing:7-tops-t-shirts",
+      "text": "7 tops / T-shirts",
+      "why": "Plan one laundry stop: the trip is 12 days",
+      "shop": ""
+     },
+     {
+      "key": "clothing:8-sets-of-underwear-and-socks",
+      "text": "8 sets of underwear and socks",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:4-trousers-shorts-skirts",
+      "text": "4 trousers / shorts / skirts",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:sleepwear",
+      "text": "Sleepwear",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:comfortable-walking-shoes-worn-in",
+      "text": "Comfortable walking shoes (worn in)",
+      "why": "Expect 15,000+ steps on city days",
+      "shop": "comfortable walking shoes"
+     },
+     {
+      "key": "clothing:one-smart-outfit-and-shoes",
+      "text": "One smart outfit and shoes",
+      "why": "For fine dining or hotel restaurants with a dress code",
+      "shop": ""
+     },
+     {
+      "key": "clothing:warm-winter-coat-down-or-padded",
+      "text": "Warm winter coat (down or padded)",
+      "why": "Expected -4–2°C",
+      "shop": "packable down jacket"
+     },
+     {
+      "key": "clothing:thermal-base-layers-top-and-bottom",
+      "text": "Thermal base layers (top and bottom)",
+      "why": "Thin, warm and easy to layer",
+      "shop": "thermal base layer set"
+     },
+     {
+      "key": "clothing:2-jumpers-fleeces",
+      "text": "2 jumpers / fleeces",
+      "why": "",
+      "shop": "fleece jacket"
+     },
+     {
+      "key": "clothing:gloves-beanie-and-scarf",
+      "text": "Gloves, beanie and scarf",
+      "why": "",
+      "shop": "winter gloves beanie scarf set"
+     },
+     {
+      "key": "clothing:warm-socks",
+      "text": "Warm socks",
+      "why": "",
+      "shop": "thermal socks"
+     },
+     {
+      "key": "clothing:hand-warmers",
+      "text": "Hand warmers",
+      "why": "Nights near or below freezing",
+      "shop": "hand warmers"
+     },
+     {
+      "key": "clothing:waterproof-boots-with-good-grip",
+      "text": "Waterproof boots with good grip",
+      "why": "Snow and icy pavements",
+      "shop": "waterproof snow boots"
+     },
+     {
+      "key": "clothing:waterproof-gloves",
+      "text": "Waterproof gloves",
+      "why": "For snow",
+      "shop": "waterproof gloves"
+     },
+     {
+      "key": "clothing:compact-umbrella-or-rain-jacket",
+      "text": "Compact umbrella or rain jacket",
+      "why": "Some rain is likely",
+      "shop": "compact travel umbrella"
+     },
+     {
+      "key": "clothing:good-walking-or-hiking-shoes",
+      "text": "Good walking or hiking shoes",
+      "why": "Lots of hills, trails and cobbles (Switzerland)",
+      "shop": "hiking daypack"
+     }
+    ]
+   },
+   {
+    "name": "Toiletries",
+    "items": [
+     {
+      "key": "toiletries:lip-balm-and-rich-moisturiser",
+      "text": "Lip balm and rich moisturiser",
+      "why": "Cold air dries skin",
+      "shop": "lip balm moisturiser"
+     },
+     {
+      "key": "toiletries:toothbrush-toothpaste-and-travel-size-toiletries",
+      "text": "Toothbrush, toothpaste and travel-size toiletries",
+      "why": "Liquids in hand luggage: 100 ml bottles in a clear bag",
+      "shop": "travel toiletry bottles set"
+     },
+     {
+      "key": "toiletries:deodorant-razor-hairbrush",
+      "text": "Deodorant, razor, hairbrush",
+      "why": "",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Health",
+    "items": [
+     {
+      "key": "health:personal-medicines-copy-of-prescriptions",
+      "text": "Personal medicines + copy of prescriptions",
+      "why": "Pack enough for the trip plus 2 days, in your hand luggage",
+      "shop": ""
+     },
+     {
+      "key": "health:small-first-aid-kit-plasters-pain-relief-antiseptic",
+      "text": "Small first-aid kit (plasters, pain relief, antiseptic)",
+      "why": "",
+      "shop": "travel first aid kit"
+     },
+     {
+      "key": "health:hand-sanitiser-and-face-masks",
+      "text": "Hand sanitiser and face masks",
+      "why": "Useful on flights and busy transport",
+      "shop": "hand sanitiser travel size"
+     }
+    ]
+   },
+   {
+    "name": "Flight & comfort",
+    "items": [
+     {
+      "key": "flight-comfort:lounge-access-airline-app-with-your-booking",
+      "text": "Lounge access / airline app with your booking",
+      "why": "Business class amenity kits cover most comfort items",
+      "shop": ""
+     },
+     {
+      "key": "flight-comfort:change-of-clothes-in-your-hand-luggage",
+      "text": "Change of clothes in your hand luggage",
+      "why": "In case checked bags are delayed",
+      "shop": ""
+     },
+     {
+      "key": "flight-comfort:pen-for-arrival-forms",
+      "text": "Pen for arrival forms",
+      "why": "Some countries still use paper forms",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Activities",
+    "items": [
+     {
+      "key": "activities:ski-wear-goggles-and-thermal-socks",
+      "text": "Ski wear, goggles and thermal socks",
+      "why": "Snow activities in your plan",
+      "shop": "ski goggles"
+     },
+     {
+      "key": "activities:check-onsen-rules-many-ask-to-cover-tattoos",
+      "text": "Check onsen rules (many ask to cover tattoos)",
+      "why": "Hot springs in your plan",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Local customs",
+    "items": [
+     {
+      "key": "local-customs:outfit-that-covers-shoulders-and-knees",
+      "text": "Outfit that covers shoulders and knees",
+      "why": "For temples, shrines and churches in your plan",
+      "shop": "lightweight long sleeve shirt"
+     },
+     {
+      "key": "local-customs:swiss-travel-pass-on-your-phone-if-you-bought-one",
+      "text": "Swiss Travel Pass on your phone (if you bought one)",
+      "why": "Trains, boats and museums (Switzerland)",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Infant",
+    "items": [
+     {
+      "key": "infant:kids-ski-helmet",
+      "text": "Kids ski helmet",
+      "why": "Required on slopes",
+      "shop": "Kids ski helmet"
+     },
+     {
+      "key": "infant:nappies-about-32-for-the-first-days-buy-more-there",
+      "text": "Nappies: about 32 for the first days (buy more there)",
+      "why": "Roughly 8 a day per baby",
+      "shop": "diapers travel pack"
+     },
+     {
+      "key": "infant:baby-wipes-nappy-cream-and-changing-mat",
+      "text": "Baby wipes, nappy cream and changing mat",
+      "why": "",
+      "shop": "portable changing mat"
+     },
+     {
+      "key": "infant:formula-baby-food-and-snacks-for-the-journey",
+      "text": "Formula / baby food and snacks for the journey",
+      "why": "Baby food and milk are allowed in hand luggage in reasonable amounts",
+      "shop": "formula dispenser travel"
+     },
+     {
+      "key": "infant:bottles-steriliser-bags-and-a-small-bottle-brush",
+      "text": "Bottles, steriliser bags and a small bottle brush",
+      "why": "",
+      "shop": "steriliser bags baby bottles"
+     },
+     {
+      "key": "infant:baby-carrier-or-sling",
+      "text": "Baby carrier or sling",
+      "why": "Easier than a stroller on stairs and in crowds",
+      "shop": "baby carrier"
+     },
+     {
+      "key": "infant:light-travel-stroller-gate-check-it",
+      "text": "Light travel stroller (gate-check it)",
+      "why": "Most airlines let you check it at the aircraft door",
+      "shop": "lightweight travel stroller"
+     },
+     {
+      "key": "infant:request-a-bassinet-seat-and-infant-meal-from-the-airline",
+      "text": "Request a bassinet seat and infant meal from the airline",
+      "why": "Ask when booking or at least 48 hours before",
+      "shop": ""
+     },
+     {
+      "key": "infant:feed-or-give-a-dummy-at-take-off-and-landing",
+      "text": "Feed or give a dummy at take-off and landing",
+      "why": "Helps with ear pressure",
+      "shop": ""
+     },
+     {
+      "key": "infant:baby-paracetamol-thermometer-and-saline-drops",
+      "text": "Baby paracetamol, thermometer and saline drops",
+      "why": "Check doses with your doctor",
+      "shop": "baby thermometer"
+     },
+     {
+      "key": "infant:spare-outfits-in-hand-luggage-2-3",
+      "text": "Spare outfits in hand luggage (2–3)",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "infant:infant-car-seat-or-book-transfers-with-one",
+      "text": "Infant car seat (or book transfers with one)",
+      "why": "Taxis abroad rarely have them",
+      "shop": "infant car seat travel"
+     },
+     {
+      "key": "infant:outfits-about-2-a-day-8-for-the-first-days",
+      "text": "Outfits: about 2 a day (8 for the first days)",
+      "why": "Babies go through clothes fast",
+      "shop": ""
+     },
+     {
+      "key": "infant:snowsuit-or-warm-all-in-one-hat-and-mittens",
+      "text": "Snowsuit or warm all-in-one, hat and mittens",
+      "why": "Babies lose heat fast",
+      "shop": "baby snowsuit"
+     }
+    ]
+   },
+   {
+    "name": "Toddler",
+    "items": [
+     {
+      "key": "toddler:9-outfits-per-toddler-spares-for-spills",
+      "text": "9 outfits per toddler (spares for spills)",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "toddler:favourite-toy-or-comforter",
+      "text": "Favourite toy or comforter",
+      "why": "Helps with sleep in new places",
+      "shop": ""
+     },
+     {
+      "key": "toddler:snacks-and-a-spill-proof-cup",
+      "text": "Snacks and a spill-proof cup",
+      "why": "",
+      "shop": "spill proof cup"
+     },
+     {
+      "key": "toddler:stroller-for-long-sightseeing-days",
+      "text": "Stroller for long sightseeing days",
+      "why": "",
+      "shop": "lightweight travel stroller"
+     },
+     {
+      "key": "toddler:nappies-pull-ups-and-wipes",
+      "text": "Nappies / pull-ups and wipes",
+      "why": "",
+      "shop": "diapers travel pack"
+     },
+     {
+      "key": "toddler:small-activity-bag-stickers-books-for-the-flight",
+      "text": "Small activity bag (stickers, books) for the flight",
+      "why": "",
+      "shop": "kids travel activity kit"
+     },
+     {
+      "key": "toddler:car-seat-or-book-transfers-with-one",
+      "text": "Car seat (or book transfers with one)",
+      "why": "",
+      "shop": "travel car seat"
+     }
+    ]
+   },
+   {
+    "name": "Teens",
+    "items": [
+     {
+      "key": "teens:7-outfits-per-teen-1-spare",
+      "text": "7 outfits per teen + 1 spare",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "teens:their-own-charger-and-power-bank",
+      "text": "Their own charger and power bank",
+      "why": "",
+      "shop": "power bank 10000mAh"
+     },
+     {
+      "key": "teens:student-id-discounts-at-museums-and-transport",
+      "text": "Student ID (discounts at museums and transport)",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "teens:downloaded-music-games-and-offline-entertainment",
+      "text": "Downloaded music, games and offline entertainment",
+      "why": "",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Before you leave",
+    "items": [
+     {
+      "key": "before-you-leave:check-in-online-and-save-boarding-passes",
+      "text": "Check in online and save boarding passes",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:arrange-airport-transfer-or-parking",
+      "text": "Arrange airport transfer or parking",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:share-your-plan-with-family-or-a-friend",
+      "text": "Share your plan with family or a friend",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:turn-on-roaming-or-install-your-esim",
+      "text": "Turn on roaming or install your eSIM",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:lock-up-empty-the-bins-unplug-appliances",
+      "text": "Lock up, empty the bins, unplug appliances",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:book-a-hotel-with-a-washing-machine-or-find-a-laundry",
+      "text": "Book a hotel with a washing machine (or find a laundry)",
+      "why": "Pack for 7 days and wash once",
+      "shop": ""
+     }
+    ]
+   }
+  ],
+  "facts": [
+   "-4–2°C · snow",
+   "Type C / J",
+   "1 infant",
+   "~7 h flight"
+  ],
+  "who": "1 adult, 3 children",
+  "days": 12,
+  "home": "united kingdom",
+  "stores": [
+   "Amazon",
+   "Argos"
+  ]
+ },
+ "beach": {
+  "plan": {
+   "title": "7 days in Tokyo & Kyoto",
+   "summary": "A mid-range first trip to Japan in spring: four nights in Tokyo for food, neighbourhoods and day trips, then the bullet train to Kyoto for temples and gardens, flying home from Osaka so you never backtrack.",
+   "currency": "SGD",
+   "assumptions": [
+    "Travel dates assumed as 15–21 March 2027 (7 days, 6 nights)",
+    "One double room for 2 adults",
+    "Flying into Tokyo and home from Osaka (open-jaw) to save a day of travel"
+   ],
+   "trip": {
+    "destinations": [
+     "Bali"
+    ],
+    "adults": 2,
+    "children": 2,
+    "childAges": [
+     "child"
+    ],
+    "class": "Budget",
+    "days": 6,
+    "startDate": "2027-07-01"
+   },
+   "places": [
+    {
+     "name": "Ubud",
+     "country": "Indonesia",
+     "lat": -8.5,
+     "lng": 115.26
+    }
+   ],
+   "fromPlace": {
+    "name": "Los Angeles",
+    "country": "United States",
+    "lat": 34,
+    "lng": -118
+   },
+   "budget": {
+    "estimatedTotal": 4200
+   },
+   "options": [],
+   "flights": [
+    {
+     "duration": "18h 30m"
+    }
+   ],
+   "hotels": [
+    {
+     "city": "Tokyo",
+     "name": "Hotel Gracery Shinjuku",
+     "stars": 4,
+     "area": "Shinjuku",
+     "why": "Right next to the trains and nightlife, compact but comfortable rooms.",
+     "pricePerNight": 230,
+     "nights": 4,
+     "rooms": 1,
+     "total": 920,
+     "checkIn": "2027-03-15",
+     "checkOut": "2027-03-19",
+     "nightLow": 210,
+     "nightHigh": 250,
+     "totalLow": 870,
+     "totalHigh": 1000,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com",
+      "Agoda"
+     ],
+     "reviews": 12400,
+     "rating": "8.4/10"
+    },
+    {
+     "city": "Tokyo",
+     "name": "Mitsui Garden Hotel Ginza Premier",
+     "stars": 4,
+     "area": "Ginza",
+     "why": "Quieter area with city views, easy subway to Tokyo Station for the bullet train.",
+     "pricePerNight": 260,
+     "nights": 4,
+     "rooms": 1,
+     "total": 1040,
+     "checkIn": "2027-03-15",
+     "checkOut": "2027-03-19",
+     "nightLow": 240,
+     "nightHigh": 280,
+     "totalLow": 980,
+     "totalHigh": 1150,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com"
+     ],
+     "reviews": 3900,
+     "rating": "8.9/10"
+    },
+    {
+     "city": "Kyoto",
+     "name": "Daiwa Roynet Hotel Kyoto Shijo Karasuma",
+     "stars": 3,
+     "area": "Shijo-Karasuma",
+     "why": "Central for buses and the subway, walking distance to Nishiki Market.",
+     "pricePerNight": 210,
+     "nights": 2,
+     "rooms": 1,
+     "total": 420,
+     "checkIn": "2027-03-19",
+     "checkOut": "2027-03-21",
+     "nightLow": 190,
+     "nightHigh": 220,
+     "totalLow": 390,
+     "totalHigh": 460,
+     "listedOn": [
+      "Google Maps",
+      "Agoda"
+     ],
+     "reviews": 2100,
+     "rating": "8.6/10"
+    },
+    {
+     "city": "Kyoto",
+     "name": "Cross Hotel Kyoto",
+     "stars": 4,
+     "area": "Kawaramachi",
+     "why": "Stylish, close to Gion and the river for evening walks.",
+     "pricePerNight": 250,
+     "nights": 2,
+     "rooms": 1,
+     "total": 500,
+     "checkIn": "2027-03-19",
+     "checkOut": "2027-03-21",
+     "nightLow": 230,
+     "nightHigh": 270,
+     "totalLow": 470,
+     "totalHigh": 560,
+     "listedOn": [
+      "Google Maps",
+      "Booking.com"
+     ],
+     "reviews": 4300,
+     "rating": "9.0/10"
+    }
+   ],
+   "itinerary": [
+    {
+     "day": 1,
+     "title": "Beach",
+     "morning": "Snorkel at the reef",
+     "afternoon": "Temple visit",
+     "evening": "Night market and boat ride"
+    }
+   ],
+   "extraDestinations": [
+    {
+     "name": "Nara",
+     "why": "Friendly deer and the giant Buddha at Todai-ji.",
+     "howToAdd": "Half-day trip from Kyoto, 45 minutes by train."
+    },
+    {
+     "name": "Hakone",
+     "why": "Hot springs and views of Mount Fuji.",
+     "howToAdd": "Swap the Kamakura day, or add one night between Tokyo and Kyoto."
+    },
+    {
+     "name": "Osaka",
+     "why": "Street food in Dotonbori and Osaka Castle.",
+     "howToAdd": "Add one night before flying home from Kansai."
+    }
+   ],
+   "food": {
+    "dailyPerPerson": 75,
+    "total": 1050,
+    "dishes": [
+     "Sushi",
+     "Ramen",
+     "Tempura",
+     "Okonomiyaki",
+     "Kaiseki (Kyoto)",
+     "Matcha sweets"
+    ],
+    "places": [
+     {
+      "city": "Tokyo",
+      "name": "Tsukiji Outer Market",
+      "type": "Market breakfast and seafood",
+      "priceLevel": "$$"
+     },
+     {
+      "city": "Tokyo",
+      "name": "Omoide Yokocho",
+      "type": "Small grill stalls",
+      "priceLevel": "$"
+     },
+     {
+      "city": "Kyoto",
+      "name": "Nishiki Market",
+      "type": "Snacks and local specialities",
+      "priceLevel": "$"
+     },
+     {
+      "city": "Kyoto",
+      "name": "Pontocho Alley",
+      "type": "Riverside dining",
+      "priceLevel": "$$$"
+     }
+    ]
+   },
+   "transport": [
+    {
+     "item": "Narita Express (airport to Shinjuku)",
+     "detail": "One way for 2 people",
+     "cost": 70
+    },
+    {
+     "item": "Shinkansen Tokyo → Kyoto",
+     "detail": "Reserved seats for 2",
+     "cost": 250
+    },
+    {
+     "item": "Haruka (Kyoto → Kansai Airport)",
+     "detail": "For 2 people",
+     "cost": 50
+    },
+    {
+     "item": "Subway, buses and trains",
+     "detail": "Suica top-ups, about SGD 20 per person per day",
+     "cost": 280
+    }
+   ],
+   "visa": [
+    {
+     "country": "Indonesia",
+     "requirement": "Visa on arrival",
+     "processing": "On arrival"
+    }
+   ],
+   "costs": [
+    {
+     "category": "Flights",
+     "amount": 1760,
+     "low": 1650,
+     "high": 1950
+    },
+    {
+     "category": "Hotels",
+     "amount": 1340,
+     "low": 1250,
+     "high": 1500
+    },
+    {
+     "category": "Food",
+     "amount": 1050,
+     "low": 990,
+     "high": 1150
+    },
+    {
+     "category": "Transport",
+     "amount": 650,
+     "low": 610,
+     "high": 730
+    },
+    {
+     "category": "Activities",
+     "amount": 600,
+     "low": 570,
+     "high": 680
+    },
+    {
+     "category": "Contingency (10%)",
+     "amount": 540,
+     "low": 500,
+     "high": 600
+    }
+   ],
+   "tips": [
+    {
+     "title": "Weather",
+     "text": "Dry season, about 24 to 31°C with the odd shower."
+    }
+   ],
+   "fxRates": {
+    "SGD": 1,
+    "USD": 0.77,
+    "EUR": 0.68,
+    "GBP": 0.58,
+    "AUD": 1.15,
+    "NZD": 1.27,
+    "MYR": 3.3,
+    "IDR": 12100,
+    "THB": 25.5,
+    "INR": 64,
+    "JPY": 112,
+    "CNY": 5.5,
+    "HKD": 6
+   },
+   "sources": [
+    {
+     "title": "Ministry of Foreign Affairs of Japan: visa exemptions",
+     "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
+    },
+    {
+     "title": "Japan National Tourism Organization",
+     "url": "https://www.japan.travel/en/"
+    }
+   ],
+   "generatedAt": "2026-10-09T12:00:00+08:00",
+   "example": true,
+   "packing": [],
+   "events": [
+    {
+     "name": "Cherry blossom season",
+     "date": "2027-03-20",
+     "endDate": "2027-04-05",
+     "city": "Tokyo & Kyoto",
+     "type": "seasonal",
+     "why": "Sakura usually starts blooming in late March. Expect beautiful parks such as Ueno and Maruyama, busier sights and higher hotel prices, so book early.",
+     "url": "https://www.japan.travel/en/see-and-do/cherry-blossom/"
+    },
+    {
+     "name": "Vernal Equinox Day",
+     "date": "2027-03-21",
+     "endDate": "",
+     "city": "Japan",
+     "type": "public holiday",
+     "why": "A national holiday on your last day. Trains and airports are busier, but most shops and sights stay open.",
+     "url": "https://www.japan.travel/en/plan/"
+    },
+    {
+     "name": "Higashiyama Hanatoro",
+     "date": "2027-03-12",
+     "endDate": "2027-03-21",
+     "city": "Kyoto",
+     "type": "festival",
+     "why": "Thousands of lanterns light the lanes around Kiyomizu-dera and Yasaka Shrine in the evenings — a lovely night walk while you are in Kyoto.",
+     "url": "https://www.hanatouro.jp/"
+    }
+   ]
+  },
+  "groups": [
+   {
+    "name": "Documents",
+    "items": [
+     {
+      "key": "documents:passport-for-each-traveller-4",
+      "text": "Passport for each traveller (4)",
+      "why": "Most countries want at least 6 months’ validity left",
+      "shop": ""
+     },
+     {
+      "key": "documents:visa-on-arrival-for-indonesia",
+      "text": "Visa on arrival for Indonesia",
+      "why": "Allow On arrival. Apply on the official site only",
+      "shop": ""
+     },
+     {
+      "key": "documents:flight-tickets-e-tickets",
+      "text": "Flight tickets / e-tickets",
+      "why": "Saved offline in your phone and emailed to yourself",
+      "shop": ""
+     },
+     {
+      "key": "documents:hotel-booking-confirmations",
+      "text": "Hotel booking confirmations",
+      "why": "Immigration may ask where you are staying",
+      "shop": ""
+     },
+     {
+      "key": "documents:travel-insurance-policy-and-emergency-number",
+      "text": "Travel insurance policy and emergency number",
+      "why": "Make sure every child is covered",
+      "shop": ""
+     },
+     {
+      "key": "documents:copies-of-passports-and-visas-photo-paper",
+      "text": "Copies of passports and visas (photo + paper)",
+      "why": "Kept apart from the originals",
+      "shop": ""
+     },
+     {
+      "key": "documents:children-s-birth-certificates-copies",
+      "text": "Children’s birth certificates (copies)",
+      "why": "Helpful if names differ or one parent travels alone",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Money",
+    "items": [
+     {
+      "key": "money:some-local-cash-indonesian-rupiah",
+      "text": "Some local cash (Indonesian rupiah)",
+      "why": "For taxis, markets and small shops",
+      "shop": ""
+     },
+     {
+      "key": "money:two-payment-cards-kept-in-different-bags",
+      "text": "Two payment cards kept in different bags",
+      "why": "A back-up if one is lost or blocked",
+      "shop": ""
+     },
+     {
+      "key": "money:tell-your-bank-you-are-travelling-and-check-overseas-fees",
+      "text": "Tell your bank you are travelling and check overseas fees",
+      "why": "Avoids blocked cards",
+      "shop": ""
+     },
+     {
+      "key": "money:trip-budget-noted-on-your-phone",
+      "text": "Trip budget noted on your phone",
+      "why": "Estimated total: SGD 4,200",
+      "shop": ""
+     },
+     {
+      "key": "money:small-notes-and-coins",
+      "text": "Small notes and coins",
+      "why": "Markets rarely take cards",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Electronics",
+    "items": [
+     {
+      "key": "electronics:plug-adapter-for-indonesia-type-c-f",
+      "text": "Plug adapter for Indonesia: type C / F",
+      "why": "C = two round pins; F = two round pins (Schuko). Your plugs from home won’t fit",
+      "shop": "travel adapter type C"
+     },
+     {
+      "key": "electronics:indonesia-is-230-v-home-is-120-v-check-your-devices-say-100-",
+      "text": "Indonesia is 230 V (home is 120 V): check your devices say 100–240 V",
+      "why": "Phone and laptop chargers usually do. Hair dryers, straighteners and kettles may need a voltage converter or a dual-voltage model",
+      "shop": "travel voltage converter 110v 220v"
+     },
+     {
+      "key": "electronics:phone-and-chargers-one-cable-per-device",
+      "text": "Phone and chargers (one cable per device)",
+      "why": "",
+      "shop": "usb c fast charger travel"
+     },
+     {
+      "key": "electronics:power-bank-in-your-hand-luggage",
+      "text": "Power bank in your hand luggage",
+      "why": "Airlines don’t allow power banks in checked bags",
+      "shop": "power bank 10000mAh"
+     },
+     {
+      "key": "electronics:esim-local-sim-or-pocket-wi-fi",
+      "text": "eSIM, local SIM or pocket Wi-Fi",
+      "why": "Maps, translation and ride apps on the go",
+      "shop": ""
+     },
+     {
+      "key": "electronics:offline-maps-and-the-translation-app-downloaded",
+      "text": "Offline maps and the translation app downloaded",
+      "why": "Works without signal",
+      "shop": ""
+     },
+     {
+      "key": "electronics:small-multi-socket-extension",
+      "text": "Small multi-socket extension",
+      "why": "Hotel rooms rarely have enough sockets",
+      "shop": "travel extension socket usb"
+     }
+    ]
+   },
+   {
+    "name": "Clothing",
+    "items": [
+     {
+      "key": "clothing:6-tops-t-shirts-each",
+      "text": "6 tops / T-shirts each",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:7-sets-of-underwear-and-socks-each",
+      "text": "7 sets of underwear and socks each",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:3-trousers-shorts-skirts-each",
+      "text": "3 trousers / shorts / skirts each",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:sleepwear",
+      "text": "Sleepwear",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:comfortable-walking-shoes-worn-in",
+      "text": "Comfortable walking shoes (worn in)",
+      "why": "Expect 15,000+ steps on city days",
+      "shop": "comfortable walking shoes"
+     },
+     {
+      "key": "clothing:breathable-cotton-or-linen-clothes",
+      "text": "Breathable cotton or linen clothes",
+      "why": "Expected 24–31°C",
+      "shop": "linen shirt quick dry"
+     },
+     {
+      "key": "clothing:sun-hat-or-cap-and-sunglasses-each",
+      "text": "Sun hat or cap and sunglasses each",
+      "why": "",
+      "shop": "sun hat"
+     },
+     {
+      "key": "clothing:sandals-or-breathable-shoes",
+      "text": "Sandals or breathable shoes",
+      "why": "",
+      "shop": "travel sandals"
+     },
+     {
+      "key": "clothing:compact-umbrella-or-rain-jacket",
+      "text": "Compact umbrella or rain jacket",
+      "why": "Some rain is likely",
+      "shop": "compact travel umbrella"
+     },
+     {
+      "key": "clothing:sarong-or-modest-clothes",
+      "text": "Sarong or modest clothes",
+      "why": "Needed at Balinese temples (Indonesia)",
+      "shop": "sarong"
+     }
+    ]
+   },
+   {
+    "name": "Toiletries",
+    "items": [
+     {
+      "key": "toiletries:toothbrush-toothpaste-and-travel-size-toiletries",
+      "text": "Toothbrush, toothpaste and travel-size toiletries",
+      "why": "Liquids in hand luggage: 100 ml bottles in a clear bag",
+      "shop": "travel toiletry bottles set"
+     },
+     {
+      "key": "toiletries:deodorant-razor-hairbrush",
+      "text": "Deodorant, razor, hairbrush",
+      "why": "",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Health",
+    "items": [
+     {
+      "key": "health:sunscreen-spf-50",
+      "text": "Sunscreen SPF 50",
+      "why": "Hot and sunny",
+      "shop": "sunscreen spf 50"
+     },
+     {
+      "key": "health:refillable-water-bottle-and-electrolyte-sachets",
+      "text": "Refillable water bottle and electrolyte sachets",
+      "why": "Stay hydrated in the heat",
+      "shop": "collapsible water bottle"
+     },
+     {
+      "key": "health:personal-medicines-copy-of-prescriptions",
+      "text": "Personal medicines + copy of prescriptions",
+      "why": "Pack enough for the trip plus 2 days, in your hand luggage",
+      "shop": ""
+     },
+     {
+      "key": "health:small-first-aid-kit-plasters-pain-relief-antiseptic",
+      "text": "Small first-aid kit (plasters, pain relief, antiseptic)",
+      "why": "",
+      "shop": "travel first aid kit"
+     },
+     {
+      "key": "health:hand-sanitiser-and-face-masks",
+      "text": "Hand sanitiser and face masks",
+      "why": "Useful on flights and busy transport",
+      "shop": "hand sanitiser travel size"
+     },
+     {
+      "key": "health:insect-repellent",
+      "text": "Insect repellent",
+      "why": "Mosquitoes in warm, humid places",
+      "shop": "insect repellent"
+     },
+     {
+      "key": "health:motion-sickness-tablets-or-bands",
+      "text": "Motion-sickness tablets or bands",
+      "why": "For boats and winding roads",
+      "shop": "motion sickness bands"
+     }
+    ]
+   },
+   {
+    "name": "Flight & comfort",
+    "items": [
+     {
+      "key": "flight-comfort:check-your-baggage-allowance-and-weigh-your-bags",
+      "text": "Check your baggage allowance and weigh your bags",
+      "why": "Low-cost airlines charge for extra kilos and cabin bags",
+      "shop": ""
+     },
+     {
+      "key": "flight-comfort:snacks-and-an-empty-water-bottle",
+      "text": "Snacks and an empty water bottle",
+      "why": "Food and drinks are often extra on board",
+      "shop": "collapsible water bottle"
+     },
+     {
+      "key": "flight-comfort:neck-pillow-eye-mask-and-earplugs",
+      "text": "Neck pillow, eye mask and earplugs",
+      "why": "Your longest flight is about 19 hours",
+      "shop": "travel neck pillow eye mask earplugs"
+     },
+     {
+      "key": "flight-comfort:compression-socks",
+      "text": "Compression socks",
+      "why": "Help circulation on long flights",
+      "shop": "compression socks flight"
+     },
+     {
+      "key": "flight-comfort:change-of-clothes-in-your-hand-luggage",
+      "text": "Change of clothes in your hand luggage",
+      "why": "In case checked bags are delayed",
+      "shop": ""
+     },
+     {
+      "key": "flight-comfort:noise-cancelling-headphones",
+      "text": "Noise-cancelling headphones",
+      "why": "Long-haul flight",
+      "shop": "noise cancelling headphones"
+     },
+     {
+      "key": "flight-comfort:pen-for-arrival-forms",
+      "text": "Pen for arrival forms",
+      "why": "Some countries still use paper forms",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Activities",
+    "items": [
+     {
+      "key": "activities:swimwear-and-a-quick-dry-towel",
+      "text": "Swimwear and a quick-dry towel",
+      "why": "Beach / swimming in your plan",
+      "shop": "quick dry travel towel"
+     },
+     {
+      "key": "activities:reef-safe-sunscreen-and-a-beach-bag",
+      "text": "Reef-safe sunscreen and a beach bag",
+      "why": "",
+      "shop": "reef safe sunscreen"
+     },
+     {
+      "key": "activities:check-onsen-rules-many-ask-to-cover-tattoos",
+      "text": "Check onsen rules (many ask to cover tattoos)",
+      "why": "Hot springs in your plan",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Local customs",
+    "items": [
+     {
+      "key": "local-customs:outfit-that-covers-shoulders-and-knees",
+      "text": "Outfit that covers shoulders and knees",
+      "why": "For temples, shrines and churches in your plan",
+      "shop": "lightweight long sleeve shirt"
+     }
+    ]
+   },
+   {
+    "name": "Children",
+    "items": [
+     {
+      "key": "children:6-outfits-per-child-1-spare",
+      "text": "6 outfits per child + 1 spare",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "children:tablet-or-books-kids-headphones",
+      "text": "Tablet or books + kids’ headphones",
+      "why": "For the flight and waits",
+      "shop": ""
+     },
+     {
+      "key": "children:child-friendly-snacks-and-a-water-bottle",
+      "text": "Child-friendly snacks and a water bottle",
+      "why": "",
+      "shop": "collapsible water bottle"
+     },
+     {
+      "key": "children:kids-sunscreen-and-a-hat",
+      "text": "Kids’ sunscreen and a hat",
+      "why": "",
+      "shop": "kids sunscreen"
+     },
+     {
+      "key": "children:a-note-with-your-phone-number-in-their-pocket",
+      "text": "A note with your phone number in their pocket",
+      "why": "In case you get separated",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Before you leave",
+    "items": [
+     {
+      "key": "before-you-leave:check-in-online-and-save-boarding-passes",
+      "text": "Check in online and save boarding passes",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:arrange-airport-transfer-or-parking",
+      "text": "Arrange airport transfer or parking",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:share-your-plan-with-family-or-a-friend",
+      "text": "Share your plan with family or a friend",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:turn-on-roaming-or-install-your-esim",
+      "text": "Turn on roaming or install your eSIM",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:lock-up-empty-the-bins-unplug-appliances",
+      "text": "Lock up, empty the bins, unplug appliances",
+      "why": "",
+      "shop": ""
+     }
+    ]
+   }
+  ],
+  "facts": [
+   "24–31°C",
+   "Type C / F",
+   "230 V in Indonesia",
+   "~19 h flight"
+  ],
+  "who": "2 adults, 2 children",
+  "days": 6,
+  "home": "united states of america",
+  "stores": [
+   "Amazon",
+   "Walmart",
+   "Target"
+  ]
+ },
+ "bare": {
+  "plan": {
+   "trip": {
+    "destinations": [
+     "Somewhere new"
+    ]
+   }
+  },
+  "groups": [
+   {
+    "name": "Documents",
+    "items": [
+     {
+      "key": "documents:passport-for-each-traveller-1",
+      "text": "Passport for each traveller (1)",
+      "why": "Most countries want at least 6 months’ validity left",
+      "shop": ""
+     },
+     {
+      "key": "documents:flight-tickets-e-tickets",
+      "text": "Flight tickets / e-tickets",
+      "why": "Saved offline in your phone and emailed to yourself",
+      "shop": ""
+     },
+     {
+      "key": "documents:hotel-booking-confirmations",
+      "text": "Hotel booking confirmations",
+      "why": "Immigration may ask where you are staying",
+      "shop": ""
+     },
+     {
+      "key": "documents:travel-insurance-policy-and-emergency-number",
+      "text": "Travel insurance policy and emergency number",
+      "why": "Covers medical costs, delays and lost bags",
+      "shop": ""
+     },
+     {
+      "key": "documents:copies-of-passports-and-visas-photo-paper",
+      "text": "Copies of passports and visas (photo + paper)",
+      "why": "Kept apart from the originals",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Money",
+    "items": [
+     {
+      "key": "money:some-local-cash",
+      "text": "Some local cash",
+      "why": "For taxis, markets and small shops",
+      "shop": ""
+     },
+     {
+      "key": "money:two-payment-cards-kept-in-different-bags",
+      "text": "Two payment cards kept in different bags",
+      "why": "A back-up if one is lost or blocked",
+      "shop": ""
+     },
+     {
+      "key": "money:tell-your-bank-you-are-travelling-and-check-overseas-fees",
+      "text": "Tell your bank you are travelling and check overseas fees",
+      "why": "Avoids blocked cards",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Electronics",
+    "items": [
+     {
+      "key": "electronics:phone-and-chargers-one-cable-per-device",
+      "text": "Phone and chargers (one cable per device)",
+      "why": "",
+      "shop": "usb c fast charger travel"
+     },
+     {
+      "key": "electronics:power-bank-in-your-hand-luggage",
+      "text": "Power bank in your hand luggage",
+      "why": "Airlines don’t allow power banks in checked bags",
+      "shop": "power bank 10000mAh"
+     },
+     {
+      "key": "electronics:esim-local-sim-or-pocket-wi-fi",
+      "text": "eSIM, local SIM or pocket Wi-Fi",
+      "why": "Maps, translation and ride apps on the go",
+      "shop": ""
+     },
+     {
+      "key": "electronics:offline-maps-and-the-translation-app-downloaded",
+      "text": "Offline maps and the translation app downloaded",
+      "why": "Works without signal",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Clothing",
+    "items": [
+     {
+      "key": "clothing:5-tops-t-shirts",
+      "text": "5 tops / T-shirts",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:6-sets-of-underwear-and-socks",
+      "text": "6 sets of underwear and socks",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:3-trousers-shorts-skirts",
+      "text": "3 trousers / shorts / skirts",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:sleepwear",
+      "text": "Sleepwear",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "clothing:comfortable-walking-shoes-worn-in",
+      "text": "Comfortable walking shoes (worn in)",
+      "why": "Expect 15,000+ steps on city days",
+      "shop": "comfortable walking shoes"
+     }
+    ]
+   },
+   {
+    "name": "Toiletries",
+    "items": [
+     {
+      "key": "toiletries:toothbrush-toothpaste-and-travel-size-toiletries",
+      "text": "Toothbrush, toothpaste and travel-size toiletries",
+      "why": "Liquids in hand luggage: 100 ml bottles in a clear bag",
+      "shop": "travel toiletry bottles set"
+     },
+     {
+      "key": "toiletries:deodorant-razor-hairbrush",
+      "text": "Deodorant, razor, hairbrush",
+      "why": "",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Health",
+    "items": [
+     {
+      "key": "health:personal-medicines-copy-of-prescriptions",
+      "text": "Personal medicines + copy of prescriptions",
+      "why": "Pack enough for the trip plus 2 days, in your hand luggage",
+      "shop": ""
+     },
+     {
+      "key": "health:small-first-aid-kit-plasters-pain-relief-antiseptic",
+      "text": "Small first-aid kit (plasters, pain relief, antiseptic)",
+      "why": "",
+      "shop": "travel first aid kit"
+     },
+     {
+      "key": "health:hand-sanitiser-and-face-masks",
+      "text": "Hand sanitiser and face masks",
+      "why": "Useful on flights and busy transport",
+      "shop": "hand sanitiser travel size"
+     }
+    ]
+   },
+   {
+    "name": "Flight & comfort",
+    "items": [
+     {
+      "key": "flight-comfort:change-of-clothes-in-your-hand-luggage",
+      "text": "Change of clothes in your hand luggage",
+      "why": "In case checked bags are delayed",
+      "shop": ""
+     },
+     {
+      "key": "flight-comfort:pen-for-arrival-forms",
+      "text": "Pen for arrival forms",
+      "why": "Some countries still use paper forms",
+      "shop": ""
+     }
+    ]
+   },
+   {
+    "name": "Before you leave",
+    "items": [
+     {
+      "key": "before-you-leave:check-in-online-and-save-boarding-passes",
+      "text": "Check in online and save boarding passes",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:arrange-airport-transfer-or-parking",
+      "text": "Arrange airport transfer or parking",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:share-your-plan-with-family-or-a-friend",
+      "text": "Share your plan with family or a friend",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:turn-on-roaming-or-install-your-esim",
+      "text": "Turn on roaming or install your eSIM",
+      "why": "",
+      "shop": ""
+     },
+     {
+      "key": "before-you-leave:lock-up-empty-the-bins-unplug-appliances",
+      "text": "Lock up, empty the bins, unplug appliances",
+      "why": "",
+      "shop": ""
+     }
+    ]
+   }
+  ],
+  "facts": [],
+  "who": "1 adult",
+  "days": 5,
+  "home": "",
+  "stores": [
+   "Amazon",
+   "Google Shopping"
+  ]
+ }
+}

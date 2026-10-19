@@ -1,0 +1,238 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_holiday/checklist/checklist_builder.dart';
+import 'package:smart_holiday/offline/offline_store.dart';
+import 'package:smart_holiday/offline/trip_repository.dart';
+import 'package:smart_holiday/trips/models.dart';
+
+import 'support/fake_server.dart';
+
+void main() {
+  late Directory tmp;
+  late FakeSite site;
+  late TripRepository repo;
+  late int tokyo;
+  late int mei;
+  late int ticket;
+
+  TripRepository newRepo() => TripRepository(holiday: FakeHolidayApi(site), bags: FakeBagApi(site), store: OfflineStore(Directory('${tmp.path}/offline')), tempDir: () async => tmp);
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('holiday-test');
+    site = FakeSite();
+    tokyo = site.addTrip('7 days in Tokyo & Kyoto');
+    site.addTrip('Bali escape');
+    mei = site.addGroup(tokyo, 'Mei');
+    ticket = site.addFile(tokyo, mei, 'Flight e-ticket', List.filled(300, 7));
+    repo = newRepo();
+    await repo.init();
+    await repo.ensureOwner(1);
+    await repo.loadTrips();
+  });
+
+  tearDown(() async {
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+  });
+
+  test('a trip is online by default and needs internet', () async {
+    expect(repo.isOffline(tokyo), isFalse);
+    site.down = true;
+    await expectLater(repo.trip(tokyo), throwsA(isA<TripException>().having((e) => e.offline, 'offline', true)));
+    expect(repo.online.value, isFalse);
+  });
+
+  test('making a trip offline downloads the plan, checklist, Travel Bag and its files', () async {
+    await repo.makeOffline(tokyo);
+    expect(repo.isOffline(tokyo), isTrue);
+    expect(repo.offline[tokyo]!.bytes, greaterThan(300));
+
+    site.down = true; // no internet from here on
+    final t = await repo.trip(tokyo);
+    expect(t.title, '7 days in Tokyo & Kyoto');
+    final b = await repo.bag(tokyo);
+    expect(b.groups.single.name, 'Mei');
+    final item = b.items.single;
+    final f = await repo.file(tokyo, item);
+    expect(await f.readAsBytes(), List.filled(300, 7));
+  });
+
+  test('the kept trips and the list survive an app restart without internet', () async {
+    await repo.makeOffline(tokyo);
+    site.down = true;
+    final again = newRepo();
+    await again.init();
+    expect(again.isOffline(tokyo), isTrue);
+    expect(again.trips.map((t) => t.id), containsAll([tokyo]));
+    expect((await again.trip(tokyo)).title, '7 days in Tokyo & Kyoto');
+  });
+
+  test('offline changes are kept on the phone and sent when back online', () async {
+    await repo.makeOffline(tokyo);
+    site.down = true;
+
+    await repo.saveChecklist(tokyo, ChecklistState(done: {'documents:passport': true}));
+    var b = await repo.saveGroup(tokyo, name: 'Daniel');
+    final daniel = b.groups.firstWhere((g) => g.name == 'Daniel').id;
+    expect(daniel, isNegative); // a temporary id until the website gives one
+    b = await repo.addItem(tokyo, daniel, BagKind.text, text: 'Hotel ref ABC123');
+    b = await repo.addItem(tokyo, daniel, BagKind.file, bytes: Uint8List.fromList(List.filled(50, 1)), fileName: 'passport.pdf', mime: 'application/pdf');
+    b = await repo.updateItem(tokyo, ticket, name: 'Outbound ticket');
+    expect(repo.pendingFor(tokyo), 5);
+
+    // Everything works on the phone meanwhile.
+    expect((await repo.trip(tokyo)).checklist, {'done': {'documents:passport': true}, 'custom': []});
+    b = await repo.bag(tokyo);
+    expect(b.itemsIn(daniel).map((i) => i.name), containsAll(['Hotel ref ABC123', 'passport']));
+    expect(b.items.firstWhere((i) => i.id == ticket).name, 'Outbound ticket');
+    expect(site.groups.values.where((g) => g['name'] == 'Daniel'), isEmpty);
+
+    // Back online: everything reaches the website, in order, with the website's ids.
+    site.down = false;
+    await repo.connectionChanged(true);
+    expect(repo.pendingFor(tokyo), 0);
+    expect(site.trips[tokyo]!['checklist'], {'done': {'documents:passport': true}, 'custom': []});
+    final realDaniel = site.groups.values.firstWhere((g) => g['name'] == 'Daniel')['id'] as int;
+    expect(site.items.values.where((i) => i['groupId'] == realDaniel).map((i) => i['name']), containsAll(['Hotel ref ABC123', 'passport']));
+    expect(site.items[ticket]!['name'], 'Outbound ticket');
+    expect(repo.sentIds.values, contains(realDaniel));
+
+    // The phone's copy now uses the website's ids too.
+    b = await repo.bag(tokyo);
+    expect(b.groups.map((g) => g.id), contains(realDaniel));
+    expect(b.items.where((i) => i.pending), isEmpty);
+  });
+
+  test('things made and removed offline never reach the website', () async {
+    await repo.makeOffline(tokyo);
+    site.down = true;
+    var b = await repo.saveGroup(tokyo, name: 'Temp');
+    final g = b.groups.firstWhere((x) => x.name == 'Temp').id;
+    b = await repo.addItem(tokyo, g, BagKind.link, url: 'https://example.com');
+    await repo.saveGroup(tokyo, id: g, name: 'Renamed');
+    await repo.deleteGroup(tokyo, g);
+    expect(repo.pendingFor(tokyo), 0);
+    site.down = false;
+    final before = site.calls;
+    await repo.flush();
+    expect(site.calls, before);
+  });
+
+  test('a change the website refuses is reported and the document stays visible', () async {
+    await repo.makeOffline(tokyo);
+    site.down = true;
+    await repo.addItem(tokyo, mei, BagKind.file, bytes: Uint8List.fromList(List.filled(800, 1)), fileName: 'big.pdf', mime: 'application/pdf');
+    site.down = false;
+    await repo.flush();
+    expect(repo.pendingFor(tokyo), 0);
+    expect(repo.problems.single, contains('big.pdf'));
+    final failed = (await repo.bag(tokyo)).items.firstWhere((i) => i.pending);
+    expect(failed.json['error'], contains('storage'));
+  });
+
+  test('a file over the largest size is refused straight away offline', () async {
+    await repo.makeOffline(tokyo);
+    site.down = true;
+    await expectLater(
+      repo.addItem(tokyo, mei, BagKind.file, bytes: Uint8List(1001), fileName: 'huge.pdf', mime: 'application/pdf'),
+      throwsA(isA<TripException>()),
+    );
+    expect(repo.pendingFor(tokyo), 0);
+  });
+
+  test('making a trip online sends what is waiting, then frees the phone space', () async {
+    await repo.makeOffline(tokyo);
+    final dir = Directory('${tmp.path}/offline/trips/$tokyo');
+    expect(await dir.exists(), isTrue);
+    site.down = true;
+    await repo.setVisited(tokyo, true);
+
+    // Without internet the waiting change would be lost, so the copy stays.
+    await expectLater(repo.makeOnline(tokyo), throwsA(isA<TripException>().having((e) => e.offline, 'offline', true)));
+    expect(repo.isOffline(tokyo), isTrue);
+
+    site.down = false;
+    await repo.makeOnline(tokyo);
+    expect(site.trips[tokyo]!['visited'], isTrue);
+    expect(repo.isOffline(tokyo), isFalse);
+    expect(await dir.exists(), isFalse);
+    expect(repo.offlineBytes, 0);
+  });
+
+  test('a kept trip picks up changes made on the website', () async {
+    await repo.makeOffline(tokyo);
+    site.trips[tokyo]!['title'] = 'Tokyo, Kyoto & Osaka';
+    final added = site.addFile(tokyo, mei, 'Hotel booking', List.filled(120, 3));
+    site.items.remove(ticket);
+    site.files.remove(ticket);
+    await repo.refreshOfflineTrip(tokyo);
+
+    site.down = true;
+    expect((await repo.trip(tokyo)).title, 'Tokyo, Kyoto & Osaka');
+    final b = await repo.bag(tokyo);
+    expect(b.items.map((i) => i.id), [added]);
+    expect(await (await repo.file(tokyo, b.items.single)).readAsBytes(), List.filled(120, 3));
+    expect(await File('${tmp.path}/offline/trips/$tokyo/files/$ticket.pdf').exists(), isFalse);
+  });
+
+  test('a failed download leaves nothing behind', () async {
+    site.files.remove(ticket); // the website lost the file: the download fails
+    await expectLater(repo.makeOffline(tokyo), throwsA(anything));
+    expect(repo.isOffline(tokyo), isFalse);
+    expect(await Directory('${tmp.path}/offline/trips/$tokyo').exists(), isFalse);
+  });
+
+  test('another account signing in removes the downloads', () async {
+    await repo.makeOffline(tokyo);
+    await repo.ensureOwner(2);
+    expect(repo.isOffline(tokyo), isFalse);
+    expect(await Directory('${tmp.path}/offline/trips/$tokyo').exists(), isFalse);
+  });
+
+  test('a trip deleted on the website goes from the phone too', () async {
+    await repo.makeOffline(tokyo);
+    site.trips.remove(tokyo);
+    await repo.loadTrips();
+    expect(repo.isOffline(tokyo), isFalse);
+  });
+
+  group('queueChange', () {
+    test('keeps only the latest checklist of a trip', () {
+      var ops = queueChange([], {'op': 'checklist', 'trip': 1, 'checklist': {'a': 1}});
+      ops = queueChange(ops, {'op': 'checklist', 'trip': 2, 'checklist': {}});
+      ops = queueChange(ops, {'op': 'checklist', 'trip': 1, 'checklist': {'b': 2}});
+      expect(ops.map((o) => [o['trip'], o['checklist']]), [
+        [2, {}],
+        [1, {'b': 2}],
+      ]);
+    });
+
+    test('folds edits of something made offline into its creation', () {
+      var ops = queueChange([], {'op': 'add', 'trip': 1, 'id': -5, 'group': 3, 'kind': 'text', 'name': '', 'text': 'a'});
+      ops = queueChange(ops, {'op': 'update', 'trip': 1, 'id': -5, 'name': 'Refs', 'text': 'b'});
+      expect(ops.single['name'], 'Refs');
+      expect(ops.single['text'], 'b');
+      ops = queueChange(ops, {'op': 'delete', 'trip': 1, 'id': -5});
+      expect(ops, isEmpty);
+    });
+
+    test('keeps edits of things that are already on the website', () {
+      var ops = queueChange([], {'op': 'update', 'trip': 1, 'id': 9, 'name': 'x'});
+      ops = queueChange(ops, {'op': 'delete', 'trip': 1, 'id': 9});
+      expect(ops.map((o) => o['op']), ['update', 'delete']);
+    });
+  });
+
+  test('default names match the website', () {
+    expect(defaultItemName(BagKind.file, fileName: 'Return ticket.pdf'), 'Return ticket');
+    expect(defaultItemName(BagKind.link, url: 'https://www.japanrailpass.net/en/'), 'www.japanrailpass.net');
+    expect(defaultItemName(BagKind.text, text: '\nHotel: ABC\nFlight: XYZ'), 'Hotel: ABC');
+  });
+
+  test('sizes read like the website', () {
+    expect(formatBytes(820 * 1024), '820 KB');
+    expect(formatBytes((3.4 * 1024 * 1024).round()), '3.4 MB');
+    expect(formatBytes(12 * 1024 * 1024), '12 MB');
+  });
+}

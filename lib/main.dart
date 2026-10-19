@@ -1,0 +1,78 @@
+import 'dart:io';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'api/api_client.dart';
+import 'app/theme.dart';
+import 'modules/auth/login_page.dart';
+import 'modules/home/home_shell.dart';
+import 'offline/offline_store.dart';
+import 'offline/trip_repository.dart';
+import 'services/auth_service.dart';
+import 'services/holiday_api.dart';
+import 'services/theme_controller.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // A widget that fails to build shows a small notice instead of a grey screen.
+  ErrorWidget.builder = (details) => const Material(
+    color: Colors.transparent,
+    child: Center(
+      child: Padding(padding: EdgeInsets.all(16), child: Text('Something went wrong showing this part.', textAlign: TextAlign.center)),
+    ),
+  );
+
+  await Get.put(ThemeController(), permanent: true).init();
+
+  final api = ApiClient();
+  Get.put(api, permanent: true);
+  final holiday = Get.put(HolidayApi(api), permanent: true);
+  final bags = Get.put(BagApi(api), permanent: true);
+  final docs = await getApplicationSupportDirectory();
+  final repo = Get.put(
+    TripRepository(holiday: holiday, bags: bags, store: OfflineStore(Directory('${docs.path}/offline-trips')), tempDir: getTemporaryDirectory),
+    permanent: true,
+  );
+  await repo.init();
+
+  final auth = Get.put(AuthService(api), permanent: true);
+  auth.onSignedOut = repo.wipe;
+  await auth.restore();
+
+  // Send changes made offline as soon as the phone is back online.
+  Connectivity().onConnectivityChanged.listen((r) => repo.connectionChanged(!r.contains(ConnectivityResult.none)));
+
+  runApp(const SmartHolidayApp());
+}
+
+class SmartHolidayApp extends StatelessWidget {
+  const SmartHolidayApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(title: 'Smart Holiday', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const AuthGate());
+  }
+}
+
+/// Shows the sign-in screen or the app, and switches when the person signs in or out.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = Get.find<AuthService>();
+    return Obx(() {
+      final u = auth.user.value;
+      if (u == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (Navigator.of(context).canPop()) Navigator.of(context).popUntil((r) => r.isFirst);
+        });
+        return const LoginPage();
+      }
+      return HomeShell(key: ValueKey('user-${u.id}'), userId: u.id);
+    });
+  }
+}

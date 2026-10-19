@@ -1,0 +1,153 @@
+import 'dart:typed_data';
+
+import '../api/api_client.dart';
+import '../trips/models.dart';
+
+/// Smart Holiday status: the monthly plan allowance and the terms to accept.
+class HolidayStatus {
+  HolidayStatus(this.json);
+  final Map<String, dynamic> json;
+  bool get configured => json['configured'] == true;
+  String get termsVersion => asText(json['termsVersion']);
+  bool get termsAccepted => json['termsAccepted'] == true;
+  Map<String, dynamic> get quota => asMap(json['quota']);
+  int get used => asNum(quota['used'])?.toInt() ?? 0;
+  int? get limit => asNum(quota['limit'])?.toInt();
+  int? get left => limit == null ? null : (limit! - used).clamp(0, limit!);
+  List<String> get currencies => asStrings(json['currencies']).isEmpty ? const ['SGD', 'USD', 'EUR', 'GBP', 'AUD', 'NZD', 'MYR', 'IDR', 'THB', 'INR', 'JPY', 'CNY', 'HKD'] : asStrings(json['currencies']);
+  Map<String, String> get amazonTags => asMap(asMap(json['shopping'])['amazonTags']).map((k, v) => MapEntry(k, '$v'));
+}
+
+/// Progress of a plan being made (the website runs it in three short steps).
+class PlanProgress {
+  const PlanProgress({required this.step, required this.steps, this.stage = '', this.tripId, this.plan});
+  final int step;
+  final int steps;
+  final String stage;
+
+  /// Set when the plan is ready (it is saved in "My trips").
+  final int? tripId;
+  final Map<String, dynamic>? plan;
+  bool get done => tripId != null;
+}
+
+/// `api/holiday.php`: AI trip plans, saved trips and the travel checklist.
+class HolidayApi {
+  HolidayApi(this.api);
+  final ApiClient api;
+
+  Future<HolidayStatus> status() async => HolidayStatus(await api.get('holiday', 'status'));
+
+  Future<List<TripSummary>> list() async {
+    final res = await api.get('holiday', 'list');
+    return [for (final t in asMaps(res['trips'])) TripSummary(t)];
+  }
+
+  Future<Trip> get(int id) async => Trip(asMap((await api.get('holiday', 'get', query: {'id': '$id'}))['trip']));
+
+  Future<void> saveChecklist(int id, Map<String, dynamic> checklist) => api.post('holiday', 'checklist', {'id': id, 'checklist': checklist});
+
+  Future<void> setVisited(int id, bool visited) => api.post('holiday', 'visited', {'id': id, 'visited': visited});
+
+  Future<void> delete(int id) => api.post('holiday', 'delete', {'id': id});
+
+  /// Starts a plan. [inputs] are the form's fields (see the website's `holiday_inputs()`).
+  /// Returns the job key and the next step to run.
+  Future<(String, int, int)> start(Map<String, dynamic> inputs) async {
+    final res = await api.post('holiday', 'plan', inputs);
+    final steps = asMap(res['steps']).length;
+    return (asText(res['jobKey']), asNum(res['next'])?.toInt() ?? 1, steps == 0 ? 3 : steps);
+  }
+
+  /// Runs the plan's steps one after another, reporting progress. A lost connection is
+  /// picked up again from the server's record of the job (it keeps working meanwhile).
+  Stream<PlanProgress> run(String jobKey, int next, int steps) async* {
+    var step = next;
+    var lostConnection = 0;
+    while (step <= steps) {
+      yield PlanProgress(step: step, steps: steps);
+      try {
+        await for (final e in api.postStream('holiday', 'step', {'jobKey': jobKey, 'step': step})) {
+          final d = e.data;
+          switch (e.event) {
+            case 'stage':
+              yield PlanProgress(step: step, steps: steps, stage: asText(d['stage']));
+            case 'error':
+              throw ApiException(asText(d['error']).isEmpty ? 'Smart Holiday could not finish this step. Please try again.' : asText(d['error']));
+            case 'done' || 'json':
+              final status = asText(d['status']);
+              if (status == 'done') {
+                yield PlanProgress(step: steps, steps: steps, tripId: asNum(d['id'])?.toInt(), plan: asMap(d['plan']));
+                return;
+              }
+              if (status == 'busy') await Future<void>.delayed(const Duration(seconds: 5));
+              step = asNum(d['next'])?.toInt() ?? step + 1;
+          }
+        }
+        lostConnection = 0;
+      } on ApiException catch (e) {
+        if (!e.offline || ++lostConnection > 6) rethrow;
+        await Future<void>.delayed(Duration(seconds: 4 * lostConnection));
+        final job = await _job(jobKey);
+        if (job.done) {
+          yield job;
+          return;
+        }
+        step = job.step;
+      }
+    }
+    // Every step ran but the "done" answer was lost: ask the server for the saved plan.
+    final job = await _job(jobKey);
+    if (job.done) yield job;
+  }
+
+  Future<PlanProgress> _job(String jobKey) async {
+    final res = await api.get('holiday', 'job', query: {'key': jobKey});
+    if (res['status'] == 'done') return PlanProgress(step: 3, steps: 3, tripId: asNum(res['id'])?.toInt(), plan: asMap(res['plan']));
+    return PlanProgress(step: asNum(res['next'])?.toInt() ?? 1, steps: 3, stage: asText(res['stage']));
+  }
+}
+
+/// `api/bag.php`: the Travel Bag of each trip.
+class BagApi {
+  BagApi(this.api);
+  final ApiClient api;
+
+  Future<Bag> get(int tripId) async => Bag(await api.get('bag', 'get', query: {'trip': '$tripId'}));
+
+  Future<BagGroup> saveGroup({required int tripId, int? id, required String name}) async =>
+      BagGroup(asMap((await api.post('bag', 'group_save', {'trip': tripId, 'id': ?id, 'name': name}))['group']));
+
+  Future<Map<String, dynamic>> deleteGroup(int id) async => asMap((await api.post('bag', 'group_delete', {'id': id}))['storage']);
+
+  /// Adds a document; returns the new item and the account's storage.
+  Future<(BagItem, Map<String, dynamic>)> add({
+    required int tripId,
+    required int groupId,
+    required BagKind kind,
+    String name = '',
+    String? url,
+    String? text,
+    Uint8List? bytes,
+    String? fileName,
+  }) async {
+    final res = await api.upload(
+      'bag',
+      'add',
+      {'trip': '$tripId', 'group': '$groupId', 'kind': kind.name, 'name': name, 'url': ?url, 'text': ?text},
+      fileField: kind == BagKind.file ? 'file' : null,
+      bytes: bytes,
+      fileName: fileName,
+    );
+    return (BagItem(asMap(res['item'])), asMap(res['storage']));
+  }
+
+  Future<(BagItem, Map<String, dynamic>)> update(int id, {String? name, int? groupId, String? url, String? text}) async {
+    final res = await api.post('bag', 'update', {'id': id, 'name': ?name, 'group': ?groupId, 'url': ?url, 'text': ?text});
+    return (BagItem(asMap(res['item'])), asMap(res['storage']));
+  }
+
+  Future<Map<String, dynamic>> delete(int id) async => asMap((await api.post('bag', 'delete', {'id': id}))['storage']);
+
+  Future<Uint8List> file(int id) => api.bytes('bag', 'file', query: {'id': '$id'});
+}
