@@ -18,11 +18,9 @@ class AppConfig {
   static const String termsUrl = 'https://www.nestiy.com/terms.html';
   static const String supportEmail = 'hello@nestiy.com';
 
-  /// Sent as `X-Nestiy-Client`. The website gives apps a sign-in token (instead of a
-  /// cookie) only for the client name it knows, which is Smart Office's
-  /// (`is_app_client()` in the website's api/lib.php). Once the website also accepts
-  /// `smart-holiday-app`, build with `--dart-define=NESTIY_CLIENT=smart-holiday-app`.
-  static const String clientName = String.fromEnvironment('NESTIY_CLIENT', defaultValue: 'smart-office-app');
+  /// Sent as `X-Nestiy-Client`: the website gives app clients a sign-in token instead of a
+  /// cookie (`APP_CLIENTS` in the website's api/lib.php, website release 59 or later).
+  static const String clientName = String.fromEnvironment('NESTIY_CLIENT', defaultValue: 'smart-holiday-app');
 
   /// Whether the app may point people to the website to buy or upgrade a plan
   /// (see the Smart Office app's notes on store rules).

@@ -56,14 +56,12 @@ removes everything.
 
 ## Before the first release
 
-1. **Website**: release 58 or later (the Travel Bag, `api/bag.php`), now on the WebSite repo's
-   `main`. Nothing else changes on the server: the app uses the website's existing actions.
-2. **App sign-in token**: the website hands out app sign-in tokens only to the client name it
-   knows (`is_app_client()` in `api/lib.php` checks for `smart-office-app`), so for now the app
-   sends that name (`AppConfig.clientName`). When the website also accepts `smart-holiday-app`,
-   build with `--dart-define=NESTIY_CLIENT=smart-holiday-app` so the two apps can be told apart.
-3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. Add it to `apple_client_ids` in the
-   website's `api/config.php` (next to Smart Office's) for Sign in with Apple.
+1. **Website**: release 59 or later (the Travel Bag from 58, the app's sign-in from 59). Nothing
+   else changes on the server: the app uses the website's existing actions.
+2. **App sign-in token**: the app sends `X-Nestiy-Client: smart-holiday-app`; the website gives it
+   a sign-in token from release 59 (WebSite branch `claude/smart-holiday-app-v59`).
+3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. It must be in `apple_client_ids` in
+   the website's live `api/config.php` for Sign in with Apple (release 59 explains the line).
 4. **Sign in with Google**: use the **same Google Cloud project and the same website (Web) client
    ID** as the website and Smart Office: the app asks the website for it, and Google's sign-in
    token is addressed to it, which is what keeps the accounts shared. Google ties each phone
