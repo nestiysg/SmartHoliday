@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -272,16 +271,34 @@ class BagItemRow extends StatelessWidget {
 }
 
 /// A photo in the group's grid.
-class PhotoTile extends StatelessWidget {
+class PhotoTile extends StatefulWidget {
   const PhotoTile({super.key, required this.controller, required this.item});
   final BagController controller;
   final BagItem item;
 
   @override
+  State<PhotoTile> createState() => _PhotoTileState();
+}
+
+class _PhotoTileState extends State<PhotoTile> {
+  final _repo = Get.find<TripRepository>();
+  String? _rel;
+  Future<Uint8List?>? _thumb;
+
+  // The phone's copy is encrypted: it is decrypted in memory once for the thumbnail.
+  Future<Uint8List?>? _thumbFor(String? rel) {
+    if (rel != _rel) {
+      _rel = rel;
+      _thumb = rel == null ? null : _repo.store.readFile(widget.controller.tripId, rel);
+    }
+    return _thumb;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final repo = Get.find<TripRepository>();
+    final controller = widget.controller, item = widget.item;
     final rel = item.localFile;
-    final local = rel == null ? null : repo.store.file(controller.tripId, rel);
+    final canShow = rel != null && item.mime != 'image/heic' && item.mime != 'image/heif';
     return AppCard(
       padding: const EdgeInsets.all(8),
       onTap: () => openItem(controller, item),
@@ -292,8 +309,13 @@ class PhotoTile extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: SizedBox.expand(
-                child: local != null && item.mime != 'image/heic' && item.mime != 'image/heif'
-                    ? Image.file(local, fit: BoxFit.cover, cacheWidth: 400, errorBuilder: (_, _, _) => _placeholder())
+                child: canShow
+                    ? FutureBuilder<Uint8List?>(
+                        future: _thumbFor(rel),
+                        builder: (_, snap) => snap.data == null
+                            ? _placeholder()
+                            : Image.memory(snap.data!, fit: BoxFit.cover, cacheWidth: 400, gaplessPlayback: true, errorBuilder: (_, _, _) => _placeholder()),
+                      )
                     : _placeholder(),
               ),
             ),
@@ -334,10 +356,12 @@ Future<void> openItem(BagController c, BagItem item) async {
       await Get.to(() => _NotePage(controller: c, item: item));
     case BagKind.file:
       try {
-        final f = await busy(() => repo.file(c.tripId, item), label: 'Opening…');
         if (item.isImage && item.mime != 'image/heic' && item.mime != 'image/heif') {
-          await Get.to(() => _PhotoPage(file: f, title: item.name));
+          // Photos are shown straight from memory: no plain copy is written.
+          final data = await busy(() => repo.bytes(c.tripId, item), label: 'Opening…');
+          await Get.to(() => _PhotoPage(bytes: data, title: item.name));
         } else {
+          final f = await busy(() => repo.file(c.tripId, item), label: 'Opening…');
           final r = await OpenFilex.open(f.path, type: item.mime);
           if (r.type != ResultType.done) await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: item.mime)]));
         }
@@ -406,15 +430,15 @@ Future<void> itemMenu(BagController c, BagItem item) async {
 }
 
 class _PhotoPage extends StatelessWidget {
-  const _PhotoPage({required this.file, required this.title});
-  final File file;
+  const _PhotoPage({required this.bytes, required this.title});
+  final Uint8List bytes;
   final String title;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
     appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(title, style: heading(18, color: Colors.white))),
-    body: InteractiveViewer(maxScale: 6, child: Center(child: Image.file(file))),
+    body: InteractiveViewer(maxScale: 6, child: Center(child: Image.memory(bytes))),
   );
 }
 

@@ -23,6 +23,7 @@ import 'package:smart_holiday/modules/plan/plan_form_page.dart';
 import 'package:smart_holiday/modules/trips/trip_page.dart';
 import 'package:smart_holiday/offline/offline_store.dart';
 import 'package:smart_holiday/offline/trip_repository.dart';
+import 'package:smart_holiday/offline/vault.dart';
 import 'package:smart_holiday/services/auth_service.dart';
 import 'package:smart_holiday/services/holiday_api.dart';
 import 'package:smart_holiday/services/theme_controller.dart';
@@ -91,7 +92,7 @@ void main() {
         Get.put(api);
         final holiday = Get.put<HolidayApi>(_StatusApi(site));
         final bags = Get.put<BagApi>(FakeBagApi(site));
-        repo = Get.put(TripRepository(holiday: holiday, bags: bags, store: OfflineStore(Directory('${tmp.path}/offline')), tempDir: () async => tmp));
+        repo = Get.put(TripRepository(holiday: holiday, bags: bags, store: OfflineStore(Directory('${tmp.path}/offline'), await Vault.random()), tempDir: () async => tmp));
         final auth = Get.put(AuthService(api));
         auth.user.value = AppUser.fromJson({
           'id': 1,

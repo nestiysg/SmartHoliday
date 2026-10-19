@@ -46,20 +46,29 @@ At the top of every trip (on its card in My trips, and on the trip's page) is a 
   says so, so nothing is lost.
 
 The phone's copies live in the app's private storage (`<app support>/offline-trips/`, see
-`lib/offline/offline_store.dart`). Signing out (or another account signing in) removes them.
+`lib/offline/offline_store.dart`) and are **encrypted** (AES-256-GCM, `lib/offline/vault.dart`):
+the plan, checklist, Travel Bag documents (passport scans, tickets…) and the outbox. The key is
+made on the phone and kept in the iPhone Keychain / Android Keystore-backed storage, "this device
+only", so a phone backup holds only unreadable files. Photos are decrypted in memory to be shown;
+a PDF opened in another app (or shared) gets a short-lived plain copy in the app's cache, removed
+whenever the app starts or comes back to the front. Signing out (or another account signing in)
+removes everything.
 
 ## Before the first release
 
-1. **Website**: the Travel Bag needs the website's release 57 or later (`api/bag.php`), which is
-   on the WebSite branch `claude/drawing-admin-updates-og54vc`. Nothing else changes on the
-   server: the app uses the website's existing actions.
+1. **Website**: release 58 or later (the Travel Bag, `api/bag.php`), now on the WebSite repo's
+   `main`. Nothing else changes on the server: the app uses the website's existing actions.
 2. **App sign-in token**: the website hands out app sign-in tokens only to the client name it
    knows (`is_app_client()` in `api/lib.php` checks for `smart-office-app`), so for now the app
    sends that name (`AppConfig.clientName`). When the website also accepts `smart-holiday-app`,
    build with `--dart-define=NESTIY_CLIENT=smart-holiday-app` so the two apps can be told apart.
 3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. Add it to `apple_client_ids` in the
    website's `api/config.php` (next to Smart Office's) for Sign in with Apple.
-4. **Sign in with Google**: in the Google Cloud project with the website's OAuth client:
+4. **Sign in with Google**: use the **same Google Cloud project and the same website (Web) client
+   ID** as the website and Smart Office: the app asks the website for it, and Google's sign-in
+   token is addressed to it, which is what keeps the accounts shared. Google ties each phone
+   client to one app ID, so add two new clients to that project (Smart Office's are for
+   `com.nestiy.smartoffice` and can't be reused):
    - create an **iOS** OAuth client for `com.nestiy.smartholiday`, put its client ID in
      `ios/Runner/Info.plist` (`GIDClientID`) and its reversed client ID in `CFBundleURLSchemes`,
      and build with `--dart-define=GOOGLE_IOS_CLIENT_ID=…` (until then the Google button is hidden

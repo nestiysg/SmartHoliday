@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_holiday/checklist/checklist_builder.dart';
 import 'package:smart_holiday/offline/offline_store.dart';
 import 'package:smart_holiday/offline/trip_repository.dart';
+import 'package:smart_holiday/offline/vault.dart';
 import 'package:smart_holiday/trips/models.dart';
 
 import 'support/fake_server.dart';
@@ -16,11 +17,13 @@ void main() {
   late int tokyo;
   late int mei;
   late int ticket;
+  late Vault vault;
 
-  TripRepository newRepo() => TripRepository(holiday: FakeHolidayApi(site), bags: FakeBagApi(site), store: OfflineStore(Directory('${tmp.path}/offline')), tempDir: () async => tmp);
+  TripRepository newRepo() => TripRepository(holiday: FakeHolidayApi(site), bags: FakeBagApi(site), store: OfflineStore(Directory('${tmp.path}/offline'), vault), tempDir: () async => tmp);
 
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('holiday-test');
+    vault = await Vault.random();
     site = FakeSite();
     tokyo = site.addTrip('7 days in Tokyo & Kyoto');
     site.addTrip('Bali escape');
@@ -195,6 +198,48 @@ void main() {
     site.trips.remove(tokyo);
     await repo.loadTrips();
     expect(repo.isOffline(tokyo), isFalse);
+  });
+
+  test('everything kept on the phone is encrypted', () async {
+    site.trips[tokyo]!['checklist'] = {'done': {'documents:passport-secret-tick': true}, 'custom': []};
+    site.addFile(tokyo, mei, 'Passport scan', 'PASSPORT E1234567'.codeUnits);
+    await repo.makeOffline(tokyo);
+    site.down = true;
+    await repo.addItem(tokyo, mei, BagKind.text, text: 'Hotel booking ref HOTELREF99');
+    var files = 0;
+    for (final f in Directory('${tmp.path}/offline').listSync(recursive: true).whereType<File>()) {
+      files++;
+      final raw = String.fromCharCodes(f.readAsBytesSync());
+      for (final secret in ['Tokyo', 'passport-secret-tick', 'E1234567', 'HOTELREF99', 'Mei']) {
+        expect(raw.contains(secret), isFalse, reason: '${f.path} holds "$secret" as plain text');
+      }
+      expect(raw.startsWith('NSH1'), isTrue, reason: f.path);
+    }
+    expect(files, greaterThanOrEqualTo(6)); // index, list, outbox, trip, bag, files
+    // ...but it all reads back on this phone.
+    final passport = (await repo.bag(tokyo)).items.firstWhere((i) => i.name == 'Passport scan');
+    expect(String.fromCharCodes(await repo.bytes(tokyo, passport)), 'PASSPORT E1234567');
+  });
+
+  test('without the key the phone copy can\'t be read', () async {
+    await repo.makeOffline(tokyo);
+    final other = OfflineStore(Directory('${tmp.path}/offline'), await Vault.random());
+    expect(await other.readTrip(tokyo), isNull);
+    expect(await other.trips(), isEmpty);
+    final item = (await repo.bag(tokyo)).items.single;
+    expect(await other.readFile(tokyo, item.localFile!), isNull);
+    final sealed = await vault.seal([1, 2, 3]);
+    sealed[sealed.length - 1] ^= 1; // a changed byte is noticed
+    await expectLater(vault.open(sealed), throwsA(isA<VaultException>()));
+  });
+
+  test('documents opened in another app are short-lived copies', () async {
+    await repo.makeOffline(tokyo);
+    final item = (await repo.bag(tokyo)).items.single;
+    final f = await repo.file(tokyo, item);
+    expect(await f.readAsBytes(), List.filled(300, 7));
+    await repo.clearOpenedFiles();
+    expect(await f.exists(), isFalse);
   });
 
   group('queueChange', () {

@@ -77,6 +77,7 @@ class TripRepository extends GetxService {
 
   /// Reads what the phone keeps. Call once before the screens are built.
   Future<void> init() async {
+    await clearOpenedFiles();
     await _loadIndex();
     await _countPending(await store.readOutbox());
     trips.assignAll(await _cachedTrips());
@@ -101,6 +102,7 @@ class TripRepository extends GetxService {
 
   /// Called when the phone's connection comes back.
   Future<void> connectionChanged(bool connected) async {
+    await clearOpenedFiles();
     if (!connected) {
       online.value = false;
       return;
@@ -162,19 +164,38 @@ class TripRepository extends GetxService {
     }
   }
 
-  /// A document's file, to open or share: the downloaded copy, or fetched from the website.
-  Future<File> file(int tripId, BagItem item) async {
+  /// A document's contents: the phone's copy (decrypted), or fetched from the website.
+  Future<Uint8List> bytes(int tripId, BagItem item) async {
     final rel = item.localFile;
     if (rel != null) {
-      final f = store.file(tripId, rel);
-      if (await f.exists()) return f;
+      final local = await store.readFile(tripId, rel);
+      if (local != null) return local;
     }
-    final bytes = await _net(() => bags.file(item.id));
-    final dir = Directory('${(await tempDir()).path}/bag');
+    return _net(() => bags.file(item.id));
+  }
+
+  /// A document as a file another app can open (the PDF viewer, the share sheet).
+  ///
+  /// It is a short-lived plain copy in the app's cache; [clearOpenedFiles] removes these
+  /// copies when the app starts and every time it comes back to the front.
+  Future<File> file(int tripId, BagItem item) async {
+    final data = await bytes(tripId, item);
+    final dir = Directory('${(await tempDir()).path}/opened');
     await dir.create(recursive: true);
-    final f = File('${dir.path}/${item.id}${_ext(item.mime, item.fileName)}');
-    await f.writeAsBytes(bytes, flush: true);
+    final safe = item.name.replaceAll(RegExp(r'[^\w .-]+'), '_').trim();
+    final f = File('${dir.path}/${safe.isEmpty ? 'document' : safe}${_ext(item.mime, item.fileName)}');
+    await f.writeAsBytes(data, flush: true);
     return f;
+  }
+
+  /// Removes the plain copies made by [file].
+  Future<void> clearOpenedFiles() async {
+    try {
+      final dir = Directory('${(await tempDir()).path}/opened');
+      if (await dir.exists()) await dir.delete(recursive: true);
+    } catch (_) {
+      // A viewer may still hold a file open; the next clean-up gets it.
+    }
   }
 
   /* ---------------- offline / online ---------------- */
@@ -252,7 +273,7 @@ class TripRepository extends GetxService {
       if (it.kind != BagKind.file) continue;
       final before = old[it.id];
       final rel = before?.localFile;
-      if (rel != null && before!.size == it.size && await store.file(id, rel).exists()) {
+      if (rel != null && before!.size == it.size && await store.hasFile(id, rel)) {
         x['localFile'] = rel;
       } else {
         try {
@@ -483,7 +504,8 @@ class TripRepository extends GetxService {
         await bags.deleteGroup(id!);
       case 'add':
         final rel = op['file'] as String?;
-        final bytes = rel == null ? null : await store.file(trip, rel).readAsBytes();
+        final bytes = rel == null ? null : await store.readFile(trip, rel);
+        if (rel != null && bytes == null) throw ApiException('The file was no longer on this phone.');
         final kind = BagKind.values.byName(asText(op['kind']));
         final (item, _) = await bags.add(
           tripId: trip,
