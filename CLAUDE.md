@@ -21,7 +21,7 @@ For the AI assistant and any new artwork, use the **official 3D renders** in the
 Don't redraw the character by hand.
 
 **Exception, Smart Holiday app icon (owner's request, Oct 2026):** the Smart Holiday launcher icon is
-the owner's own artwork (a suitcase and a palm tree on a soft blue-to-pink square,
+the owner's own artwork (a suitcase, a plane and a globe on a soft sky-blue square,
 `assets/icon/source/app_icon_original.jpg`), not the official logo. The splash screen and in-app
 logo places still use the official logo.
 

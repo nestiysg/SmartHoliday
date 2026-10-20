@@ -102,7 +102,7 @@ the real screens): "Nestiy sky" by day and "Nestiy twilight" at night, white rou
 buttons, Nunito, and **Nestiy**: the official 3D renders (WebSite repo `brand/nestiy/3d/`), made into
 `assets/nestiy/*.webp` (and the festival looks in `assets/nestiy/festival/`) by
 `python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`.
-The **app icon** is the owner's artwork (a suitcase and a palm tree on a soft blue-to-pink square,
+The **app icon** is the owner's artwork (a suitcase, a plane and a globe on a soft sky-blue square,
 `assets/icon/source/app_icon_original.jpg`; `python3 tools/make_icon.py`, then
 `dart run flutter_launcher_icons`). The splash screen and the sign-in header use the **official
 Nestiy logo**, unchanged.

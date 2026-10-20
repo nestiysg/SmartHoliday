@@ -4,7 +4,8 @@
 
 assets/icon/source/app_icon_original.jpg is a rounded square with a soft shadow on white.
 app_icon.png is that square cropped to fill the whole icon, with the rounded corners filled
-from the nearby gradient (the phones round the corners themselves). Android's adaptive icon
+from the nearby background (the phones round the corners themselves). The rounded square is found
+by its shape, so white parts of the artwork are kept. Android's adaptive icon
 uses the artwork, smaller, on the same gradient (inside the safe zone) as its background and
 an empty foreground.
 """
@@ -62,9 +63,19 @@ def main() -> None:
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     box = (cx - side // 2, cy - side // 2, cx - side // 2 + side, cy - side // 2 + side)
     crop = src.crop(box)
-    inside = art[box[1]:box[3], box[0]:box[2]]
-    # Shrink the mask a little so the light rim of the rounded corners is replaced too.
-    inside = np.asarray(Image.fromarray(inside.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(9))) > 0
+    # The rounded square by its shape, not its colours: white parts of the artwork (a plane,
+    # clouds) must stay. The corner radius comes from where the artwork starts on the diagonal
+    # (a rounded corner of radius r starts r * (1 - 1/sqrt 2) in from the corner).
+    sub = art[box[1]:box[3], box[0]:box[2]]
+    steps = [next(i for i in range(side // 2) if sub[i, i]), next(i for i in range(side // 2) if sub[i, side - 1 - i]),
+             next(i for i in range(side // 2) if sub[side - 1 - i, i]), next(i for i in range(side // 2) if sub[side - 1 - i, side - 1 - i])]
+    radius = round(np.median(steps) / (1 - 2 ** -0.5))
+    # Inset a little so the light rim of the rounded corners is replaced too.
+    rim = 12
+    shape = Image.new('L', (side, side), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(shape).rounded_rectangle((rim, rim, side - 1 - rim, side - 1 - rim), radius=max(0, radius - rim), fill=255)
+    inside = np.asarray(shape) > 0
     full = fill_from_neighbours(crop, inside).resize((1024, 1024), Image.LANCZOS)
     full.save(OUT / 'app_icon.png')
 
@@ -78,7 +89,7 @@ def main() -> None:
     bg.paste(small, (162, 162), rmask)
     bg.save(OUT / 'app_icon_background.png')
     Image.new('RGBA', (1024, 1024), (0, 0, 0, 0)).save(OUT / 'app_icon_foreground.png')
-    print('box', box, '-> assets/icon/app_icon.png, app_icon_background.png, app_icon_foreground.png')
+    print('box', box, 'corner radius', radius, '-> assets/icon/app_icon.png, app_icon_background.png, app_icon_foreground.png')
 
 
 if __name__ == '__main__':
