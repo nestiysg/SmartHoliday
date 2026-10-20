@@ -50,6 +50,7 @@ dependencies:
   flutter_image_compress: ^2.5.1
   cryptography: ^2.9.0
   cryptography_flutter: ^2.3.4
+  pdf: ^3.13.1
 
 dev_dependencies:
   flutter_test:

@@ -1,14 +1,18 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/config.dart';
 import '../../app/theme.dart';
 import '../../offline/trip_repository.dart';
 import '../../trips/models.dart';
+import '../../trips/trip_pdf.dart';
 import '../../widgets/common.dart';
 import '../../widgets/offline_toggle.dart';
 import '../bag/bag_page.dart';
@@ -173,6 +177,7 @@ class _TripPageState extends State<TripPage> {
                 children: [
                   RoundButton(icon: Icons.arrow_back_rounded, tooltip: 'Back', onPressed: Get.back),
                   const Spacer(),
+                  if (!p.removed) ...[RoundButton(icon: Icons.picture_as_pdf_outlined, tooltip: 'Download PDF', onPressed: () => _pdf(t)), const SizedBox(width: 8)],
                   RoundButton(icon: Icons.open_in_new_rounded, tooltip: 'Open on nestiy.com', onPressed: () => launchUrl(Uri.parse(AppConfig.webHolidayUrl), mode: LaunchMode.externalApplication)),
                   const SizedBox(width: 8),
                   PopupMenuButton<String>(
@@ -453,6 +458,7 @@ class _TripPageState extends State<TripPage> {
 
   List<Widget> _flights(PlanView p) => [
     if (p.groundedRemoved) _empty('Flight suggestions are removed 6 months after a plan is made. Plan this trip again for current flights.'),
+    if (p.flights.isNotEmpty) _asOf(p, 'Fares (per person, return, with taxes)'),
     for (final (i, f) in p.flights.indexed)
       _item(
         icon: Icons.flight_rounded,
@@ -463,13 +469,16 @@ class _TripPageState extends State<TripPage> {
           [asText(f['route']), asText(f['stops']), asText(f['duration']), asText(f['cabin'])].where((s) => s.isNotEmpty).join(' · '),
           asText(f['why']),
           asNum(f['priceLow']) != null ? '${range(p.currency, asNum(f['priceLow'])!, asNum(f['priceHigh']) ?? asNum(f['priceLow'])!)} per person, return' : money(p.currency, asNum(f['pricePerPerson']) ?? 0),
+          _seenOn(f, p),
         ],
+        action: p.example ? null : _liveLink('Check live price on Google Flights', flightLink(f, p)),
       ),
     if (p.flights.isNotEmpty) Text('Fares are estimates for your dates. Check today’s price before you book.', style: body(12.5, color: AppColors.muted)),
   ];
 
   List<Widget> _hotels(PlanView p) => [
     if (p.groundedRemoved) _empty('Hotel suggestions are removed 6 months after a plan is made. Plan this trip again for current hotels.'),
+    if (p.hotels.isNotEmpty) _asOf(p, 'Room rates (with taxes)'),
     for (final h in p.hotels)
       _item(
         icon: Icons.hotel_rounded,
@@ -481,7 +490,15 @@ class _TripPageState extends State<TripPage> {
           [asText(h['rating']), if (asNum(h['reviews']) != null) '${NumberFormat.decimalPattern().format(h['reviews'])} reviews'].where((s) => s.isNotEmpty).join(' · '),
           asText(h['why']),
           if (asNum(h['nightLow']) != null) '${range(p.currency, asNum(h['nightLow'])!, asNum(h['nightHigh']) ?? asNum(h['nightLow'])!)} per night · ${asText(h['nights'])} nights',
+          _seenOn(h, p),
         ],
+        action: p.example
+            ? null
+            : _liveLink(
+                'Check live price on Google Hotels',
+                hotelLink(h, p),
+                _stayDates(h),
+              ),
       ),
   ];
 
@@ -567,7 +584,72 @@ class _TripPageState extends State<TripPage> {
     ),
   );
 
-  Widget _item({required IconData icon, required Color tint, required Color color, required String title, required List<String> lines, VoidCallback? onTap}) => Padding(
+  /// When the prices were searched: every fare and room rate is an estimate as of then.
+  Widget _asOf(PlanView p, String what) {
+    final at = p.generatedAt;
+    if (p.example || at == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: AppCard(
+        color: AppColors.skyTint,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.schedule_rounded, size: 20, color: AppColors.skyText),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    const TextSpan(text: 'Prices searched on '),
+                    TextSpan(text: DateFormat('d MMM y, h:mm a').format(at), style: const TextStyle(fontWeight: FontWeight.w900)),
+                    TextSpan(text: '. $what are estimates based on that day for your dates, not live prices. Check the live price before you book.'),
+                  ],
+                ),
+                style: body(13, color: AppColors.skyText, weight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Where an estimate came from: a price page the search found, or the AI's own estimate.
+  String _seenOn(Map<String, dynamic> x, PlanView p) {
+    if (p.example) return '';
+    final site = asText(x['priceSeenOn']);
+    return site.isNotEmpty ? '✓ Price seen on $site for your dates' : 'AI estimate (no price page found for your dates)';
+  }
+
+  /// "On Google, choose 15 Mar – 18 Mar": Google Hotels keeps the dates in its own format, so the
+  /// traveller picks them there (as on the website).
+  String? _stayDates(Map<String, dynamic> h) {
+    final cin = DateTime.tryParse(asText(h['checkIn'])), cout = DateTime.tryParse(asText(h['checkOut']));
+    if (cin == null || cout == null) return null;
+    return 'On Google, choose ${DateFormat('d MMM').format(cin)} – ${DateFormat('d MMM').format(cout)}';
+  }
+
+  /// "Check live price on Google Flights": opens Google's own page in the browser.
+  Widget _liveLink(String label, String url, [String? hint]) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton.icon(
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 34), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+          icon: const Icon(Icons.open_in_new_rounded, size: 17),
+          label: Text(label),
+        ),
+        if (hint != null) Text(hint, style: body(12, color: AppColors.muted)),
+      ],
+    ),
+  );
+
+  Widget _item({required IconData icon, required Color tint, required Color color, required String title, required List<String> lines, VoidCallback? onTap, Widget? action}) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: AppCard(
       onTap: onTap,
@@ -583,6 +665,7 @@ class _TripPageState extends State<TripPage> {
               children: [
                 Text(title, style: heading(15.5)),
                 for (final l in lines.where((l) => l.trim().isNotEmpty)) Padding(padding: const EdgeInsets.only(top: 3), child: Text(l, style: body(13.5, color: AppColors.muted))),
+                ?action,
               ],
             ),
           ),
@@ -590,6 +673,23 @@ class _TripPageState extends State<TripPage> {
       ),
     ),
   );
+
+  /// The trip as it is now (with renamed and updated days, and the checklist's ticks) as a
+  /// designed PDF, as the website's "Download PDF"; the share sheet saves, prints or sends it.
+  /// It works offline too. The file goes in the cache folder that is cleared on every start.
+  Future<void> _pdf(Trip t) async {
+    try {
+      final bytes = await busy(() => buildTripPdf(t), label: 'Making your PDF…');
+      final dir = Directory('${(await getTemporaryDirectory()).path}/opened');
+      await dir.create(recursive: true);
+      final name = t.title.replaceAll(RegExp(r'[^\w\- ]+'), '').trim().replaceAll(RegExp(r'\s+'), '-').toLowerCase();
+      final f = File('${dir.path}/${name.isEmpty ? 'trip-plan' : name}.pdf');
+      await f.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'application/pdf')], subject: t.title));
+    } catch (e) {
+      showMessage('The PDF could not be made: $e', error: true);
+    }
+  }
 
   Future<void> _toggleVisited(Trip t) async {
     try {

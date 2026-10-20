@@ -24,7 +24,13 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   from the country list, terms).
   "Nestiy is planning" runs the website's three planning steps and saves the trip in My trips.
 - **My trips** and **a trip's page**: overview, day-by-day, flights, hotels, visa and entry rules,
-  costs, transport and food, budget status, "I went", delete, open on nestiy.com.
+  costs, transport and food, budget status, "I went", delete, open on nestiy.com. Flights and
+  hotels say on which day the prices were searched (the estimates are as of then) and have the
+  website's "Check live price on Google Flights / Google Hotels" links (opened in the browser).
+- **Download PDF** (the PDF button at the top of a trip): the website's designed PDF of the plan
+  (`lib/trips/trip_pdf.dart`, a port of the website's `assets/js/holiday-pdf.js`), made on the
+  phone from the trip as it is now (renamed and updated days, checklist ticks), also offline; the
+  share sheet saves, prints or sends it.
 - **Edit the plan** (as on the website): a pencil by the trip's title renames it; a pencil by every
   day's title changes it, and the day then shows **Update trip**: Nestiy rewrites that day for the
   new title (`holiday.php` `edit` / `update_day`). Renames and new titles work offline too; Update

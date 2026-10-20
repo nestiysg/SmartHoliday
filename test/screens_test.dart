@@ -78,6 +78,8 @@ void main() {
         site = FakeSite();
         final start = DateTime.now().add(const Duration(days: 19));
         final plan = jsonDecode(jsonEncode(example)) as Map<String, dynamic>;
+        plan.remove('example'); // a real plan: prices searched on a day, with live-price links
+        plan['generatedAt'] = '2026-10-20T09:30:00Z';
         plan['trip']['startDate'] = '${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}';
         tokyo = site.addTrip('7 days in Tokyo & Kyoto', plan: plan);
         site.trips[tokyo]!['checklist'] = {'done': {'documents:flight-tickets-e-tickets': true, 'money:two-payment-cards-kept-in-different-bags': true}, 'custom': []};
@@ -198,6 +200,19 @@ void main() {
         await tester.tap(find.text('Days'));
         await tester.pump();
         expect(find.text('DAY 1'), findsOneWidget);
+
+        // Flights and hotels say which day the prices were searched, and link to Google's live prices.
+        await tester.tap(find.text('Flights'));
+        await tester.pump();
+        expect(find.textContaining('Prices searched on', findRichText: true), findsOneWidget);
+        expect(find.text('Check live price on Google Flights'), findsWidgets);
+        expect(find.byTooltip('Download PDF'), findsOneWidget);
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -520));
+        await tester.pump();
+        await shot(tester, '16-flights');
+        await tester.tap(find.text('Hotels'));
+        await tester.pump();
+        expect(find.text('Check live price on Google Hotels'), findsWidgets);
       });
 
       testWidgets('edit the plan: rename a day, then Update trip', (tester) async {

@@ -89,6 +89,12 @@ class PlanView {
   List<Map<String, dynamic>> get options => asMaps(json['options']);
   List<String> get assumptions => asStrings(json['assumptions']);
 
+  /// When the planner searched the prices (the estimates are as of then).
+  DateTime? get generatedAt => DateTime.tryParse(asText(json['generatedAt']))?.toLocal();
+
+  /// The website's sample plan (no real search behind it).
+  bool get example => json['example'] == true;
+
   /// The plan was removed after 6 months (Google Search rules) but the trip kept its Travel Bag.
   bool get removed => json['planRemoved'] != null;
 
@@ -160,3 +166,22 @@ String formatBytes(int n) {
   if (n >= 1024) return '${(n / 1024).round()} KB';
   return '$n B';
 }
+
+/* ---------------- links to live prices (search pages, as on the website) ---------------- */
+
+/// Google Flights search for this flight, as the website's `flightLink()`.
+String flightLink(Map<String, dynamic> f, PlanView p) {
+  final from = asText(f['fromCode']).isNotEmpty ? asText(f['fromCode']) : asText(p.trip['from']);
+  final dests = asStrings(p.trip['destinations']);
+  final to = asText(f['toCode']).isNotEmpty ? asText(f['toCode']) : (dests.isEmpty ? '' : dests.first);
+  final date = asText(f['date']).isNotEmpty ? asText(f['date']) : asText(p.trip['startDate']);
+  final end = asText(p.trip['endDate']);
+  final cabin = asText(f['cabin']);
+  final q = 'Flights from $from to $to${date.isNotEmpty ? ' on $date' : ''}${end.isNotEmpty ? ' returning $end' : ''}'
+      '${RegExp('business|first|premium', caseSensitive: false).hasMatch(cabin) ? ' $cabin' : ''}';
+  return 'https://www.google.com/travel/flights?q=${Uri.encodeComponent(q)}&hl=en&curr=${Uri.encodeComponent(p.currency.isEmpty ? 'USD' : p.currency)}';
+}
+
+/// Google Hotels page for this hotel, as the website's `hotelLink()` (the dates are picked there).
+String hotelLink(Map<String, dynamic> h, PlanView p) =>
+    'https://www.google.com/travel/search?q=${Uri.encodeComponent('${asText(h['name'])}, ${asText(h['city'])}')}&hl=en&curr=${Uri.encodeComponent(p.currency.isEmpty ? 'USD' : p.currency)}';
