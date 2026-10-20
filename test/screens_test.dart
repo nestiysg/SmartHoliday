@@ -249,6 +249,10 @@ void main() {
 
         // Remove an item: it goes on the website too, and can be brought back.
         await tester.tap(find.byTooltip('Remove from the list').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Remove this item?'), findsOneWidget);
+        await shot(tester, '14-remove-item');
+        await tester.tap(find.text('Remove'));
         await tester.pump(const Duration(seconds: 1));
         await settleIo(tester);
         final removed = (site.trips[tokyo]!['checklist'] as Map)['removed'] as List;

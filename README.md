@@ -30,7 +30,7 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   trip needs internet.
 - **Travel checklist**: exactly the website's items (same keys, so ticks show on both), plugs and
   voltage, weather, per-traveller items, your own items, "Buy" links to local online stores.
-  Any item can be removed (×, with Undo); removed items are saved with the trip, so they are gone
+  Any item can be removed (×; the app asks first); removed items are saved with the trip, so they are gone
   on the website too, and "Bring back N removed items" returns them.
 - **Travel Bag** for each trip: groups (one per traveller, or "Shared") holding PDFs, photos,
   links and notes; search; rename, move and delete; **scan with the camera** (app only); big

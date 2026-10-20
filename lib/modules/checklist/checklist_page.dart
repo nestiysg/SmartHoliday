@@ -111,12 +111,14 @@ class _ChecklistPageState extends State<ChecklistPage> {
     _changed();
   }
 
-  /// Takes an item off the list: the traveller's own items go, built-in items are remembered as
-  /// removed (on the website too) and can be brought back.
-  void _remove(ChecklistItem it) {
+  /// Takes an item off the list, after asking: the traveller's own items go, built-in items are
+  /// remembered as removed (on the website too) and can be brought back.
+  Future<void> _remove(ChecklistItem it) async {
     final own = it.customId != null;
-    final custom = own ? _st.custom.firstWhereOrNull((x) => x.id == it.customId) : null;
-    final ticked = _st.done[it.key] == true;
+    final ok = own
+        ? await confirmDialog('Delete your item?', '“${it.text}” will be deleted. This can’t be undone.')
+        : await confirmDialog('Remove this item?', '“${it.text}” will be removed from your checklist. You can bring it back with “Bring back removed items” in the menu.', confirm: 'Remove');
+    if (!ok || !mounted) return;
     if (own) {
       _st.custom.removeWhere((x) => x.id == it.customId);
     } else if (!_st.removed.contains(it.key)) {
@@ -124,26 +126,6 @@ class _ChecklistPageState extends State<ChecklistPage> {
     }
     _st.done.remove(it.key);
     _changed();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Removed “${it.text}”'),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () {
-              if (!mounted) return;
-              if (custom != null) {
-                _st.custom.add(custom);
-              } else {
-                _st.removed.remove(it.key);
-              }
-              if (ticked) _st.done[it.key] = true;
-              _changed();
-            },
-          ),
-        ),
-      );
   }
 
   Widget _body(Checklist c) {
