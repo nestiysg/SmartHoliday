@@ -15,9 +15,10 @@ the character goes alongside it.
 empty states, onboarding, emails, marketing, store artwork), read `brand/NESTIY_CHARACTER.md` (in the `nestiysg/WebSite` repo) and
 look at `design/brand/nestiy-turnaround.jpg` first, and use Nestiy as described there.
 
-For the AI assistant and any new artwork, use the vector poses in the WebSite repo's `brand/nestiy/`
-(`svg/` sources, `png/` renders; this app's `assets/nestiy/` are 640 px renders of them). Add new poses through `brand/nestiy/gen.py`, so Nestiy stays
-on-model; don't redraw the character by hand.
+For the AI assistant and any new artwork, use the **official 3D renders** in the WebSite repo's
+`brand/nestiy/3d/` (October 2026). This app's `assets/nestiy/*.webp` are made from them with
+`python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`; add a pose there (and to `NestiyPose`).
+Don't redraw the character by hand.
 
 **Exception, Smart Holiday app icon (owner's request, Oct 2026):** the Smart Holiday launcher icon is
 the owner's own artwork (a suitcase and a palm tree on a soft blue-to-pink square,

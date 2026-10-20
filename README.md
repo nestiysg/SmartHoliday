@@ -87,7 +87,8 @@ removes everything.
 
 The design in `design/` (brief, mockups for both themes, and `design/app-screens/` with pictures of
 the real screens): "Nestiy sky" by day and "Nestiy twilight" at night, white rounded cards, coral
-buttons, Nunito, and **Nestiy** (`assets/nestiy/`, renders of the website repo's `brand/nestiy/`).
+buttons, Nunito, and **Nestiy**: the official 3D renders (WebSite repo `brand/nestiy/3d/`), made into
+`assets/nestiy/*.webp` by `python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`.
 The **app icon** is the owner's artwork (a suitcase and a palm tree on a soft blue-to-pink square,
 `assets/icon/source/app_icon_original.jpg`; `python3 tools/make_icon.py`, then
 `dart run flutter_launcher_icons`). The splash screen and the sign-in header use the **official

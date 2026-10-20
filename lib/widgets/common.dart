@@ -5,8 +5,9 @@ import 'package:get/get.dart';
 
 import '../app/theme.dart';
 
-/// Nestiy's poses (renders of the official character, brand/nestiy in the website repo).
-enum NestiyPose { front, hello, sleeping, thinking, oops, celebrate, idea, wink, travel, flying, talking, pointing, listening }
+/// Nestiy's poses: the official 3D renders (WebSite repo, brand/nestiy/3d), made into
+/// assets/nestiy/*.webp by tools/make_nestiy.py. [travel] is the flying render.
+enum NestiyPose { front, hello, talking, thinking, idea, pointing, wink, flying, travel, celebrate, party, oops, sleeping, rest }
 
 /// Nestiy, the Smart Holiday guide.
 class Nestiy extends StatelessWidget {
@@ -16,7 +17,7 @@ class Nestiy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    'assets/nestiy/${pose.name}.png',
+    'assets/nestiy/${pose.name}.webp',
     width: size,
     height: size,
     filterQuality: FilterQuality.medium,
