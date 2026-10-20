@@ -13,7 +13,12 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
 - **Sign in / create account** with email and password, Google, or Apple (iPhone): the same
   Nestiy account as the website and Smart Office.
 - **Explore**: the next trip with an "in 19 days" calendar, "plan a whole trip in one sentence"
-  and trip ideas.
+  and trip ideas. Around a festival (Christmas, Lunar New Year, Hari Raya, Deepavali, Vesak,
+  Mid-Autumn, Good Friday, Easter, Holi, Thanksgiving, New Year, National Day) Nestiy wears the
+  festival look and greets you, as on the website's home page: the public holidays of the account's
+  country (else the phone's region, else Singapore) from `calendar.php?action=holidays`, kept for a
+  week (`lib/festival/festival.dart`, a port of the website's `assets/js/nestiy-seasons.js`).
+  Preview a look with `flutter run --dart-define=NESTIY_LOOK=deepavali`.
 - **Plan a trip**: the website's form (destinations, budget and currency, exact dates or a number
   of days, travel style, adults, children and their ages, travelling from, nationality, terms).
   "Nestiy is planning" runs the website's three planning steps and saves the trip in My trips.
@@ -95,7 +100,8 @@ removes everything.
 The design in `design/` (brief, mockups for both themes, and `design/app-screens/` with pictures of
 the real screens): "Nestiy sky" by day and "Nestiy twilight" at night, white rounded cards, coral
 buttons, Nunito, and **Nestiy**: the official 3D renders (WebSite repo `brand/nestiy/3d/`), made into
-`assets/nestiy/*.webp` by `python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`.
+`assets/nestiy/*.webp` (and the festival looks in `assets/nestiy/festival/`) by
+`python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`.
 The **app icon** is the owner's artwork (a suitcase and a palm tree on a soft blue-to-pink square,
 `assets/icon/source/app_icon_original.jpg`; `python3 tools/make_icon.py`, then
 `dart run flutter_launcher_icons`). The splash screen and the sign-in header use the **official

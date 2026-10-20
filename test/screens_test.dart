@@ -14,6 +14,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_holiday/api/api_client.dart';
 import 'package:smart_holiday/app/theme.dart';
+import 'package:smart_holiday/festival/festival.dart';
 import 'package:smart_holiday/models/user.dart';
 import 'package:smart_holiday/modules/auth/login_page.dart';
 import 'package:smart_holiday/modules/bag/bag_page.dart';
@@ -161,6 +162,13 @@ void main() {
         expect(find.textContaining('View your'), findsOneWidget);
         expect(find.text('19'), findsOneWidget);
         await shot(tester, '02-explore');
+      });
+
+      testWidgets('explore: Nestiy dressed for a festival', (tester) async {
+        Get.put(FestivalService(Get.find<ApiClient>())).look.value = festivalLooks['deepavali'];
+        await pump(tester, const HomeShell(userId: 1));
+        expect(find.text('Happy Deepavali! 🪔'), findsOneWidget);
+        await shot(tester, '13-explore-festival');
       });
 
       testWidgets('my trips: each trip has its offline / online button on top', (tester) async {

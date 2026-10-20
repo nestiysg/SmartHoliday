@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -7,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'api/api_client.dart';
 import 'app/theme.dart';
+import 'festival/festival.dart';
 import 'modules/auth/login_page.dart';
 import 'modules/home/home_shell.dart';
 import 'offline/offline_store.dart';
@@ -45,6 +47,11 @@ Future<void> main() async {
   final auth = Get.put(AuthService(api), permanent: true);
   auth.onSignedOut = repo.wipe;
   await auth.restore();
+
+  // Festival Nestiy on Explore, for the account's country.
+  final festival = Get.put(FestivalService(api), permanent: true);
+  ever(auth.user, (u) => u == null ? null : festival.load(u.country));
+  if (auth.user.value != null) unawaited(festival.load(auth.user.value!.country));
 
   // Send changes made offline as soon as the phone is back online.
   Connectivity().onConnectivityChanged.listen((r) => repo.connectionChanged(!r.contains(ConnectivityResult.none)));

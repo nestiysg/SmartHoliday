@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme.dart';
+import '../../festival/festival.dart';
 import '../../offline/trip_repository.dart';
 import '../../services/auth_service.dart';
 import '../../trips/models.dart';
@@ -74,6 +75,11 @@ class ExploreTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
+            if (Get.isRegistered<FestivalService>())
+              Obx(() {
+                final look = Get.find<FestivalService>().look.value;
+                return look == null ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.only(bottom: 16), child: _FestivalCard(look: look));
+              }),
             Obx(() {
               final next = _nextTrip(repo.trips);
               if (next == null) return const SizedBox.shrink();
@@ -280,4 +286,33 @@ class _Idea extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Nestiy dressed for a festival of the person's country, with its greeting (as on the website).
+class _FestivalCard extends StatelessWidget {
+  const _FestivalCard({required this.look});
+  final FestivalLook look;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    color: AppColors.peach,
+    shadow: false,
+    radius: 28,
+    padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(look.greeting, style: heading(20)),
+              const SizedBox(height: 4),
+              Text('Nestiy dressed up for the festival. Planning a trip for the holidays?', style: body(13.5, color: AppColors.muted, weight: FontWeight.w700)),
+            ],
+          ),
+        ),
+        Image.asset(look.asset, width: 104, height: 104, semanticLabel: 'Nestiy in festival clothes', errorBuilder: (_, _, _) => const Nestiy(NestiyPose.celebrate, size: 104)),
+      ],
+    ),
+  );
 }
