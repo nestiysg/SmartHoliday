@@ -189,7 +189,32 @@ void main() {
 
         await tester.tap(find.text('Days'));
         await tester.pump();
-        expect(find.textContaining('Day 1'), findsOneWidget);
+        expect(find.text('DAY 1'), findsOneWidget);
+      });
+
+      testWidgets('edit the plan: rename a day, then Update trip', (tester) async {
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        expect(find.byTooltip('Rename this trip'), findsOneWidget);
+        await tester.tap(find.text('Days'));
+        await tester.pump();
+        final page = find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(find.byTooltip('Change the title of day 2'), 200, scrollable: page);
+        await tester.tap(find.byTooltip('Change the title of day 2'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Mount Fuji day trip');
+        await tester.tap(find.text('Save'));
+        await settleUntil(tester, () => find.text('Update trip').evaluate().isNotEmpty);
+        expect(find.text('Update trip'), findsOneWidget);
+        expect(((site.trips[tokyo]!['plan'] as Map)['itinerary'] as List)[1]['edited'], isTrue);
+        await tester.pump(const Duration(seconds: 5)); // the keyboard and dialog go
+        await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.text('Update trip')), alignment: 0.3));
+        await tester.pump(const Duration(milliseconds: 300));
+        await shot(tester, '12-edit-day');
+
+        await tester.tap(find.text('Update trip'));
+        await settleUntil(tester, () => find.text('Update trip').evaluate().isEmpty);
+        expect(find.textContaining('Morning for “Mount Fuji day trip”', findRichText: true), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
       });
 
       testWidgets('turning a trip online asks first and frees the space', (tester) async {
@@ -213,6 +238,20 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         await settleIo(tester);
         expect((site.trips[tokyo]!['checklist'] as Map)['done'], containsPair('documents:passport-for-each-traveller-2', true));
+
+        // Remove an item: it goes on the website too, and can be brought back.
+        await tester.tap(find.byTooltip('Remove from the list').first);
+        await tester.pump(const Duration(seconds: 1));
+        await settleIo(tester);
+        final removed = (site.trips[tokyo]!['checklist'] as Map)['removed'] as List;
+        expect(removed, hasLength(1));
+        await tester.pump(const Duration(seconds: 5));
+        await tester.tap(find.byTooltip('Options'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Bring back 1 removed item'));
+        await tester.pump(const Duration(seconds: 1));
+        await settleIo(tester);
+        expect((site.trips[tokyo]!['checklist'] as Map)['removed'], isEmpty);
       });
 
       testWidgets('travel bag and a group', (tester) async {

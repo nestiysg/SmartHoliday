@@ -62,6 +62,7 @@ void main() {
         {'cat': 'Money', 'item': ' Travel card ', 'id': 'x1'},
         {'cat': 'Money', 'item': '', 'id': 'x2'},
       ],
+      'removed': ['money:cash', 'money:cash', 7],
     });
     expect(st.done, {'documents:passport': true});
     expect(st.custom.single.item, 'Travel card');
@@ -70,6 +71,24 @@ void main() {
       'custom': [
         {'cat': 'Money', 'item': 'Travel card', 'id': 'x1'},
       ],
+      'removed': ['money:cash'],
     });
+    // Saved before items could be removed.
+    expect(ChecklistState.fromJson({'done': {}, 'custom': []}).toJson()['removed'], isEmpty);
+  });
+
+  test('removed items leave the list (and empty groups go), as on the website', () {
+    final c = buildChecklist(((expected['example'] as Map)['plan'] as Map).cast<String, dynamic>());
+    final docs = c.groups.firstWhere((g) => g.name == 'Documents');
+    final st = ChecklistState(removed: [docs.items.first.key, 'gone:not-in-this-list']);
+    final groups = groupsWithCustom(c, st);
+    expect(groups.firstWhere((g) => g.name == 'Documents').items.length, docs.items.length - 1);
+    expect(removedCount(c, st), 1);
+
+    final money = c.groups.firstWhere((g) => g.name == 'Money');
+    final all = ChecklistState(removed: [for (final it in money.items) it.key]);
+    expect(groupsWithCustom(c, all).any((g) => g.name == 'Money'), isFalse);
+    all.custom.add(const CustomItem(cat: 'Money', item: 'Travel card', id: 'm1'));
+    expect(groupsWithCustom(c, all).firstWhere((g) => g.name == 'Money').items.single.key, 'my:m1');
   });
 }

@@ -32,6 +32,9 @@ class _TripPageState extends State<TripPage> {
   int _tab = 0;
   late final Worker _watch;
 
+  /// Days Nestiy is rewriting right now ("Update trip").
+  final _updating = <int>{};
+
   static const _tabs = ['Overview', 'Days', 'Flights', 'Hotels', 'Visa', 'Costs'];
 
   @override
@@ -193,7 +196,19 @@ class _TripPageState extends State<TripPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(t.title, style: heading(25)),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: '${t.title} '),
+                                if (!p.removed)
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: _EditButton(tooltip: 'Rename this trip', onPressed: () => _rename(t)),
+                                  ),
+                              ],
+                            ),
+                            style: heading(25),
+                          ),
                           const SizedBox(height: 6),
                           Text('$when · $who · ${asText(trip['class']).isEmpty ? 'Middle' : trip['class']}', style: body(14, color: AppColors.muted)),
                         ],
@@ -311,18 +326,68 @@ class _TripPageState extends State<TripPage> {
 
   List<Widget> _days(PlanView p) => [
     if (p.itinerary.isEmpty) _empty('No day-by-day plan in this trip.'),
-    for (final d in p.itinerary)
-      AppCard(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    for (final d in p.itinerary) _day(d),
+  ].expand((w) => [w, const SizedBox(height: 10)]).toList();
+
+  /// A day of the plan, with a pencil to change its title and, once changed, "Update trip"
+  /// (as on the website).
+  Widget _day(Map<String, dynamic> d) {
+    final day = asNum(d['day'])?.toInt() ?? 0;
+    final edited = d['edited'] == true;
+    final updating = _updating.contains(day);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        border: edited ? Border.all(color: AppColors.roof, width: 1.5) : null,
+      ),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(child: Text('Day ${asText(d['day'])} · ${asText(d['title'])}', style: heading(16))),
-                if (asText(d['city']).isNotEmpty) Text(asText(d['city']), style: body(12, color: AppColors.skyText, weight: FontWeight.w900)),
+                Text('DAY $day', style: body(12, color: AppColors.accent, weight: FontWeight.w900)),
+                if (asText(d['city']).isNotEmpty) Text('  ·  ${asText(d['city'])}', style: body(12, color: AppColors.skyText, weight: FontWeight.w900)),
+                const Spacer(),
+                if (edited)
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      textStyle: body(13, weight: FontWeight.w900),
+                    ),
+                    onPressed: updating ? null : () => _updateDay(day),
+                    icon: updating
+                        ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.muted))
+                        : const Icon(Icons.autorenew_rounded, size: 17),
+                    label: Text(updating ? 'Updating…' : 'Update trip'),
+                  ),
               ],
             ),
+            const SizedBox(height: 2),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${asText(d['title'])} '),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: _EditButton(tooltip: 'Change the title of day $day', onPressed: updating ? null : () => _editDay(day, asText(d['title']))),
+                  ),
+                ],
+              ),
+              style: heading(17),
+            ),
+            if (edited)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  updating ? 'Nestiy is rewriting this day for “${asText(d['title'])}”…' : 'You changed this day. Press Update trip and Nestiy rewrites its plan for “${asText(d['title'])}”.',
+                  style: body(12.5, color: AppColors.accent, weight: FontWeight.w700),
+                ),
+              ),
             for (final (k, label, color) in [('morning', 'Morning', AppColors.glow), ('afternoon', 'Afternoon', AppColors.roof), ('evening', 'Evening', AppColors.wing)])
               if (asText(d[k]).isNotEmpty)
                 Padding(
@@ -348,7 +413,43 @@ class _TripPageState extends State<TripPage> {
           ],
         ),
       ),
-  ].expand((w) => [w, const SizedBox(height: 10)]).toList();
+    );
+  }
+
+  Future<void> _rename(Trip t) async {
+    final v = await textInputDialog('Rename this trip', initial: t.title, label: 'Trip name', maxLength: 160);
+    if (v == null || v.isEmpty || v == t.title) return;
+    try {
+      final saved = await _repo.renameTrip(t.id, v);
+      if (mounted) setState(() => _trip = saved);
+    } on TripException catch (e) {
+      showMessage(e.offline ? 'Connect to the internet to rename this trip, or make it available offline.' : e.message, error: true);
+    }
+  }
+
+  Future<void> _editDay(int day, String title) async {
+    final v = await textInputDialog('Change day $day', initial: title, label: 'What do you want to do this day?', maxLength: 120);
+    if (v == null || v.isEmpty || v == title) return;
+    try {
+      final saved = await _repo.editDayTitle(widget.tripId, day, v);
+      if (mounted) setState(() => _trip = saved);
+    } on TripException catch (e) {
+      showMessage(e.offline ? 'Connect to the internet to change this trip, or make it available offline.' : e.message, error: true);
+    }
+  }
+
+  Future<void> _updateDay(int day) async {
+    setState(() => _updating.add(day));
+    try {
+      final saved = await _repo.updateDay(widget.tripId, day);
+      if (mounted) setState(() => _trip = saved);
+      showMessage('Day $day is updated.');
+    } on TripException catch (e) {
+      showMessage(e.offline && !_repo.isOffline(widget.tripId) ? 'Updating a day needs internet.' : e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _updating.remove(day));
+    }
+  }
 
   List<Widget> _flights(PlanView p) => [
     if (p.groundedRemoved) _empty('Flight suggestions are removed 6 months after a plan is made. Plan this trip again for current flights.'),
@@ -509,6 +610,24 @@ class _TripPageState extends State<TripPage> {
       showMessage(e.offline ? 'Connect to the internet to delete a trip.' : e.message, error: true);
     }
   }
+}
+
+/// The small pencil next to a title.
+class _EditButton extends StatelessWidget {
+  const _EditButton({required this.tooltip, required this.onPressed});
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    visualDensity: VisualDensity.compact,
+    constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+    padding: EdgeInsets.zero,
+    style: IconButton.styleFrom(backgroundColor: AppColors.soft),
+    icon: Icon(Icons.edit_outlined, size: 17, color: AppColors.muted),
+  );
 }
 
 final _whole = NumberFormat.decimalPattern();

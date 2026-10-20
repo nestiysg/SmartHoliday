@@ -31,7 +31,7 @@ class FakeSite {
       'createdAt': 1700000000000 + id,
       'visited': false,
       'inputs': {'adults': 2},
-      'plan': plan ?? {'title': title, 'currency': 'SGD', 'trip': {'destinations': [title], 'days': 5, 'startDate': '2027-03-15', 'adults': 2}},
+      'plan': plan != null ? jsonDecode(jsonEncode(plan)) : {'title': title, 'currency': 'SGD', 'trip': {'destinations': [title], 'days': 5, 'startDate': '2027-03-15', 'adults': 2}},
       'checklist': null,
     };
     return id;
@@ -95,6 +95,44 @@ class FakeHolidayApi extends HolidayApi {
   Future<void> delete(int id) async {
     site._check();
     site.trips.remove(id);
+  }
+
+  @override
+  Future<Trip> rename(int id, String title) async {
+    site._check();
+    final t = site.trips[id]!;
+    t['title'] = title;
+    t['plan'] = {...(t['plan'] as Map? ?? {}), 'title': title};
+    return get(id);
+  }
+
+  @override
+  Future<Trip> editDay(int id, int day, String title) async {
+    site._check();
+    final d = _day(id, day);
+    if (d['title'] != title) {
+      d['title'] = title;
+      d['edited'] = true;
+    }
+    return get(id);
+  }
+
+  /// As the website in test mode (NESTIY_HOLIDAY_MOCK): the day is rewritten for its title.
+  @override
+  Future<Trip> updateDay(int id, int day) async {
+    site._check();
+    final d = _day(id, day);
+    final title = d['title'];
+    d
+      ..clear()
+      ..addAll({'day': day, 'title': title, 'morning': 'Morning for “$title”.', 'afternoon': 'Afternoon for “$title”.', 'evening': 'Evening for “$title”.', 'tip': 'A tip for “$title”.'});
+    return get(id);
+  }
+
+  Map<String, dynamic> _day(int id, int day) {
+    final plan = site.trips[id]!['plan'] as Map;
+    final days = (plan['itinerary'] as List).cast<Map<String, dynamic>>();
+    return days.firstWhere((d) => d['day'] == day);
   }
 }
 

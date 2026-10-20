@@ -85,7 +85,7 @@ void main() {
     expect(repo.pendingFor(tokyo), 5);
 
     // Everything works on the phone meanwhile.
-    expect((await repo.trip(tokyo)).checklist, {'done': {'documents:passport': true}, 'custom': []});
+    expect((await repo.trip(tokyo)).checklist, {'done': {'documents:passport': true}, 'custom': [], 'removed': []});
     b = await repo.bag(tokyo);
     expect(b.itemsIn(daniel).map((i) => i.name), containsAll(['Hotel ref ABC123', 'passport']));
     expect(b.items.firstWhere((i) => i.id == ticket).name, 'Outbound ticket');
@@ -95,7 +95,7 @@ void main() {
     site.down = false;
     await repo.connectionChanged(true);
     expect(repo.pendingFor(tokyo), 0);
-    expect(site.trips[tokyo]!['checklist'], {'done': {'documents:passport': true}, 'custom': []});
+    expect(site.trips[tokyo]!['checklist'], {'done': {'documents:passport': true}, 'custom': [], 'removed': []});
     final realDaniel = site.groups.values.firstWhere((g) => g['name'] == 'Daniel')['id'] as int;
     expect(site.items.values.where((i) => i['groupId'] == realDaniel).map((i) => i['name']), containsAll(['Hotel ref ABC123', 'passport']));
     expect(site.items[ticket]!['name'], 'Outbound ticket');
@@ -177,6 +177,54 @@ void main() {
     expect(b.items.map((i) => i.id), [added]);
     expect(await (await repo.file(tokyo, b.items.single)).readAsBytes(), List.filled(120, 3));
     expect(await File('${tmp.path}/offline/trips/$tokyo/files/$ticket.pdf').exists(), isFalse);
+  });
+
+  group('editing the plan', () {
+    late int kyoto;
+    setUp(() async {
+      kyoto = site.addTrip('Kyoto', plan: {
+        'title': 'Kyoto',
+        'trip': {'days': 2},
+        'itinerary': [
+          {'day': 1, 'title': 'Temples', 'morning': 'Kiyomizu-dera'},
+          {'day': 2, 'title': 'Arashiyama', 'morning': 'Bamboo grove'},
+        ],
+      });
+      await repo.loadTrips();
+    });
+
+    test('online: rename and change a day, then Update trip rewrites it', () async {
+      var t = await repo.renameTrip(kyoto, 'Autumn in Kyoto');
+      expect(t.title, 'Autumn in Kyoto');
+      expect(site.trips[kyoto]!['title'], 'Autumn in Kyoto');
+      expect(repo.trips.firstWhere((x) => x.id == kyoto).title, 'Autumn in Kyoto');
+
+      t = await repo.editDayTitle(kyoto, 2, 'Nara deer park');
+      expect(t.plan.itinerary[1]['edited'], isTrue);
+      t = await repo.updateDay(kyoto, 2);
+      expect(t.plan.itinerary[1]['title'], 'Nara deer park');
+      expect(t.plan.itinerary[1]['morning'], contains('Nara deer park'));
+      expect(t.plan.itinerary[1]['edited'], isNull);
+    });
+
+    test('offline: edits wait in the outbox; Update trip needs internet', () async {
+      await repo.makeOffline(kyoto);
+      site.down = true;
+      await repo.renameTrip(kyoto, 'Kyoto again');
+      await repo.renameTrip(kyoto, 'Autumn in Kyoto');
+      var t = await repo.editDayTitle(kyoto, 1, 'Fushimi Inari');
+      expect(t.plan.itinerary.first['edited'], isTrue);
+      expect((await repo.trip(kyoto)).title, 'Autumn in Kyoto');
+      expect(repo.pendingFor(kyoto), 2); // the two renames are one change
+      await expectLater(repo.updateDay(kyoto, 1), throwsA(isA<TripException>().having((e) => e.offline, 'offline', true)));
+
+      site.down = false;
+      t = await repo.updateDay(kyoto, 1); // sends the waiting edits first
+      expect(repo.pendingFor(kyoto), 0);
+      expect(site.trips[kyoto]!['title'], 'Autumn in Kyoto');
+      expect(t.plan.itinerary.first['morning'], contains('Fushimi Inari'));
+      expect((await repo.trip(kyoto)).plan.itinerary.first['morning'], contains('Fushimi Inari')); // kept on the phone
+    });
   });
 
   test('a failed download leaves nothing behind', () async {

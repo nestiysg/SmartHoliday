@@ -68,9 +68,15 @@ class Checklist {
 
 /// Ticks and the traveller's own items, saved with the trip (`holiday.php?action=checklist`).
 class ChecklistState {
-  ChecklistState({Map<String, bool>? done, List<CustomItem>? custom}) : done = done ?? {}, custom = custom ?? [];
+  ChecklistState({Map<String, bool>? done, List<CustomItem>? custom, List<String>? removed})
+    : done = done ?? {},
+      custom = custom ?? [],
+      removed = removed ?? [];
   final Map<String, bool> done;
   final List<CustomItem> custom;
+
+  /// Keys of built-in items the traveller removed (shared with the website).
+  final List<String> removed;
 
   factory ChecklistState.fromJson(Object? j) {
     if (j is! Map) return ChecklistState();
@@ -89,12 +95,19 @@ class ChecklistState {
         if (item.isNotEmpty) custom.add(CustomItem(cat: (x['cat'] ?? 'My items').toString(), item: item, id: (x['id'] ?? '').toString()));
       }
     }
-    return ChecklistState(done: done, custom: custom);
+    final removed = <String>[];
+    final r = j['removed'];
+    if (r is List) {
+      for (final k in r.whereType<String>()) {
+        if (k.isNotEmpty && !removed.contains(k)) removed.add(k);
+      }
+    }
+    return ChecklistState(done: done, custom: custom, removed: removed);
   }
 
-  Map<String, dynamic> toJson() => {'done': done, 'custom': [for (final c in custom) c.toJson()]};
+  Map<String, dynamic> toJson() => {'done': done, 'custom': [for (final c in custom) c.toJson()], 'removed': removed};
 
-  ChecklistState copy() => ChecklistState(done: Map.of(done), custom: List.of(custom));
+  ChecklistState copy() => ChecklistState(done: Map.of(done), custom: List.of(custom), removed: List.of(removed));
 }
 
 class CustomItem {
@@ -593,8 +606,14 @@ Checklist buildChecklist(Map<String, dynamic> p, {Map<String, String> amazonTags
 }
 
 /// The built groups plus the traveller's own items (keys `my:<id>`), as on the website.
+/// The checklist's groups without the items the traveller removed, plus their own items
+/// (as `groupsNow()` in the website's travel-checklist.js).
 List<ChecklistGroup> groupsWithCustom(Checklist c, ChecklistState st) {
-  final gs = [for (final g in c.groups) ChecklistGroup(g.name, List.of(g.items))];
+  final gone = st.removed.toSet();
+  final gs = [
+    for (final g in c.groups)
+      if (g.items.any((it) => !gone.contains(it.key))) ChecklistGroup(g.name, [for (final it in g.items) if (!gone.contains(it.key)) it]),
+  ];
   for (final x in st.custom) {
     var g = gs.where((g) => g.name == x.cat).firstOrNull;
     if (g == null) {
@@ -604,4 +623,10 @@ List<ChecklistGroup> groupsWithCustom(Checklist c, ChecklistState st) {
     g.items.add(ChecklistItem(key: 'my:${x.id}', text: x.item, customId: x.id, shop: shopFor(x.cat, x.item, true)));
   }
   return gs;
+}
+
+/// How many of this checklist's built-in items the traveller removed.
+int removedCount(Checklist c, ChecklistState st) {
+  final gone = st.removed.toSet();
+  return c.groups.fold(0, (n, g) => n + g.items.where((it) => gone.contains(it.key)).length);
 }

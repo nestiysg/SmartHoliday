@@ -324,6 +324,59 @@ class TripRepository extends GetxService {
     if (i >= 0) trips[i] = TripSummary({...trips[i].json, 'visited': visited});
   }
 
+  /// Renames the trip (on the website too).
+  Future<Trip> renameTrip(int id, String title) async {
+    final Trip t;
+    if (isOffline(id)) {
+      final j = await store.readTrip(id) ?? {};
+      j['title'] = title;
+      j['plan'] = {...asMap(j['plan']), 'title': title};
+      await store.writeTrip(id, j);
+      await store.markSaved(id, title: title);
+      await _enqueue({'op': 'rename', 'trip': id, 'title': title});
+      t = Trip(j);
+    } else {
+      t = await _net(() => holiday.rename(id, title));
+    }
+    final i = trips.indexWhere((x) => x.id == id);
+    if (i >= 0) trips[i] = TripSummary({...trips[i].json, 'title': title});
+    await store.writeList([for (final x in trips) x.json]);
+    return t;
+  }
+
+  /// Changes the title of day number [day]. The day stays marked as edited until
+  /// [updateDay] rewrites it for the new title.
+  Future<Trip> editDayTitle(int id, int day, String title) async {
+    if (!isOffline(id)) return _net(() => holiday.editDay(id, day, title));
+    final j = await store.readTrip(id) ?? {};
+    final plan = asMap(j['plan']);
+    final days = asMaps(plan['itinerary']);
+    final i = dayIndex(days, day);
+    if (i >= 0 && asText(days[i]['title']) != title) {
+      days[i] = {...days[i], 'title': title, 'edited': true};
+      j['plan'] = {...plan, 'itinerary': days};
+      await store.writeTrip(id, j);
+      await _enqueue({'op': 'day_title', 'trip': id, 'day': day, 'title': title});
+    }
+    return Trip(j);
+  }
+
+  /// "Update trip": Nestiy rewrites day number [day] for its new title. Needs internet.
+  Future<Trip> updateDay(int id, int day) async {
+    if (isOffline(id)) {
+      await flush();
+      if (!online.value) throw const TripException('Updating a day needs internet. Your new title is saved; press Update trip again when you’re online.', offline: true);
+      if (pendingFor(id) > 0) throw const TripException('Some changes on this trip couldn’t be sent yet. Please try again in a moment.');
+    }
+    final t = await _net(() => holiday.updateDay(id, day));
+    if (isOffline(id)) {
+      await store.writeTrip(id, t.json);
+      await store.markSaved(id, title: t.title);
+      await _loadIndex();
+    }
+    return t;
+  }
+
   /// Deletes the trip and its Travel Bag everywhere (needs internet).
   Future<void> deleteTrip(int id) async {
     await _net(() => holiday.delete(id));
@@ -497,6 +550,10 @@ class TripRepository extends GetxService {
         await holiday.saveChecklist(trip, asMap(op['checklist']));
       case 'visited':
         await holiday.setVisited(trip, op['visited'] == true);
+      case 'rename':
+        await holiday.rename(trip, asText(op['title']));
+      case 'day_title':
+        await holiday.editDay(trip, (op['day'] as num).toInt(), asText(op['title']));
       case 'group_save':
         final g = await bags.saveGroup(tripId: trip, id: id! < 0 ? null : id, name: asText(op['name']));
         if (id < 0) return (id, g.id);
@@ -571,6 +628,8 @@ class TripRepository extends GetxService {
     final what = switch (op['op']) {
       'add' => '“${asText(op['name']).isEmpty ? asText(op['fileName']).isEmpty ? 'a document' : op['fileName'] : op['name']}” wasn’t added to the Travel Bag',
       'checklist' => 'Your checklist ticks weren’t saved',
+      'rename' => 'The trip’s new name “${op['title']}” wasn’t saved',
+      'day_title' => 'The new title of day ${op['day']} wasn’t saved',
       'group_save' => 'The group “${op['name']}” wasn’t saved',
       _ => 'A Travel Bag change wasn’t saved',
     };
@@ -628,8 +687,10 @@ List<Map<String, dynamic>> queueChange(List<Map<String, dynamic>> ops, Map<Strin
   final id = op['id'];
   final temp = id is num && id < 0;
   switch (kind) {
-    case 'checklist' || 'visited':
+    case 'checklist' || 'visited' || 'rename':
       out.removeWhere((o) => o['op'] == kind && o['trip'] == op['trip']);
+    case 'day_title':
+      out.removeWhere((o) => o['op'] == kind && o['trip'] == op['trip'] && o['day'] == op['day']);
     case 'group_save' when temp:
       final existing = out.where((o) => o['op'] == 'group_save' && o['id'] == id).firstOrNull;
       if (existing != null) {
@@ -654,6 +715,13 @@ List<Map<String, dynamic>> queueChange(List<Map<String, dynamic>> ops, Map<Strin
   }
   out.add(op);
   return out;
+}
+
+/// The itinerary index of day number [day] (as `holiday_day_index()` on the website), or -1.
+int dayIndex(List<Map<String, dynamic>> days, int day) {
+  final i = days.indexWhere((d) => asNum(d['day'])?.toInt() == day);
+  if (i >= 0) return i;
+  return day >= 1 && day <= days.length ? day - 1 : -1;
 }
 
 /// Replaces a temporary id with the website's id in a waiting change.

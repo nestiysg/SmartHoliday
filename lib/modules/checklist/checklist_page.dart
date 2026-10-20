@@ -91,13 +91,60 @@ class _ChecklistPageState extends State<ChecklistPage> {
         _st.done.clear();
         _changed();
       }
+      if (v == 'restore') _restore();
     },
-    itemBuilder: (_) => [
-      CheckedPopupMenuItem(value: 'hide', checked: _hideTicked, child: const Text('Hide ticked items')),
-      CheckedPopupMenuItem(value: 'buy', checked: _onlyBuy, child: const Text('Only things to buy')),
-      const PopupMenuItem(value: 'reset', child: Text('Untick all')),
-    ],
+    itemBuilder: (_) {
+      final removed = removedCount(_list!, _st);
+      return [
+        CheckedPopupMenuItem(value: 'hide', checked: _hideTicked, child: const Text('Hide ticked items')),
+        CheckedPopupMenuItem(value: 'buy', checked: _onlyBuy, child: const Text('Only things to buy')),
+        const PopupMenuItem(value: 'reset', child: Text('Untick all')),
+        if (removed > 0) PopupMenuItem(value: 'restore', child: Text(_restoreLabel(removed))),
+      ];
+    },
   );
+
+  static String _restoreLabel(int n) => 'Bring back $n removed item${n == 1 ? '' : 's'}';
+
+  void _restore() {
+    _st.removed.clear();
+    _changed();
+  }
+
+  /// Takes an item off the list: the traveller's own items go, built-in items are remembered as
+  /// removed (on the website too) and can be brought back.
+  void _remove(ChecklistItem it) {
+    final own = it.customId != null;
+    final custom = own ? _st.custom.firstWhereOrNull((x) => x.id == it.customId) : null;
+    final ticked = _st.done[it.key] == true;
+    if (own) {
+      _st.custom.removeWhere((x) => x.id == it.customId);
+    } else if (!_st.removed.contains(it.key)) {
+      _st.removed.add(it.key);
+    }
+    _st.done.remove(it.key);
+    _changed();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Removed “${it.text}”'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              if (!mounted) return;
+              if (custom != null) {
+                _st.custom.add(custom);
+              } else {
+                _st.removed.remove(it.key);
+              }
+              if (ticked) _st.done[it.key] = true;
+              _changed();
+            },
+          ),
+        ),
+      );
+  }
 
   Widget _body(Checklist c) {
     final groups = groupsWithCustom(c, _st);
@@ -152,6 +199,10 @@ class _ChecklistPageState extends State<ChecklistPage> {
         ],
         const SizedBox(height: 4),
         for (final g in groups) _group(c, g),
+        if (removedCount(c, _st) case final n when n > 0) ...[
+          const SizedBox(height: 8),
+          Center(child: TextButton.icon(onPressed: _restore, icon: const Icon(Icons.restore_rounded, size: 18), label: Text(_restoreLabel(n)))),
+        ],
         const SizedBox(height: 14),
         Text(
           'Shopping links open each store’s own search. Nestiy doesn’t sell, check or guarantee these products and earns nothing from them. '
@@ -232,16 +283,12 @@ class _ChecklistPageState extends State<ChecklistPage> {
                 icon: const Icon(Icons.shopping_cart_outlined, size: 16),
                 label: const Text('Buy'),
               ),
-            if (it.customId != null)
-              IconButton(
-                tooltip: 'Remove',
-                icon: Icon(Icons.close_rounded, color: AppColors.muted),
-                onPressed: () {
-                  _st.custom.removeWhere((x) => x.id == it.customId);
-                  _st.done.remove(it.key);
-                  _changed();
-                },
-              ),
+            IconButton(
+              tooltip: 'Remove from the list',
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.close_rounded, size: 20, color: AppColors.muted),
+              onPressed: () => _remove(it),
+            ),
           ],
         ),
       ),

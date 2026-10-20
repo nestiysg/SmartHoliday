@@ -19,8 +19,14 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   "Nestiy is planning" runs the website's three planning steps and saves the trip in My trips.
 - **My trips** and **a trip's page**: overview, day-by-day, flights, hotels, visa and entry rules,
   costs, transport and food, budget status, "I went", delete, open on nestiy.com.
+- **Edit the plan** (as on the website): a pencil by the trip's title renames it; a pencil by every
+  day's title changes it, and the day then shows **Update trip**: Nestiy rewrites that day for the
+  new title (`holiday.php` `edit` / `update_day`). Renames and new titles work offline too; Update
+  trip needs internet.
 - **Travel checklist**: exactly the website's items (same keys, so ticks show on both), plugs and
   voltage, weather, per-traveller items, your own items, "Buy" links to local online stores.
+  Any item can be removed (×, with Undo); removed items are saved with the trip, so they are gone
+  on the website too, and "Bring back N removed items" returns them.
 - **Travel Bag** for each trip: groups (one per traveller, or "Shared") holding PDFs, photos,
   links and notes; search; rename, move and delete; **scan with the camera** (app only); big
   photos are made smaller first; storage shared with Smart Office, as on the website.
@@ -56,8 +62,9 @@ removes everything.
 
 ## Before the first release
 
-1. **Website**: release 59 or later (the Travel Bag from 58, the app's sign-in from 59). Nothing
-   else changes on the server: the app uses the website's existing actions.
+1. **Website**: release 60 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
+   plan and removing checklist items from 60, WebSite branch `claude/smart-holiday-edits-v60`). The
+   app uses only the website's own actions.
 2. **App sign-in token**: the app sends `X-Nestiy-Client: smart-holiday-app`; the website gives it
    a sign-in token from release 59 (WebSite branch `claude/smart-holiday-app-v59`).
 3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. It must be in `apple_client_ids` in

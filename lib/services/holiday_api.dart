@@ -51,6 +51,17 @@ class HolidayApi {
 
   Future<void> delete(int id) => api.post('holiday', 'delete', {'id': id});
 
+  /// Renames the trip (website 60+). Returns the trip as saved.
+  Future<Trip> rename(int id, String title) async => Trip(asMap((await api.post('holiday', 'edit', {'id': id, 'title': title}))['trip']));
+
+  /// Changes a day's title; the website marks the day as edited until it is updated.
+  Future<Trip> editDay(int id, int day, String title) async =>
+      Trip(asMap((await api.post('holiday', 'edit', {'id': id, 'day': day, 'title': title}))['trip']));
+
+  /// "Update trip": the website's AI rewrites the day for its new title (up to a few minutes).
+  Future<Trip> updateDay(int id, int day) async =>
+      Trip(asMap((await api.post('holiday', 'update_day', {'id': id, 'day': day}, const Duration(minutes: 3)))['trip']));
+
   /// Starts a plan. [inputs] are the form's fields (see the website's `holiday_inputs()`).
   /// Returns the job key and the next step to run.
   Future<(String, int, int)> start(Map<String, dynamic> inputs) async {
