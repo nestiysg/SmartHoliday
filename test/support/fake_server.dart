@@ -97,6 +97,22 @@ class FakeHolidayApi extends HolidayApi {
     site.trips.remove(id);
   }
 
+  /// The globe pictures shared, as the website's map_shares.
+  final shared = <Uint8List>[];
+
+  @override
+  Future<String> shareMap(Uint8List png, {required int trips, required int countries, required int cities, required int visited}) async {
+    site._check();
+    shared.add(png);
+    return shareUrl = 'https://www.nestiy.com/api/holiday.php?action=map&s=abc123';
+  }
+
+  @override
+  Future<void> unshareMap() async {
+    site._check();
+    shareUrl = null;
+  }
+
   @override
   Future<Trip> rename(int id, String title) async {
     site._check();

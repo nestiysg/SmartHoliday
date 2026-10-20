@@ -50,7 +50,12 @@ class ProfileTab extends StatelessWidget {
                           decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(99)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: [SvgPicture.asset('assets/images/logo.svg', height: 18), const SizedBox(width: 6), Text('Nestiy account · ${u.plan.name} plan', style: body(12, weight: FontWeight.w800))],
+                            children: [
+                              SvgPicture.asset('assets/images/logo.svg', height: 18),
+                              const SizedBox(width: 6),
+                              // Long plan names ("Admin (no limits)") wrap instead of running off the card.
+                              Flexible(child: Text('Nestiy account · ${u.plan.name}${u.plan.name.toLowerCase().contains('plan') ? '' : ' plan'}', style: body(12, weight: FontWeight.w800))),
+                            ],
                           ),
                         ),
                       ],

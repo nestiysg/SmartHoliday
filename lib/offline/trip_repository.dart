@@ -377,6 +377,16 @@ class TripRepository extends GetxService {
     return t;
   }
 
+  /// The public link of the shared globe picture (null: not shared).
+  String? get globeShareUrl => holiday.shareUrl;
+
+  /// Shares the globe picture with a public link, as on the website (needs internet).
+  Future<String> shareGlobe(Uint8List png, {required int trips, required int countries, required int cities, required int visited}) =>
+      _net(() => holiday.shareMap(png, trips: trips, countries: countries, cities: cities, visited: visited));
+
+  /// Takes the public globe picture down (needs internet).
+  Future<void> unshareGlobe() => _net(holiday.unshareMap);
+
   /// Deletes the trip and its Travel Bag everywhere (needs internet).
   Future<void> deleteTrip(int id) async {
     await _net(() => holiday.delete(id));

@@ -75,6 +75,7 @@ flutter:
     - assets/images/
     - assets/nestiy/
     - assets/nestiy/festival/
+    - assets/data/
     - assets/icon/logo_transparent.png
 
   fonts:

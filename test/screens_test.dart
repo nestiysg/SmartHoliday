@@ -285,8 +285,18 @@ void main() {
       testWidgets('plan a trip', (tester) async {
         await pump(tester, PlanFormPage(preset: PlanPreset.examples.first));
         expect(find.text('Plan my trip'), findsOneWidget);
-        expect(find.textContaining('2 of 2 trip plans left'), findsOneWidget);
         await shot(tester, '09-plan');
+        // Travelling from and nationality are chosen from the country list.
+        expect(find.text('Choose'), findsNWidgets(2));
+        await tester.tap(find.text('Choose').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, 'Singa');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Singapore').last);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Singapore'), findsOneWidget);
+        await tester.scrollUntilVisible(find.textContaining('2 of 2 trip plans left'), 200, scrollable: find.byType(Scrollable).first);
+        expect(find.textContaining('2 of 2 trip plans left'), findsOneWidget);
       });
 
       testWidgets('globe and profile', (tester) async {
@@ -296,9 +306,30 @@ void main() {
         await tester.pump();
         expect(find.text('My travel globe'), findsOneWidget);
         await shot(tester, '10-globe');
+
+        // Share my globe: the picture goes to the website for its public link, as on nestiy.com.
+        await tester.tap(find.text('Share my globe'));
+        await settleUntil(tester, () => find.text('Copy link').evaluate().isNotEmpty);
+        expect(find.text('Copy link'), findsOneWidget);
+        expect((Get.find<HolidayApi>() as FakeHolidayApi).shared, hasLength(1));
+        if (_shots.isNotEmpty) File('test/$_shots/share-picture.png').writeAsBytesSync((Get.find<HolidayApi>() as FakeHolidayApi).shared.single);
+        await shot(tester, '15-share-globe');
+        Get.back();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Copy link'), findsNothing);
+
+        // A long plan name wraps instead of running off the card.
+        Get.find<AuthService>().user.value = AppUser.fromJson({
+          'id': 1,
+          'email': 'nilankasrimal@example.com',
+          'name': 'Nilanka Srimal',
+          'plan': {'id': 'admin', 'name': 'Admin (no limits)', 'limits': {}, 'usage': {}},
+        });
         await tester.tap(find.text('Profile').last);
         await tester.pump();
         expect(find.text('All synced with nestiy.com'), findsOneWidget);
+        expect(find.textContaining('Admin (no limits)'), findsOneWidget);
         expect(find.text('TRIPS ON THIS PHONE'), findsOneWidget);
         await shot(tester, '11-profile');
       });

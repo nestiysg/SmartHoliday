@@ -56,22 +56,33 @@ class HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final problems = _repo.problems;
     return Scaffold(
-      body: Column(
-        children: [
-          const SafeArea(bottom: false, child: OfflineBanner()),
-          Obx(() {
-            if (problems.isEmpty) return const SizedBox.shrink();
-            return MaterialBanner(
-              backgroundColor: AppColors.errorFill,
-              content: Text(problems.first, style: body(13, color: AppColors.danger)),
-              leading: Icon(Icons.error_outline, color: AppColors.danger),
-              actions: [TextButton(onPressed: () => problems.removeAt(0), child: const Text('OK'))],
-            );
-          }),
-          Expanded(
-            child: IndexedStack(index: _tab, children: const [ExploreTab(), TripsTab(), SizedBox.shrink(), GlobeTab(), ProfileTab()]),
-          ),
-        ],
+      // One safe area for the whole screen: the tabs' own SafeArea then adds nothing on top
+      // (before, the top inset was added twice, leaving a big gap above every tab).
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const OfflineBanner(),
+            Obx(() {
+              if (problems.isEmpty) return const SizedBox.shrink();
+              return MaterialBanner(
+                backgroundColor: AppColors.errorFill,
+                content: Text(problems.first, style: body(13, color: AppColors.danger)),
+                leading: Icon(Icons.error_outline, color: AppColors.danger),
+                actions: [TextButton(onPressed: () => problems.removeAt(0), child: const Text('OK'))],
+              );
+            }),
+            Expanded(
+              child: IndexedStack(
+                index: _tab,
+                children: [
+                  // Only the tab on screen runs animations (the globe turns only while it is seen).
+                  for (final (i, tab) in const [ExploreTab(), TripsTab(), SizedBox.shrink(), GlobeTab(), ProfileTab()].indexed) TickerMode(enabled: i == _tab, child: tab),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: _NavBar(
         index: _tab,

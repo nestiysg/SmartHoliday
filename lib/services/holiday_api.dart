@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../api/api_client.dart';
@@ -38,9 +39,29 @@ class HolidayApi {
 
   Future<HolidayStatus> status() async => HolidayStatus(await api.get('holiday', 'status'));
 
+  /// The public link of the shared globe picture, from the last [list] (null: not shared).
+  String? shareUrl;
+
   Future<List<TripSummary>> list() async {
     final res = await api.get('holiday', 'list');
+    shareUrl = res['shareUrl'] is String ? res['shareUrl'] as String : null;
     return [for (final t in asMaps(res['trips'])) TripSummary(t)];
+  }
+
+  /// Shares the globe picture (a PNG) with a public link, as on the website; returns the link.
+  /// Sharing again replaces the earlier picture.
+  Future<String> shareMap(Uint8List png, {required int trips, required int countries, required int cities, required int visited}) async {
+    final r = await api.post('holiday', 'share_map', {
+      'image': 'data:image/png;base64,${base64Encode(png)}',
+      'stats': {'trips': trips, 'countries': countries, 'cities': cities, 'visited': visited},
+    });
+    return shareUrl = asText(r['url']);
+  }
+
+  /// Takes the public globe picture down.
+  Future<void> unshareMap() async {
+    await api.post('holiday', 'unshare_map', {});
+    shareUrl = null;
   }
 
   Future<Trip> get(int id) async => Trip(asMap((await api.get('holiday', 'get', query: {'id': '$id'}))['trip']));

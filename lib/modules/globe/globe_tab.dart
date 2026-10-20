@@ -1,17 +1,24 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../app/theme.dart';
+import '../../globe/globe_painter.dart';
+import '../../globe/world.dart';
 import '../../offline/trip_repository.dart';
+import '../../services/auth_service.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
 
-/// My travel globe: where the trips go, with "I went" for the visited ones.
-///
-/// This first version draws the trips' cities on a spinning globe with flight arcs from
-/// home; the website's cartoon globe with coloured countries comes next.
+/// My travel globe: the website's cartoon 3D globe of the trips (countries visited in yellow,
+/// planned ones in mint, landmark badges, flight arcs from home), "I went" for the visited trips,
+/// and "Share my globe" with the same public picture link as the website.
 class GlobeTab extends StatefulWidget {
   const GlobeTab({super.key});
 
@@ -19,10 +26,43 @@ class GlobeTab extends StatefulWidget {
   State<GlobeTab> createState() => _GlobeTabState();
 }
 
-class _GlobeTabState extends State<GlobeTab> {
+class _GlobeTabState extends State<GlobeTab> with SingleTickerProviderStateMixin {
   final _repo = Get.find<TripRepository>();
-  double _lon = 100;
-  double _lat = 15;
+  World? _world;
+  late final Ticker _ticker;
+  double _lon = 100, _lat = 15, _time = 0, _spin = 0;
+  Duration _last = Duration.zero;
+  bool _dragging = false, _centred = false, _sharing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick)..start();
+    World.load().then((w) {
+      if (mounted) setState(() => _world = w);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  // The globe turns slowly on its own and keeps some speed after a swipe, as on the website.
+  void _tick(Duration now) {
+    final dt = math.min(0.05, (now - _last).inMicroseconds / 1e6);
+    _last = now;
+    if (_world == null) return;
+    setState(() {
+      _time += dt;
+      if (!_dragging) {
+        final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        _lon -= (still ? 0 : 4) * dt + _spin;
+        _spin *= 0.94;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,20 +70,17 @@ class _GlobeTabState extends State<GlobeTab> {
       bottom: false,
       child: Obx(() {
         final trips = _repo.trips.toList();
-        final pins = <_Pin>[];
-        _Pin? home;
-        final visited = <String>{}, planned = <String>{};
-        for (final t in trips) {
-          for (final p in t.places) {
-            final lat = asNum(p['lat']), lng = asNum(p['lng']);
-            final country = asText(p['country']);
-            if (country.isNotEmpty) (t.visited ? visited : planned).add(country);
-            if (lat != null && lng != null) pins.add(_Pin(lat.toDouble(), lng.toDouble(), t.visited));
-          }
-          final f = t.fromPlace;
-          if (home == null && asNum(f['lat']) != null) home = _Pin(asNum(f['lat'])!.toDouble(), asNum(f['lng'])!.toDouble(), false);
+        final world = _world;
+        final data = world == null ? null : GlobeData.from(world, trips);
+        if (data != null && !_centred) {
+          _centred = true;
+          final (lon, lat) = data.centre;
+          _lon = lon;
+          _lat = lat;
         }
-        planned.removeAll(visited);
+        final visited = data?.countryList.where((c) => c.visited).toList() ?? [];
+        final planned = data?.countryList.where((c) => !c.visited).toList() ?? [];
+        final first = Get.find<AuthService>().user.value?.name.split(' ').first ?? '';
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
           children: [
@@ -51,44 +88,57 @@ class _GlobeTabState extends State<GlobeTab> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text('Your travel memories', style: body(14, color: AppColors.muted)), Text('My travel globe', style: heading(26))],
+                children: [
+                  Text(data != null && data.mapped == 0 ? 'Your travel globe starts here' : first.isNotEmpty ? '$first’s travel memories' : 'Your travel memories', style: body(14, color: AppColors.muted)),
+                  Text('My travel globe', style: heading(26)),
+                ],
               ),
             ),
             const SizedBox(height: 14),
             SkyPanel(
               padding: EdgeInsets.zero,
               child: SizedBox(
-                height: 320,
+                height: 340,
                 child: Stack(
                   children: [
-                    GestureDetector(
-                      onPanUpdate: (d) => setState(() {
-                        _lon -= d.delta.dx * 0.4;
-                        _lat = (_lat + d.delta.dy * 0.3).clamp(-60.0, 60.0);
-                      }),
-                      child: Center(
+                    Positioned.fill(
+                      child: GestureDetector(
+                        onPanStart: (_) => _dragging = true,
+                        onPanUpdate: (d) {
+                          _lon -= d.delta.dx * 0.4;
+                          _lat = (_lat + d.delta.dy * 0.4).clamp(-60.0, 60.0);
+                          _spin = d.delta.dx * 0.2;
+                        },
+                        onPanEnd: (_) => _dragging = false,
+                        onPanCancel: () => _dragging = false,
                         child: Semantics(
-                          label: 'Globe with ${pins.length} places from your trips. Drag to spin.',
-                          child: CustomPaint(size: const Size(270, 270), painter: _GlobePainter(pins: pins, home: home, lon: _lon, lat: _lat, dark: AppColors.dark)),
+                          label: 'A globe of your trips: ${visited.length} countries visited, ${planned.length} planned. Drag to spin it.',
+                          child: world == null || data == null
+                              ? const SizedBox.expand()
+                              : CustomPaint(painter: GlobePainter(world: world, data: data, lon: _lon, lat: _lat, time: _time), size: Size.infinite),
                         ),
                       ),
                     ),
-                    const Positioned(right: 0, bottom: 4, child: Nestiy(NestiyPose.flying, size: 104)),
-                    Positioned(left: 14, bottom: 14, child: Tag('Drag to spin', color: AppColors.muted, background: AppColors.card)),
+                    const Positioned(right: 0, bottom: 4, child: IgnorePointer(child: Nestiy(NestiyPose.flying, size: 96))),
+                    Positioned(left: 14, bottom: 14, child: IgnorePointer(child: Tag('Drag to spin', color: AppColors.muted, background: AppColors.card))),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                _legend(const Color(0xFFE0A93B), 'Visited'),
-                const SizedBox(width: 14),
-                _legend(AppColors.roof, 'Planned'),
-                const SizedBox(width: 14),
-                _legend(AppColors.chimney, 'Home'),
-              ],
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              children: [_legend(const Color(0xFFFFD166), 'Visited'), _legend(const Color(0xFFB9F0B4), 'Planned'), _legend(const Color(0xFF7ED687), 'Not yet')],
             ),
+            if (data != null && data.mapped > 0) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _sharing ? null : () => _share(world!, data, first),
+                icon: _sharing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.ios_share_rounded),
+                label: Text(_sharing ? 'Making your picture…' : 'Share my globe'),
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [
@@ -96,7 +146,7 @@ class _GlobeTabState extends State<GlobeTab> {
                 const SizedBox(width: 10),
                 _stat('${trips.length}', 'trips planned'),
                 const SizedBox(width: 10),
-                _stat('${pins.length}', 'cities pinned'),
+                _stat('${data?.places.length ?? 0}', 'cities pinned'),
               ],
             ),
             if (visited.isNotEmpty || planned.isNotEmpty) ...[
@@ -105,51 +155,72 @@ class _GlobeTabState extends State<GlobeTab> {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  for (final c in visited) Tag(c, color: AppColors.accent, background: AppColors.peach, icon: Icons.check_rounded),
-                  for (final c in planned) Tag(c, color: AppColors.skyText, background: AppColors.skyTint),
+                  for (final c in visited) Tag(c.name, color: AppColors.accent, background: AppColors.peach, icon: Icons.check_rounded),
+                  for (final c in planned) Tag(c.name, color: AppColors.skyText, background: AppColors.skyTint),
                 ],
               ),
             ],
             const SizedBox(height: 16),
-            if (trips.isEmpty) const NestiyMessage(pose: NestiyPose.sleeping, title: 'Your globe is waiting', text: 'Plan a trip and its cities appear here.'),
-            for (final t in trips)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: AppCard(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-                  child: Row(
-                    children: [
-                      IconTile(Icons.place_outlined, color: AppColors.mintText, background: AppColors.mint),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(t.title, style: heading(15), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text(t.visited ? 'Visited' : 'Planned', style: body(12.5, color: AppColors.muted)),
-                          ],
-                        ),
-                      ),
-                      FilterChip(
-                        label: const Text('I went'),
-                        selected: t.visited,
-                        onSelected: (v) => _repo.setVisited(t.id, v).catchError((Object e) => showMessage(e.toString(), error: true)),
-                        selectedColor: AppColors.peach,
-                        checkmarkColor: AppColors.accent,
-                        side: BorderSide(color: AppColors.line),
-                        shape: const StadiumBorder(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            if (trips.isEmpty) const NestiyMessage(pose: NestiyPose.sleeping, title: 'Your globe is waiting', text: 'Every trip you plan is pinned here. Tap “I went” after your holiday to turn it into a memory map — then share it.'),
+            for (final t in trips) _trip(t),
           ],
         );
       }),
     );
   }
 
+  Widget _trip(TripSummary t) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      child: Row(
+        children: [
+          IconTile(Icons.place_outlined, color: AppColors.mintText, background: AppColors.mint),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.title, style: heading(15), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(t.visited ? 'Visited' : 'Planned', style: body(12.5, color: AppColors.muted)),
+              ],
+            ),
+          ),
+          FilterChip(
+            label: const Text('I went'),
+            selected: t.visited,
+            onSelected: (v) => _repo.setVisited(t.id, v).catchError((Object e) => showMessage(e.toString(), error: true)),
+            selectedColor: AppColors.peach,
+            checkmarkColor: AppColors.accent,
+            side: BorderSide(color: AppColors.line),
+            shape: const StadiumBorder(),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// Makes the 1200 × 630 picture, gets its public link from the website (share_map, the same as
+  /// "Share my globe" on nestiy.com) and offers the phone's share sheet.
+  Future<void> _share(World world, GlobeData data, String first) async {
+    setState(() => _sharing = true);
+    Uint8List? png;
+    String? url, problem;
+    try {
+      png = await globePicture(world, data, title: first.isNotEmpty ? '$first’s travel memories' : 'My travel memories');
+      url = await _repo.shareGlobe(png, trips: data.mapped, countries: data.countryCount, cities: data.places.length, visited: data.visited);
+    } on TripException catch (e) {
+      problem = e.offline ? 'You’re offline, so there’s no public link yet. You can still share the picture.' : 'The public link could not be made (${e.message}). You can still share the picture.';
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+    if (png == null || !mounted) return;
+    final text = 'My travel memories: ${data.mapped} trip${data.mapped == 1 ? '' : 's'}, ${data.countryCount} countr${data.countryCount == 1 ? 'y' : 'ies'} — planned with Nestiy Smart Holiday';
+    await Get.bottomSheet(_ShareSheet(png: png, url: url, problem: problem, text: text, repo: _repo), isScrollControlled: true, backgroundColor: AppColors.card);
+  }
+
   Widget _legend(Color c, String label) => Row(
+    mainAxisSize: MainAxisSize.min,
     children: [
       Container(width: 12, height: 12, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
       const SizedBox(width: 6),
@@ -166,100 +237,71 @@ class _GlobeTabState extends State<GlobeTab> {
   );
 }
 
-class _Pin {
-  const _Pin(this.lat, this.lng, this.visited);
-  final double lat, lng;
-  final bool visited;
-}
+/// The picture, its public link, and the ways to share it.
+class _ShareSheet extends StatelessWidget {
+  const _ShareSheet({required this.png, required this.url, required this.problem, required this.text, required this.repo});
+  final Uint8List png;
+  final String? url, problem;
+  final String text;
+  final TripRepository repo;
 
-/// An orthographic globe with a soft grid, the trips' cities and arcs from home.
-class _GlobePainter extends CustomPainter {
-  _GlobePainter({required this.pins, required this.home, required this.lon, required this.lat, required this.dark});
-  final List<_Pin> pins;
-  final _Pin? home;
-  final double lon, lat;
-  final bool dark;
-
-  static double _rad(double d) => d * math.pi / 180;
-
-  /// Screen position, or null when the point is on the far side.
-  Offset? _project(double la, double lo, Offset c, double r) {
-    final phi = _rad(la), lam = _rad(lo - lon), phi0 = _rad(lat);
-    final cosc = math.sin(phi0) * math.sin(phi) + math.cos(phi0) * math.cos(phi) * math.cos(lam);
-    if (cosc < 0) return null;
-    final x = r * math.cos(phi) * math.sin(lam);
-    final y = r * (math.cos(phi0) * math.sin(phi) - math.sin(phi0) * math.cos(phi) * math.cos(lam));
-    return Offset(c.dx + x, c.dy - y);
+  Future<void> _sharePicture() async {
+    final dir = await getTemporaryDirectory();
+    final f = File('${dir.path}/my-travel-map.png');
+    await f.writeAsBytes(png, flush: true);
+    await SharePlus.instance.share(ShareParams(text: url == null ? text : '$text $url', files: [XFile(f.path, mimeType: 'image/png')]));
   }
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2;
-    canvas.drawCircle(c, r, Paint()..color = const Color(0xFF8CC8E6));
-    canvas.drawCircle(c, r, Paint()
-      ..shader = RadialGradient(center: const Alignment(-0.4, -0.5), radius: 1, colors: [Colors.white.withValues(alpha: 0.35), Colors.transparent]).createShader(Rect.fromCircle(center: c, radius: r)));
-    final grid = Paint()
-      ..color = Colors.white.withValues(alpha: 0.45)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (var la = -60.0; la <= 60; la += 30) {
-      _line(canvas, [for (var lo = -180.0; lo <= 180; lo += 4) (la, lo)], c, r, grid);
-    }
-    for (var lo = -180.0; lo < 180; lo += 30) {
-      _line(canvas, [for (var la = -88.0; la <= 88; la += 4) (la, lo)], c, r, grid);
-    }
-    final h = home;
-    if (h != null) {
-      final arc = Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round;
-      for (final p in pins) {
-        // A great-circle route, sampled.
-        final pts = <(double, double)>[];
-        for (var t = 0.0; t <= 1.0001; t += 0.05) {
-          pts.add((h.lat + (p.lat - h.lat) * t, h.lng + (p.lng - h.lng) * t));
-        }
-        _line(canvas, pts, c, r, arc, dashed: true);
-      }
-      final o = _project(h.lat, h.lng, c, r);
-      if (o != null) {
-        canvas.drawCircle(o, 7, Paint()..color = Colors.white);
-        canvas.drawCircle(o, 5, Paint()..color = AppColors.chimney);
-      }
-    }
-    for (final p in pins) {
-      final o = _project(p.lat, p.lng, c, r);
-      if (o == null) continue;
-      final color = p.visited ? const Color(0xFFE0A93B) : AppColors.roof;
-      final path = Path()
-        ..moveTo(o.dx, o.dy)
-        ..quadraticBezierTo(o.dx - 9, o.dy - 11, o.dx - 9, o.dy - 17)
-        ..arcToPoint(Offset(o.dx + 9, o.dy - 17), radius: const Radius.circular(9))
-        ..quadraticBezierTo(o.dx + 9, o.dy - 11, o.dx, o.dy)
-        ..close();
-      canvas.drawPath(path, Paint()..color = color);
-      canvas.drawPath(path, Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2);
-      canvas.drawCircle(Offset(o.dx, o.dy - 17), 3.2, Paint()..color = Colors.white);
-    }
-  }
-
-  void _line(Canvas canvas, List<(double, double)> pts, Offset c, double r, Paint paint, {bool dashed = false}) {
-    Offset? prev;
-    var i = 0;
-    for (final (la, lo) in pts) {
-      final o = _project(la, lo, c, r);
-      if (o != null && prev != null && (!dashed || i.isEven)) canvas.drawLine(prev, o, paint);
-      prev = o;
-      i++;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GlobePainter old) => old.lon != lon || old.lat != lat || old.pins.length != pins.length || old.dark != dark;
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Share my globe', style: heading(20)),
+          const SizedBox(height: 12),
+          ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.memory(png, semanticLabel: 'Your travel globe picture')),
+          const SizedBox(height: 12),
+          if (problem != null) Text(problem!, style: body(13, color: AppColors.danger)),
+          if (url != null) ...[
+            Text('Anyone with the link sees this picture (no names, dates or plans).', style: body(13, color: AppColors.muted)),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
+              child: Row(
+                children: [
+                  Expanded(child: Text(url!, style: body(13), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  TextButton(
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: url!));
+                      showMessage('Link copied.');
+                    },
+                    child: const Text('Copy link'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          FilledButton.icon(onPressed: _sharePicture, icon: const Icon(Icons.ios_share_rounded), label: const Text('Share…')),
+          if (url != null)
+            TextButton(
+              onPressed: () async {
+                try {
+                  await repo.unshareGlobe();
+                  Get.back();
+                  showMessage('Your globe isn’t shared any more.');
+                } on TripException catch (e) {
+                  showMessage(e.message, error: true);
+                }
+              },
+              child: Text('Stop sharing', style: TextStyle(color: AppColors.danger)),
+            ),
+        ],
+      ),
+    ),
+  );
 }

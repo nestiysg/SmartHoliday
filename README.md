@@ -20,7 +20,8 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   week (`lib/festival/festival.dart`, a port of the website's `assets/js/nestiy-seasons.js`).
   Preview a look with `flutter run --dart-define=NESTIY_LOOK=deepavali`.
 - **Plan a trip**: the website's form (destinations, budget and currency, exact dates or a number
-  of days, travel style, adults, children and their ages, travelling from, nationality, terms).
+  of days, travel style, adults, children and their ages, travelling from and nationality chosen
+  from the country list, terms).
   "Nestiy is planning" runs the website's three planning steps and saves the trip in My trips.
 - **My trips** and **a trip's page**: overview, day-by-day, flights, hotels, visa and entry rules,
   costs, transport and food, budget status, "I went", delete, open on nestiy.com.
@@ -35,8 +36,13 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
 - **Travel Bag** for each trip: groups (one per traveller, or "Shared") holding PDFs, photos,
   links and notes; search; rename, move and delete; **scan with the camera** (app only); big
   photos are made smaller first; storage shared with Smart Office, as on the website.
-- **My travel globe**: the trips' cities on a globe you can spin, flight arcs from home, visited
-  and planned countries.
+- **My travel globe**: the website's cartoon 3D globe (`lib/globe/`, a port of the website's
+  `assets/js/travel-map.js`): real countries (Natural Earth, `assets/data/world.json` from
+  `python3 tools/make_world.py ../WebSite/assets/data/countries-110m.json`), visited ones in yellow
+  and planned ones in mint, landmark badges, flight arcs from home, clouds; it turns slowly and
+  spins with a finger. **Share my globe** makes the same 1200 × 630 picture as the website and
+  gets its public link from `holiday.php` `share_map` (Copy link, the phone's share sheet, Stop
+  sharing with `unshare_map`).
 - **Profile**: plan, sync status, trips kept on the phone and the space they use, Light / Dark /
   Auto theme, sign out, delete account.
 
@@ -104,8 +110,9 @@ buttons, Nunito, and **Nestiy**: the official 3D renders (WebSite repo `brand/ne
 `python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`.
 The **app icon** is the owner's artwork (a suitcase, a plane and a globe on a soft sky-blue square,
 `assets/icon/source/app_icon_original.jpg`; `python3 tools/make_icon.py`, then
-`dart run flutter_launcher_icons`). The splash screen and the sign-in header use the **official
-Nestiy logo**, unchanged.
+`dart run flutter_launcher_icons`). The splash screen (white in light and dark mode,
+`flutter_native_splash.yaml`, then `dart run flutter_native_splash:create`) and the sign-in header
+use the **official Nestiy logo**, unchanged.
 
 ## Develop
 

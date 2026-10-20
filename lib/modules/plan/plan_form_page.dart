@@ -7,8 +7,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/config.dart';
 import '../../app/theme.dart';
 import '../../api/api_client.dart';
+import '../../data/countries.dart';
 import '../../services/holiday_api.dart';
 import '../../widgets/common.dart';
+import '../../widgets/country_picker.dart';
 import 'planning_page.dart';
 
 /// A ready-made start for the form ("Japan for 2, mid-range, SGD 6,000").
@@ -46,8 +48,9 @@ class _PlanFormPageState extends State<PlanFormPage> {
   final _holiday = Get.find<HolidayApi>();
   final _dest = TextEditingController();
   final _budget = TextEditingController();
-  final _from = TextEditingController();
-  final _nationality = TextEditingController();
+  // Country codes chosen from the list (the website sends the country names).
+  String? _from;
+  String? _nationality;
   String _currency = 'SGD';
   String _class = 'Middle';
   int _adults = 2;
@@ -85,7 +88,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
 
   @override
   void dispose() {
-    for (final c in [_dest, _budget, _from, _nationality]) {
+    for (final c in [_dest, _budget]) {
       c.dispose();
     }
     super.dispose();
@@ -102,8 +105,8 @@ class _PlanFormPageState extends State<PlanFormPage> {
       'adults': _adults,
       'children': _kids.length,
       'childAges': _kids,
-      'from': _from.text.trim(),
-      'nationality': _nationality.text.trim(),
+      'from': _from == null ? '' : countryName(_from!),
+      'nationality': _nationality == null ? '' : countryName(_nationality!),
       if (_dates != null) ...{'startDate': f.format(_dates!.start), 'endDate': f.format(_dates!.end)} else if (_days != null) 'days': _days,
       if (_status != null && !_status!.termsAccepted) 'acceptTerms': _status!.termsVersion,
     };
@@ -269,10 +272,15 @@ class _PlanFormPageState extends State<PlanFormPage> {
           ),
           const SizedBox(height: 12),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: TextField(controller: _from, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Travelling from'))),
+              Expanded(
+                child: _countryField('Travelling from', _from, (c) => setState(() => _from = c)),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: TextField(controller: _nationality, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Nationality'))),
+              Expanded(
+                child: _countryField('Nationality', _nationality, (c) => setState(() => _nationality = c)),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -316,6 +324,36 @@ class _PlanFormPageState extends State<PlanFormPage> {
       ),
     );
   }
+
+  /// A country chosen from the searchable list (as the website's drop-downs).
+  Widget _countryField(String label, String? code, ValueChanged<String?> onChanged) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _label(label),
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54), alignment: Alignment.centerLeft, padding: const EdgeInsets.only(left: 14, right: 6)),
+        onPressed: () async {
+          final c = await pickCountry(context, current: code, title: label);
+          if (c != null) onChanged(c);
+        },
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                code == null ? 'Choose' : '${countryFlag(code)}  ${countryName(code)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(14, color: code == null ? AppColors.muted : AppColors.ink),
+              ),
+            ),
+            code == null
+                ? Icon(Icons.arrow_drop_down_rounded, color: AppColors.muted)
+                : IconButton(tooltip: 'Clear', visualDensity: VisualDensity.compact, icon: Icon(Icons.close_rounded, size: 18, color: AppColors.muted), onPressed: () => onChanged(null)),
+          ],
+        ),
+      ),
+    ],
+  );
 
   Widget _label(String t) => Padding(padding: const EdgeInsets.only(bottom: 6, left: 2), child: Text(t, style: body(13, color: AppColors.muted, weight: FontWeight.w800)));
 
