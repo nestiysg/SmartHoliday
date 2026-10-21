@@ -43,6 +43,14 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
   final cur = p.currency;
   String money(num? n) => n == null ? '' : '${cur.isEmpty ? '' : '$cur '}${_whole.format(n.round())}';
   String rng(num? lo, num? hi) => lo == null || hi == null || lo <= 0 || hi <= 0 ? '' : (lo.round() == hi.round() ? money(lo) : '${money(lo)} – ${_whole.format(hi.round())}');
+  // Every price as a range at most 20% wide, as in the app and on the website (priceBand).
+  String band(num? typ, [num? lo, num? hi]) {
+    final t = typ ?? lo;
+    if (t == null || t <= 0) return '';
+    final (l, h) = priceBand(t, lo, hi);
+    return rng(l, h);
+  }
+
   String date(Object? d, [String f = 'd MMM y']) {
     final t = DateTime.tryParse(asText(d));
     return t == null ? '' : DateFormat(f).format(t);
@@ -98,7 +106,6 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
   String seenOn(Map<String, dynamic> x) =>
       p.example ? '' : (asText(x['priceSeenOn']).isNotEmpty ? 'Price seen on ${asText(x['priceSeenOn'])} for your dates' : 'AI estimate (no price page found for your dates)');
   final asOf = p.generatedAt == null ? '' : DateFormat('d MMM y, h:mm a').format(p.generatedAt!);
-  final hasRange = (asNum(bud['low']) ?? 0) > 0 && (asNum(bud['high']) ?? 0) > 0;
 
   final body = <pw.Widget>[];
 
@@ -158,7 +165,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
   if (total != null) {
     final status = asText(bud['status']);
     final (sc, sbg, stext) = switch (status) {
-      'over' => (_red, _redBg, 'Over budget by about ${money(((hasRange ? asNum(bud['low']) : total) ?? 0) - (given ?? 0))}${hasRange ? ' or more' : ''}'),
+      'over' => (_red, _redBg, 'Over budget by about ${money(priceBand(total, asNum(bud['low']), asNum(bud['high'])).$1 - (given ?? 0))} or more'),
       'tight' => (_gold, _goldBg, 'Might fit your budget, if you book at good prices'),
       'within' => (_ok, const PdfColor.fromInt(0xFFE2F4EC), 'Within your budget${given != null && given > total ? ' — ${money(given - total)} to spare' : ''}'),
       _ => (_sky, _skyBg, 'No budget given — estimate for your travel class'),
@@ -167,13 +174,13 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
     body.add(
       card(
         [
-          txt(hasRange ? 'LIKELY TOTAL (ESTIMATED RANGE)' : 'ESTIMATED TOTAL', 8, b: true, color: _muted),
-          txt(hasRange ? rng(asNum(bud['low']), asNum(bud['high'])) : money(total), hasRange ? 17 : 20, b: true, color: _forest, top: 2),
-          if (hasRange) txt('Typical ${money(total)}', 9, color: _muted, top: 1),
-          txt([if (perPerson != null) '${money(perPerson)} per person', if (given != null) 'Your budget: ${money(given)}'].join('   ·   '), 9, color: _muted, top: 2),
+          txt('LIKELY TOTAL (ESTIMATED RANGE)', 8, b: true, color: _muted),
+          txt(band(total, asNum(bud['low']), asNum(bud['high'])), 17, b: true, color: _forest, top: 2),
+          txt('Typical ${money(total)}', 9, color: _muted, top: 1),
+          txt([if (perPerson != null) '${band(perPerson)} per person', if (given != null) 'Your budget: ${money(given)}'].join('   ·   '), 9, color: _muted, top: 2),
           txt(stext, 10, b: true, color: sc, top: 4),
           if (asNum(bud['recommendedBudget']) != null)
-            txt(hasRange ? 'To be safe, budget: ${money(asNum(bud['recommendedBudget']))}' : 'Budget needed for this plan: ${money(asNum(bud['recommendedBudget']))}', 9.5, b: true, top: 3),
+            txt('To be safe, budget: ${money(asNum(bud['recommendedBudget']))}', 9.5, b: true, top: 3),
           if (asText(bud['note']).isNotEmpty) txt(asText(bud['note']), 9, color: _muted, top: 3),
           if (asOf.isNotEmpty) txt('Prices are estimates made $asOf, not live prices. Check the live price before you book.', 8.5, b: true, color: _muted, top: 4),
         ],
@@ -190,7 +197,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
     for (final o in p.options) {
       body.add(
         card([
-          txt('${asText(o['label'])}${asNum(o['total']) != null ? '   ·   ${money(asNum(o['total']))}' : ''}', 10.5, b: true, color: _forest),
+          txt('${asText(o['label'])}${asNum(o['total']) != null ? '   ·   ${band(asNum(o['total']))}' : ''}', 10.5, b: true, color: _forest),
           txt(asText(o['description']), 9.3, top: 2),
           for (final c in asStrings(o['changes'])) txt('•  $c', 9, color: _muted, top: 1.5),
         ], bg: _goldBg, border: _goldBg),
@@ -211,9 +218,12 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
             txt([asText(f['route']), asText(f['stops']), asText(f['duration']), asText(f['cabin'])].where((s) => s.isNotEmpty).join('  ·  '), 8.8, color: _muted, top: 1.5),
             txt(asText(f['why']), 9.3, top: 3),
             txt(
-              asNum(f['priceLow']) != null
-                  ? '${rng(asNum(f['priceLow']), asNum(f['priceHigh']))} per person, return   ·   typical ${money(asNum(f['pricePerPerson']))}${asNum(f['totalLow']) != null ? '   ·   all travellers ${rng(asNum(f['totalLow']), asNum(f['totalHigh']))}' : ''}'
-                  : [if (asNum(f['pricePerPerson']) != null) '${money(asNum(f['pricePerPerson']))} per person', if (asNum(f['total']) != null) '${money(asNum(f['total']))} total'].join('   ·   '),
+              [
+                if (band(asNum(f['pricePerPerson']), asNum(f['priceLow']), asNum(f['priceHigh'])).isNotEmpty)
+                  '${band(asNum(f['pricePerPerson']), asNum(f['priceLow']), asNum(f['priceHigh']))} per person, return',
+                if (asNum(f['pricePerPerson']) != null) 'typical ${money(asNum(f['pricePerPerson']))}',
+                if ((asNum(f['total']) ?? 0) > 0) 'all travellers ${band(asNum(f['total']), asNum(f['totalLow']), asNum(f['totalHigh']))}',
+              ].join('   ·   '),
               9.5,
               b: true,
               color: _sky,
@@ -269,9 +279,12 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
               ),
               txt(asText(h['why']), 9.3, top: 3),
               txt(
-                asNum(h['nightLow']) != null
-                    ? '${rng(asNum(h['nightLow']), asNum(h['nightHigh']))} per night   ·   typical ${money(asNum(h['pricePerNight']))}${asNum(h['totalLow']) != null ? '   ·   stay ${rng(asNum(h['totalLow']), asNum(h['totalHigh']))}' : ''}'
-                    : [if (asNum(h['pricePerNight']) != null) '${money(asNum(h['pricePerNight']))} per night', if (asNum(h['total']) != null) '${money(asNum(h['total']))} total'].join('   ·   '),
+                [
+                  if (band(asNum(h['pricePerNight']), asNum(h['nightLow']), asNum(h['nightHigh'])).isNotEmpty)
+                    '${band(asNum(h['pricePerNight']), asNum(h['nightLow']), asNum(h['nightHigh']))} per night',
+                  if (asNum(h['pricePerNight']) != null) 'typical ${money(asNum(h['pricePerNight']))}',
+                  if ((asNum(h['total']) ?? 0) > 0) 'stay ${band(asNum(h['total']), asNum(h['totalLow']), asNum(h['totalHigh']))}',
+                ].join('   ·   '),
                 9.5,
                 b: true,
                 color: _primary,
@@ -379,7 +392,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
     body.add(
       card([
         txt(
-          'Food budget: ${[if (asNum(food['dailyPerPerson']) != null) '${money(asNum(food['dailyPerPerson']))} per person per day', if (asNum(food['total']) != null) '${money(asNum(food['total']))} for the trip'].join('   ·   ')}',
+          'Food budget: ${[if (asNum(food['dailyPerPerson']) != null) '${band(asNum(food['dailyPerPerson']))} per person per day', if (asNum(food['total']) != null) '${band(asNum(food['total']))} for the trip'].join('   ·   ')}',
           10,
           b: true,
           color: _forest,
@@ -423,7 +436,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
   /* ---------- transport ---------- */
   if (p.transport.isNotEmpty) {
     body.add(heading('Getting around', _sky));
-    body.add(table(['What', 'Details', 'Cost'], [for (final x in p.transport) [asText(x['item']), asText(x['detail']), money(asNum(x['cost']))]], [3, 6, 2]));
+    body.add(table(['What', 'Details', 'Cost'], [for (final x in p.transport) [asText(x['item']), asText(x['detail']), band(asNum(x['cost']))]], [3, 6, 2]));
   }
 
   /* ---------- visa ---------- */
@@ -491,10 +504,8 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
     final n = adults + kids;
     final tot = 'Total${n > 1 ? ' for $n travellers' : ''}';
     body.add(
-      hasRange
-          ? table(['Item', 'Likely range', 'Typical'], [for (final c in p.costs) [asText(c['category']), rng(asNum(c['low']), asNum(c['high'])), money(asNum(c['amount']))]], [5, 3.5, 2],
-              totalRow: [tot, rng(asNum(bud['low']), asNum(bud['high'])), money(total)])
-          : table(['Item', 'Estimate'], [for (final c in p.costs) [asText(c['category']), money(asNum(c['amount']))]], [6, 3], totalRow: [tot, money(total)]),
+      table(['Item', 'Likely range', 'Typical'], [for (final c in p.costs) [asText(c['category']), band(asNum(c['amount']), asNum(c['low']), asNum(c['high'])), money(asNum(c['amount']))]], [5, 3.5, 2],
+          totalRow: [tot, band(total, asNum(bud['low']), asNum(bud['high'])), money(total)]),
     );
   }
 
@@ -576,7 +587,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
   final terms = [
     (
       'Prices are as of $when.',
-      'Every flight, hotel, transport, food, activity and budget figure was estimated by AI at the moment this plan was made, from public information found then. They are not live prices${hasRange ? '; they are shown as a likely range (low to high) with a typical price, and the real price can still fall outside that range.' : '.'}',
+      'Every flight, hotel, transport, food, activity and budget figure was estimated by AI at the moment this plan was made, from public information found then. They are not live prices; they are shown as a likely range (low to high) with a typical price, and the real price can still fall outside that range.',
     ),
     ('Prices are not guaranteed.', 'Fares and room rates change often, sometimes many times a day, and seats or rooms may sell out. The price you pay when you book may be higher or lower than shown, and we cannot guarantee any exact price.'),
     ('Estimates, not quotes.', 'Figures are AI-researched estimates, not quotes or offers. They may leave out taxes, fees, baggage, resort or city charges, card or currency-conversion costs; prices in other currencies use approximate exchange rates.'),

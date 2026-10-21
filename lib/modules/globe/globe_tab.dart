@@ -4,12 +4,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 import '../../globe/globe_painter.dart';
+import '../../globe/share_icons.dart';
 import '../../globe/world.dart';
 import '../../offline/trip_repository.dart';
 import '../../services/auth_service.dart';
@@ -216,7 +219,12 @@ class _GlobeTabState extends State<GlobeTab> with SingleTickerProviderStateMixin
     }
     if (png == null || !mounted) return;
     final text = 'My travel memories: ${data.mapped} trip${data.mapped == 1 ? '' : 's'}, ${data.countryCount} countr${data.countryCount == 1 ? 'y' : 'ies'} — planned with Nestiy Smart Holiday';
-    await Get.bottomSheet(_ShareSheet(png: png, url: url, problem: problem, text: text, repo: _repo), isScrollControlled: true, backgroundColor: AppColors.card);
+    await Get.bottomSheet(
+      _ShareSheet(png: png, url: url, problem: problem, text: text, repo: _repo),
+      isScrollControlled: true,
+      backgroundColor: AppColors.card,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    );
   }
 
   Widget _legend(Color c, String label) => Row(
@@ -237,7 +245,8 @@ class _GlobeTabState extends State<GlobeTab> with SingleTickerProviderStateMixin
   );
 }
 
-/// The picture, its public link, and the ways to share it.
+/// The picture, its public link, and the same ways to share it as the website: WhatsApp,
+/// Facebook, Instagram, X, LinkedIn, Telegram, email, the phone's share menu and saving it.
 class _ShareSheet extends StatelessWidget {
   const _ShareSheet({required this.png, required this.url, required this.problem, required this.text, required this.repo});
   final Uint8List png;
@@ -245,62 +254,140 @@ class _ShareSheet extends StatelessWidget {
   final String text;
   final TripRepository repo;
 
-  Future<void> _sharePicture() async {
+  Future<XFile> _file() async {
     final dir = await getTemporaryDirectory();
     final f = File('${dir.path}/my-travel-map.png');
     await f.writeAsBytes(png, flush: true);
-    await SharePlus.instance.share(ShareParams(text: url == null ? text : '$text $url', files: [XFile(f.path, mimeType: 'image/png')]));
+    return XFile(f.path, mimeType: 'image/png');
+  }
+
+  /// The phone's share menu with the picture (and the link when there is one).
+  Future<void> _shareMenu({bool withText = true}) async =>
+      SharePlus.instance.share(ShareParams(text: withText ? (url == null ? text : '$text $url') : null, files: [await _file()]));
+
+  Future<void> _open(String link) async {
+    if (!await launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication)) showMessage('That app couldn’t be opened.', error: true);
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Share my globe', style: heading(20)),
-          const SizedBox(height: 12),
-          ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.memory(png, semanticLabel: 'Your travel globe picture')),
-          const SizedBox(height: 12),
-          if (problem != null) Text(problem!, style: body(13, color: AppColors.danger)),
-          if (url != null) ...[
-            Text('Anyone with the link sees this picture (no names, dates or plans).', style: body(13, color: AppColors.muted)),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
-              child: Row(
-                children: [
-                  Expanded(child: Text(url!, style: body(13), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  TextButton(
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: url!));
-                      showMessage('Link copied.');
-                    },
-                    child: const Text('Copy link'),
-                  ),
-                ],
+  Widget build(BuildContext context) {
+    final e = Uri.encodeComponent, u = url == null ? '' : e(url!);
+    final tiles = <(String, String, String, Color, Future<void> Function())>[
+      if (url != null) ...[
+        ('whatsapp', 'WhatsApp', 'Chats & status', const Color(0xFF25D366), () => _open('https://wa.me/?text=${e('$text $url')}')),
+        ('facebook', 'Facebook', 'Post to your feed', const Color(0xFF1877F2), () => _open('https://www.facebook.com/sharer/sharer.php?u=$u')),
+      ],
+      // Instagram has no share link: the picture goes to the share menu, where Instagram is.
+      ('instagram', 'Instagram', 'Story or post', const Color(0xFFE1306C), () => _shareMenu(withText: false)),
+      if (url != null) ...[
+        ('x', 'X', 'Post on X', const Color(0xFF111111), () => _open('https://twitter.com/intent/tweet?text=${e(text)}&url=$u')),
+        ('linkedin', 'LinkedIn', 'Your network', const Color(0xFF0A66C2), () => _open('https://www.linkedin.com/sharing/share-offsite/?url=$u')),
+        ('telegram', 'Telegram', 'Send to chats', const Color(0xFF229ED9), () => _open('https://t.me/share/url?url=$u&text=${e(text)}')),
+        ('email', 'Email', 'Send the link', const Color(0xFFEA4335), () => _open('mailto:?subject=${e('My travel memories')}&body=${e('$text\n\n$url')}')),
+      ],
+      ('share', 'More apps', 'Your phone’s share menu', const Color(0xFFC2504A), _shareMenu),
+      ('download', 'Save picture', 'To Photos or Files', const Color(0xFFE0A23E), () => _shareMenu(withText: false)),
+    ];
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Share my globe', style: heading(20)),
+            const SizedBox(height: 12),
+            ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.memory(png, semanticLabel: 'Your travel globe picture')),
+            const SizedBox(height: 12),
+            if (problem != null) Text(problem!, style: body(13, color: AppColors.danger)),
+            if (url != null) ...[
+              Text('Anyone with the link sees this picture (no names, dates or plans).', style: body(13, color: AppColors.muted)),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(url!, style: body(13), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    TextButton(
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: url!));
+                        showMessage('Link copied.');
+                      },
+                      child: const Text('Copy link'),
+                    ),
+                  ],
+                ),
               ),
+            ],
+            const SizedBox(height: 14),
+            GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.05,
+              children: [for (final (kind, label, sub, color, onTap) in tiles) _ShareTile(kind: kind, label: label, sub: sub, color: color, onTap: onTap)],
             ),
+            if (url != null)
+              TextButton(
+                onPressed: () async {
+                  try {
+                    await repo.unshareGlobe();
+                    Get.back();
+                    showMessage('Your globe isn’t shared any more.');
+                  } on TripException catch (e) {
+                    showMessage(e.message, error: true);
+                  }
+                },
+                child: Text('Stop sharing', style: TextStyle(color: AppColors.danger)),
+              ),
           ],
-          const SizedBox(height: 12),
-          FilledButton.icon(onPressed: _sharePicture, icon: const Icon(Icons.ios_share_rounded), label: const Text('Share…')),
-          if (url != null)
-            TextButton(
-              onPressed: () async {
-                try {
-                  await repo.unshareGlobe();
-                  Get.back();
-                  showMessage('Your globe isn’t shared any more.');
-                } on TripException catch (e) {
-                  showMessage(e.message, error: true);
-                }
-              },
-              child: Text('Stop sharing', style: TextStyle(color: AppColors.danger)),
+        ),
+      ),
+    );
+  }
+}
+
+/// One way to share: the brand's mark on its coloured tile, as on the website.
+class _ShareTile extends StatelessWidget {
+  const _ShareTile({required this.kind, required this.label, required this.sub, required this.color, required this.onTap});
+  final String kind, label, sub;
+  final Color color;
+  final Future<void> Function() onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.soft,
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(13),
+                gradient: kind == 'instagram'
+                    ? const RadialGradient(center: Alignment(-0.4, 1.14), radius: 1.3, colors: [Color(0xFFFDF497), Color(0xFFFDF497), Color(0xFFFD5949), Color(0xFFD6249F), Color(0xFF285AEB)], stops: [0, 0.05, 0.45, 0.6, 0.9])
+                    : null,
+                boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
+              ),
+              alignment: Alignment.center,
+              child: SvgPicture.string(shareIcons[kind]!, width: 22, height: 22),
             ),
-        ],
+            const SizedBox(height: 6),
+            Text(label, style: body(13, weight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(sub, style: body(10.5, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
       ),
     ),
   );

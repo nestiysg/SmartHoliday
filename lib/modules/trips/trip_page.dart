@@ -265,7 +265,7 @@ class _TripPageState extends State<TripPage> {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Typical total', style: body(13, color: AppColors.muted, weight: FontWeight.w800))),
+              Expanded(child: Text('Likely total', style: body(13, color: AppColors.muted, weight: FontWeight.w800))),
               if (given != null) Tag(label, color: fg, background: bg),
             ],
           ),
@@ -274,9 +274,9 @@ class _TripPageState extends State<TripPage> {
             crossAxisAlignment: WrapCrossAlignment.end,
             spacing: 8,
             children: [
-              Text(money(p.currency, total), style: heading(28)),
+              Text(priceRange(p.currency, total, low, high), style: heading(28)),
               Text(
-                [if (given != null) 'of ${money(p.currency, given)}', if (low != null && high != null) range(p.currency, low, high)].join(' · '),
+                ['Typical ${money(p.currency, total)}', if (given != null) 'your budget ${money(p.currency, given)}'].join(' · '),
                 style: body(13, color: AppColors.muted),
               ),
             ],
@@ -311,7 +311,7 @@ class _TripPageState extends State<TripPage> {
         tint: AppColors.peach,
         color: AppColors.roof,
         title: asText(o['label']),
-        lines: [if (asNum(o['total']) != null) money(p.currency, asNum(o['total'])!), asText(o['description']), ...asStrings(o['changes']).map((c) => '• $c')],
+        lines: [if (asNum(o['total']) != null) priceRange(p.currency, asNum(o['total'])!), asText(o['description']), ...asStrings(o['changes']).map((c) => '• $c')],
       ),
     for (final e in asMaps(p.json['events']))
       _item(
@@ -468,7 +468,8 @@ class _TripPageState extends State<TripPage> {
         lines: [
           [asText(f['route']), asText(f['stops']), asText(f['duration']), asText(f['cabin'])].where((s) => s.isNotEmpty).join(' · '),
           asText(f['why']),
-          asNum(f['priceLow']) != null ? '${range(p.currency, asNum(f['priceLow'])!, asNum(f['priceHigh']) ?? asNum(f['priceLow'])!)} per person, return' : money(p.currency, asNum(f['pricePerPerson']) ?? 0),
+          if (asNum(f['pricePerPerson']) ?? asNum(f['priceLow']) case final typ?) '${priceRange(p.currency, typ, asNum(f['priceLow']), asNum(f['priceHigh']))} per person, return · typical ${money(p.currency, typ)}',
+          if (asNum(f['total']) case final all? when all > 0) 'All travellers ${priceRange(p.currency, all, asNum(f['totalLow']), asNum(f['totalHigh']))}',
           _seenOn(f, p),
         ],
         action: p.example ? null : _liveLink('Check live price on Google Flights', flightLink(f, p)),
@@ -489,7 +490,8 @@ class _TripPageState extends State<TripPage> {
           [if (asNum(h['stars']) != null) '${h['stars']}-star', asText(h['area']), asText(h['city'])].where((s) => s.isNotEmpty).join(' · '),
           [asText(h['rating']), if (asNum(h['reviews']) != null) '${NumberFormat.decimalPattern().format(h['reviews'])} reviews'].where((s) => s.isNotEmpty).join(' · '),
           asText(h['why']),
-          if (asNum(h['nightLow']) != null) '${range(p.currency, asNum(h['nightLow'])!, asNum(h['nightHigh']) ?? asNum(h['nightLow'])!)} per night · ${asText(h['nights'])} nights',
+          if (asNum(h['pricePerNight']) ?? asNum(h['nightLow']) case final typ?) '${priceRange(p.currency, typ, asNum(h['nightLow']), asNum(h['nightHigh']))} per night · typical ${money(p.currency, typ)}',
+          if (asNum(h['total']) case final stay? when stay > 0) 'Stay ${priceRange(p.currency, stay, asNum(h['totalLow']), asNum(h['totalHigh']))}${asText(h['nights']).isNotEmpty ? ' · ${asText(h['nights'])} nights' : ''}',
           _seenOn(h, p),
         ],
         action: p.example
@@ -534,12 +536,24 @@ class _TripPageState extends State<TripPage> {
                   children: [
                     Expanded(child: Text(asText(c['category']), style: body(15))),
                     Text(
-                      asNum(c['low']) != null ? range(p.currency, asNum(c['low'])!, asNum(c['high']) ?? asNum(c['low'])!) : money(p.currency, asNum(c['amount']) ?? 0),
+                      priceRange(p.currency, asNum(c['amount']) ?? asNum(c['low']) ?? 0, asNum(c['low']), asNum(c['high'])),
                       style: heading(15, weight: FontWeight.w800),
                     ),
                   ],
                 ),
               ),
+            if (asNum(p.budget['estimatedTotal']) case final total? when p.costs.isNotEmpty) ...[
+              Divider(color: AppColors.line, height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(child: Text('Likely total', style: heading(15))),
+                    Text(priceRange(p.currency, total, asNum(p.budget['low']), asNum(p.budget['high'])), style: heading(15)),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -550,7 +564,7 @@ class _TripPageState extends State<TripPage> {
           tint: AppColors.skyTint,
           color: AppColors.chimney,
           title: asText(t['item']),
-          lines: [asText(t['detail']), if (asNum(t['cost']) != null) money(p.currency, asNum(t['cost'])!)],
+          lines: [asText(t['detail']), if (asNum(t['cost']) case final c? when c > 0) priceRange(p.currency, c)],
         ),
       if (food.isNotEmpty) _subtitle('Food'),
       if (food.isNotEmpty)
@@ -560,7 +574,7 @@ class _TripPageState extends State<TripPage> {
           color: AppColors.roof,
           title: 'Try: ${asStrings(food['dishes']).join(', ')}',
           lines: [
-            if (asNum(food['dailyPerPerson']) != null) 'About ${money(p.currency, asNum(food['dailyPerPerson'])!)} a day per person',
+            if (asNum(food['dailyPerPerson']) != null) '${priceRange(p.currency, asNum(food['dailyPerPerson'])!)} a day per person',
             for (final pl in asMaps(food['places'])) '${asText(pl['name'])} (${asText(pl['city'])}): ${asText(pl['type'])}',
           ],
         ),
@@ -733,5 +747,11 @@ class _EditButton extends StatelessWidget {
 final _whole = NumberFormat.decimalPattern();
 
 String money(String currency, num n) => '${currency.isEmpty ? '' : '$currency '}${_whole.format(n.round())}';
+
+/// A price as a range, at most 20% wide ("SGD 830–990"); see [priceBand].
+String priceRange(String currency, num typical, [num? low, num? high]) {
+  final (lo, hi) = priceBand(typical, low, high);
+  return range(currency, lo, hi);
+}
 
 String range(String currency, num low, num high) => low.round() == high.round() ? money(currency, low) : '${money(currency, low)}–${_whole.format(high.round())}';

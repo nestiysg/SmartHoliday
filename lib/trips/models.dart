@@ -185,3 +185,25 @@ String flightLink(Map<String, dynamic> f, PlanView p) {
 /// Google Hotels page for this hotel, as the website's `hotelLink()` (the dates are picked there).
 String hotelLink(Map<String, dynamic> h, PlanView p) =>
     'https://www.google.com/travel/search?q=${Uri.encodeComponent('${asText(h['name'])}, ${asText(h['city'])}')}&hl=en&curr=${Uri.encodeComponent(p.currency.isEmpty ? 'USD' : p.currency)}';
+
+/* ---------------- price ranges (as the website's holiday_band) ---------------- */
+
+/// The widest range shown: the high end is at most 20% above the low end.
+const kRangeMax = 1.2;
+
+/// Low and high for a price, never more than 20% apart, as the website's `holiday_band()` and
+/// `holiday_nice_band()`: the plan's own range when it is that narrow and includes the typical
+/// price, otherwise 5% below to 14% above the typical price; rounded to tidy steps.
+(num, num) priceBand(num typ, [num? low, num? high]) {
+  final (num l, num h) = low != null && high != null && low > 0 && low <= typ && high >= typ && high <= low * kRangeMax ? (low, high) : (typ * 0.95, typ * 1.14);
+  num nice(num v, {bool up = false}) {
+    final step = v < 100 ? 5 : (v < 1000 ? 10 : (v < 10000 ? 50 : 100));
+    return (up ? (v / step).ceil() : (v / step).floor()) * step;
+  }
+
+  final lo = nice(l);
+  var hi = nice(h, up: true);
+  if (hi > lo * kRangeMax) hi = nice(lo * kRangeMax);
+  if (hi < lo) hi = lo;
+  return (lo, hi);
+}

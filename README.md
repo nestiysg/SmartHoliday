@@ -27,6 +27,8 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   costs, transport and food, budget status, "I went", delete, open on nestiy.com. Flights and
   hotels say on which day the prices were searched (the estimates are as of then) and have the
   website's "Check live price on Google Flights / Google Hotels" links (opened in the browser).
+  Every price is shown as a range at most 20% wide (`priceBand()` in `lib/trips/models.dart`, the
+  same rule as the website's `holiday_band()`), with the typical price next to it.
 - **Download PDF** (the PDF button at the top of a trip): the website's designed PDF of the plan
   (`lib/trips/trip_pdf.dart`, a port of the website's `assets/js/holiday-pdf.js`), made on the
   phone from the trip as it is now (renamed and updated days, checklist ticks), also offline; the
@@ -47,8 +49,9 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   `python3 tools/make_world.py ../WebSite/assets/data/countries-110m.json`), visited ones in yellow
   and planned ones in mint, landmark badges, flight arcs from home, clouds; it turns slowly and
   spins with a finger. **Share my globe** makes the same 1200 × 630 picture as the website and
-  gets its public link from `holiday.php` `share_map` (Copy link, the phone's share sheet, Stop
-  sharing with `unshare_map`).
+  gets its public link from `holiday.php` `share_map`, then offers the website's share buttons:
+  WhatsApp, Facebook, Instagram, X, LinkedIn, Telegram, Email, More apps, Save picture, Copy link
+  and Stop sharing (`unshare_map`).
 - **Profile**: plan, sync status, trips kept on the phone and the space they use, Light / Dark /
   Auto theme, sign out, delete account.
 

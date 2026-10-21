@@ -142,7 +142,7 @@ class TripCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  if (trip.total != null) Tag('${trip.currency} ${NumberFormat.decimalPattern().format(trip.total)}', color: AppColors.accent, background: AppColors.peach),
+                  if (trip.total != null) Tag(priceRange(trip.currency, trip.total!), color: AppColors.accent, background: AppColors.peach),
                   if (trip.days != null) Tag('${trip.days} days', color: AppColors.skyText, background: AppColors.skyTint),
                   Tag(trip.bagItems == 0 ? 'Travel Bag empty' : 'Travel Bag · ${trip.bagItems}', color: AppColors.lavenderText, background: AppColors.lavender, icon: Icons.luggage_outlined),
                   if (!reachable) Tag('Needs internet', color: AppColors.muted, background: AppColors.soft, icon: Icons.wifi_off_rounded),

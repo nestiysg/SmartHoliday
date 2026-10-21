@@ -194,7 +194,7 @@ void main() {
         await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
         expect(find.text('Available offline'), findsOneWidget);
         expect(find.textContaining('on this phone'), findsOneWidget);
-        expect(find.text('Typical total'), findsOneWidget);
+        expect(find.text('Likely total'), findsOneWidget);
         await shot(tester, '04-trip');
 
         await tester.tap(find.text('Days'));
@@ -326,6 +326,9 @@ void main() {
         await tester.tap(find.text('Share my globe'));
         await settleUntil(tester, () => find.text('Copy link').evaluate().isNotEmpty);
         expect(find.text('Copy link'), findsOneWidget);
+        for (final app in ['WhatsApp', 'Facebook', 'Instagram', 'X', 'LinkedIn', 'Telegram', 'Email', 'More apps', 'Save picture']) {
+          expect(find.text(app), findsOneWidget, reason: app);
+        }
         expect((Get.find<HolidayApi>() as FakeHolidayApi).shared, hasLength(1));
         if (_shots.isNotEmpty) File('test/$_shots/share-picture.png').writeAsBytesSync((Get.find<HolidayApi>() as FakeHolidayApi).shared.single);
         await shot(tester, '15-share-globe');
