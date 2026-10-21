@@ -48,6 +48,18 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
         </intent>
+        <!-- Share my globe: share pages open in a Chrome tab; X and Telegram's compose links -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="twitter" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="tg" />
+        </intent>
         <!-- open_filex: Travel Bag PDFs open in the phone's PDF viewer -->
         <intent>
             <action android:name="android.intent.action.VIEW" />

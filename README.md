@@ -51,7 +51,10 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   spins with a finger. **Share my globe** makes the same 1200 × 630 picture as the website and
   gets its public link from `holiday.php` `share_map`, then offers the website's share buttons:
   WhatsApp, Facebook, Instagram, X, LinkedIn, Telegram, Email, More apps, Save picture, Copy link
-  and Stop sharing (`unshare_map`).
+  and Stop sharing (`unshare_map`). Facebook and LinkedIn open their share pages in a browser view
+  inside the app (as the website does; their apps would drop the post), X and Telegram use their
+  apps' compose links (else the share page), and Instagram, which takes no text from other apps,
+  gets the picture with the caption copied for pasting.
 - **Profile**: plan, sync status, trips kept on the phone and the space they use, Light / Dark /
   Auto theme, sign out, delete account.
 

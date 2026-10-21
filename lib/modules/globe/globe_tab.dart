@@ -265,8 +265,35 @@ class _ShareSheet extends StatelessWidget {
   Future<void> _shareMenu({bool withText = true}) async =>
       SharePlus.instance.share(ShareParams(text: withText ? (url == null ? text : '$text $url') : null, files: [await _file()]));
 
+  /// A share page (Facebook, LinkedIn, X…) in a browser view inside the app, as the website opens
+  /// it: the post is ready with the link and its picture, so the traveller only taps Post. (Opened
+  /// "in the app", these links would just show the app's home screen: the apps drop the post.)
+  Future<void> _web(String link) async {
+    if (await launchUrl(Uri.parse(link), mode: LaunchMode.inAppBrowserView)) return;
+    if (!await launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication)) showMessage('That page couldn’t be opened.', error: true);
+  }
+
+  /// An app's own "compose" link (it fills in the post), else its share page in the browser.
+  Future<void> _app(String appLink, String webLink) async {
+    try {
+      if (await launchUrl(Uri.parse(appLink), mode: LaunchMode.externalApplication)) return;
+    } catch (_) {
+      // the app isn't on this phone
+    }
+    await _web(webLink);
+  }
+
+  /// WhatsApp and email take the whole message in their own link.
   Future<void> _open(String link) async {
     if (!await launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication)) showMessage('That app couldn’t be opened.', error: true);
+  }
+
+  /// Instagram takes no text or link from other apps: the caption is copied, then the picture
+  /// goes to the share menu (pick Instagram, paste the caption).
+  Future<void> _instagram() async {
+    await Clipboard.setData(ClipboardData(text: url == null ? text : '$text $url'));
+    showMessage('Caption copied: paste it in Instagram.');
+    await _shareMenu(withText: false);
   }
 
   @override
@@ -275,14 +302,14 @@ class _ShareSheet extends StatelessWidget {
     final tiles = <(String, String, String, Color, Future<void> Function())>[
       if (url != null) ...[
         ('whatsapp', 'WhatsApp', 'Chats & status', const Color(0xFF25D366), () => _open('https://wa.me/?text=${e('$text $url')}')),
-        ('facebook', 'Facebook', 'Post to your feed', const Color(0xFF1877F2), () => _open('https://www.facebook.com/sharer/sharer.php?u=$u')),
+        ('facebook', 'Facebook', 'Post to your feed', const Color(0xFF1877F2), () => _web('https://www.facebook.com/sharer/sharer.php?u=$u')),
       ],
       // Instagram has no share link: the picture goes to the share menu, where Instagram is.
-      ('instagram', 'Instagram', 'Story or post', const Color(0xFFE1306C), () => _shareMenu(withText: false)),
+      ('instagram', 'Instagram', 'Story or post', const Color(0xFFE1306C), _instagram),
       if (url != null) ...[
-        ('x', 'X', 'Post on X', const Color(0xFF111111), () => _open('https://twitter.com/intent/tweet?text=${e(text)}&url=$u')),
-        ('linkedin', 'LinkedIn', 'Your network', const Color(0xFF0A66C2), () => _open('https://www.linkedin.com/sharing/share-offsite/?url=$u')),
-        ('telegram', 'Telegram', 'Send to chats', const Color(0xFF229ED9), () => _open('https://t.me/share/url?url=$u&text=${e(text)}')),
+        ('x', 'X', 'Post on X', const Color(0xFF111111), () => _app('twitter://post?message=${e('$text $url')}', 'https://twitter.com/intent/tweet?text=${e(text)}&url=$u')),
+        ('linkedin', 'LinkedIn', 'Your network', const Color(0xFF0A66C2), () => _web('https://www.linkedin.com/sharing/share-offsite/?url=$u')),
+        ('telegram', 'Telegram', 'Send to chats', const Color(0xFF229ED9), () => _app('tg://msg_url?url=$u&text=${e(text)}', 'https://t.me/share/url?url=$u&text=${e(text)}')),
         ('email', 'Email', 'Send the link', const Color(0xFFEA4335), () => _open('mailto:?subject=${e('My travel memories')}&body=${e('$text\n\n$url')}')),
       ],
       ('share', 'More apps', 'Your phone’s share menu', const Color(0xFFC2504A), _shareMenu),
