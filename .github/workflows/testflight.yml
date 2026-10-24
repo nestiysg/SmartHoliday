@@ -22,7 +22,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: subosito/flutter-action@v2
         with:
@@ -38,7 +38,7 @@ jobs:
 
       - name: Flutter build (no signing yet)
         run: |
-          ARGS="--release --config-only"
+          ARGS="--release --config-only --no-codesign"
           if [ -n "${{ inputs.build_number }}" ]; then ARGS="$ARGS --build-number=${{ inputs.build_number }}"; fi
           flutter build ios $ARGS
 
