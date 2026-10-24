@@ -29,12 +29,38 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Check the secrets
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+        run: |
+          # Says which secrets are missing or look wrong, without printing them.
+          ok=1
+          [ -n "$TEAM" ] || { echo "::error::Secret APPLE_TEAM_ID is missing (exact name needed)"; ok=0; }
+          [ -n "$KEY_ID" ] || { echo "::error::Secret APP_STORE_CONNECT_KEY_ID is missing"; ok=0; }
+          [ -n "$ISSUER" ] || { echo "::error::Secret APP_STORE_CONNECT_ISSUER_ID is missing"; ok=0; }
+          [ -n "$KEY" ] || { echo "::error::Secret APP_STORE_CONNECT_KEY is missing"; ok=0; }
+          [ -z "$TEAM" ] || [ ${#TEAM} -eq 10 ] || { echo "::error::APPLE_TEAM_ID should be 10 characters, it has ${#TEAM}"; ok=0; }
+          mkdir -p ~/.appstoreconnect/private_keys
+          F=~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          # The key may be pasted as the .p8 text, with literal \n, or base64-encoded.
+          if printf '%s' "$KEY" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$KEY" | perl -pe 's/\\n/\n/g' > "$F"
+          else
+            printf '%s' "$KEY" | base64 --decode > "$F" 2>/dev/null || true
+          fi
+          if ! grep -q "BEGIN PRIVATE KEY" "$F" || ! openssl pkey -in "$F" -noout 2>/dev/null; then
+            echo "::error::APP_STORE_CONNECT_KEY is not a valid .p8 key: paste the whole file, from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----"; ok=0
+          fi
+          [ $ok = 1 ] && echo "All four secrets are set and the key is valid."
+          [ $ok = 1 ]
+
       - name: Prepare
         run: |
           flutter config --enable-swift-package-manager
           flutter pub get
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s' "${{ secrets.APP_STORE_CONNECT_KEY }}" > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8
 
       - name: Flutter build (no signing yet)
         run: |
