@@ -9,8 +9,10 @@ import '../../app/theme.dart';
 import '../../api/api_client.dart';
 import '../../data/countries.dart';
 import '../../services/holiday_api.dart';
+import '../../services/store_service.dart';
 import '../../widgets/common.dart';
 import '../../widgets/country_picker.dart';
+import '../account/upgrade_page.dart';
 import 'planning_page.dart';
 
 /// A ready-made start for the form ("Japan for 2, mid-range, SGD 6,000").
@@ -320,6 +322,8 @@ class _PlanFormPageState extends State<PlanFormPage> {
             textAlign: TextAlign.center,
             style: body(12.5, color: _statusError != null ? AppColors.danger : AppColors.muted),
           ),
+          if (s != null && s.limit != null && StoreService.supported)
+            Center(child: TextButton(onPressed: () => Get.to(() => const UpgradePage()), child: const Text('Get Pro for unlimited trip plans'))),
         ],
       ),
     );

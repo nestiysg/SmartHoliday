@@ -26,7 +26,10 @@ import 'package:smart_holiday/offline/offline_store.dart';
 import 'package:smart_holiday/offline/trip_repository.dart';
 import 'package:smart_holiday/offline/vault.dart';
 import 'package:smart_holiday/services/auth_service.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:smart_holiday/modules/account/upgrade_page.dart';
 import 'package:smart_holiday/services/holiday_api.dart';
+import 'package:smart_holiday/services/store_service.dart';
 import 'package:smart_holiday/services/theme_controller.dart';
 
 import 'support/fake_server.dart';
@@ -42,6 +45,26 @@ Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? '/home/user/tools/flutter';
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())))).load();
+}
+
+/// The App Store with the two Pro plans (prices as Apple would show them in Singapore).
+class _FakeStore extends StoreService {
+  _FakeStore(super.api, super.auth);
+  final bought = <String>[];
+
+  @override
+  Future<void> load() async {
+    ProductDetails product(String id, String price, double raw) =>
+        ProductDetails(id: id, title: 'Pro', description: 'Nestiy Pro', price: price, rawPrice: raw, currencyCode: 'SGD', currencySymbol: r'S$');
+    plans.assignAll([
+      ProPlan(id: 'pro-monthly', name: 'Pro — 1 month', months: 1, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.1month', r'S$13.98', 13.98)),
+      ProPlan(id: 'pro-yearly', name: 'Pro — 12 months', months: 12, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.12months', r'S$138.98', 138.98)),
+    ]);
+    available.value = true;
+  }
+
+  @override
+  Future<void> buy(ProPlan plan) async => bought.add(plan.product.id);
 }
 
 class _StatusApi extends FakeHolidayApi {
@@ -295,6 +318,22 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Scan with camera'), findsOneWidget);
         await shot(tester, '08-add-to-bag');
+      });
+
+      testWidgets('get Pro with In-App Purchase', (tester) async {
+        StoreService.supported = true;
+        addTearDown(() => StoreService.supported = false);
+        final store = Get.put<StoreService>(_FakeStore(Get.find<ApiClient>(), Get.find<AuthService>()));
+        await pump(tester, const UpgradePage());
+        expect(find.text('Plan every trip with Pro'), findsOneWidget);
+        expect(find.text(r'S$13.98'), findsOneWidget);
+        expect(find.text('Save 17%'), findsOneWidget);
+        expect(find.text('Restore purchases'), findsOneWidget);
+        expect(find.text('Terms of Use'), findsOneWidget);
+        await shot(tester, '17-get-pro');
+        await tester.tap(find.text('12 months'));
+        await tester.pump();
+        expect((store as _FakeStore).bought, ['com.nestiy.smartholiday.pro.12months']);
       });
 
       testWidgets('plan a trip', (tester) async {

@@ -85,9 +85,9 @@ removes everything.
 
 ## Before the first release
 
-1. **Website**: release 60 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
-   plan and removing checklist items from 60, WebSite branch `claude/smart-holiday-edits-v60`). The
-   app uses only the website's own actions.
+1. **Website**: release 61 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
+   plan and removing checklist items from 60, In-App Purchase from 61: WebSite branch
+   `claude/smart-holiday-iap-v61`). The app uses only the website's own actions.
 2. **App sign-in token**: the app sends `X-Nestiy-Client: smart-holiday-app`; the website gives it
    a sign-in token from release 59 (WebSite branch `claude/smart-holiday-app-v59`).
 3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. It must be in `apple_client_ids` in
@@ -112,6 +112,44 @@ removes everything.
    config, as in the Smart Office app.
 7. **Store listings** need the privacy policy URL and must say accounts can be deleted in the app
    (Profile > Delete account).
+
+## Nestiy Pro with In-App Purchase (iPhone and iPad)
+
+Apple requires plans that unlock app features to be sold with In-App Purchase (guideline 3.1.1).
+The app sells the website's Pro plans as **non-renewing subscriptions**, like the website (plans
+never renew by themselves): Profile > Get Nestiy Pro, "Get Pro for unlimited trip plans" under
+Plan a trip, and "Get more space with Pro" in a nearly full Travel Bag (`lib/services/store_service.dart`,
+`lib/modules/account/upgrade_page.dart`).
+
+- StoreKit 2 gives the app a transaction signed by Apple; the app sends it to the website
+  (`billing.php?action=apple`, **website release 61**), which checks Apple's signature and adds
+  the plan's months to the Nestiy account, so Pro works on the website, in Smart Office and on
+  every device. Each purchase carries the account's token (appAccountToken), so it can't be
+  claimed by another account; a transaction counts once.
+- A transaction is finished only once the website has it: a purchase made offline is sent the
+  next time the app runs. "Restore purchases" sends any the website hasn't got.
+- Android shows no purchase (Google Play would need Google Play Billing).
+
+**App Store Connect** (My Apps > Smart Holiday > Monetization > In-App Purchases), two products of
+type **Non-Renewing Subscription**, each with a price, a display name and a review screenshot
+(`design/app-screens/light/17-get-pro.png`):
+
+| Product ID | Website plan | Suggested price |
+| --- | --- | --- |
+| `com.nestiy.smartholiday.pro.1month` | `pro-monthly` (Pro — 1 month) | SGD 13.98 |
+| `com.nestiy.smartholiday.pro.12months` | `pro-yearly` (Pro — 12 months) | SGD 138.98 |
+
+Add both to the app version before submitting it ("In-App Purchases and Subscriptions" on the
+version page). Product IDs can be changed with `apple_iap_products` in the website's `api/config.php`.
+The agreements (Paid Apps) and banking/tax must be active in App Store Connect for purchases to work.
+
+## TestFlight builds
+
+`.github/workflows/testflight.yml` builds the app on a GitHub Mac and uploads it to App Store
+Connect: GitHub > Actions > TestFlight > Run workflow (give a build number higher than the last
+upload). It needs four repository secrets, explained at the top of the file (Team ID and an App
+Store Connect API key with the Admin role). Or, on a Mac: `flutter build ipa`, then upload
+`build/ios/ipa/*.ipa` with Transporter, or Product > Archive in Xcode.
 
 ## Look and feel
 

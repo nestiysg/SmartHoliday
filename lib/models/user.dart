@@ -31,7 +31,7 @@ class AppUser {
 
 /// Plan name, storage limit and usage (`plan_summary()` in the website's `api/plans.php`).
 class Plan {
-  Plan({required this.id, required this.name, required this.paid, required this.unlimited, required this.storageMb, required this.usedBytes});
+  Plan({required this.id, required this.name, required this.paid, required this.unlimited, required this.storageMb, required this.usedBytes, this.expiresAt});
 
   final String id;
   final String name;
@@ -41,6 +41,9 @@ class Plan {
   /// Storage for Travel Bags and Smart Office together; null = unlimited.
   final int? storageMb;
   final int usedBytes;
+
+  /// When a paid plan ends (plans never renew by themselves); null for free and admin.
+  final DateTime? expiresAt;
 
   bool get isFree => id == 'free';
   int? get storageLimitBytes => unlimited || storageMb == null ? null : storageMb! * 1024 * 1024;
@@ -55,6 +58,7 @@ class Plan {
       unlimited: j['unlimited'] == true,
       storageMb: (limits['storageMb'] as num?)?.toInt(),
       usedBytes: (usage['bytes'] as num?)?.toInt() ?? 0,
+      expiresAt: j['expiresAt'] is num ? DateTime.fromMillisecondsSinceEpoch((j['expiresAt'] as num).toInt()) : null,
     );
   }
 }

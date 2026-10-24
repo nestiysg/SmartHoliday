@@ -16,6 +16,7 @@ import 'offline/trip_repository.dart';
 import 'offline/vault.dart';
 import 'services/auth_service.dart';
 import 'services/holiday_api.dart';
+import 'services/store_service.dart';
 import 'services/theme_controller.dart';
 
 Future<void> main() async {
@@ -47,6 +48,10 @@ Future<void> main() async {
   final auth = Get.put(AuthService(api), permanent: true);
   auth.onSignedOut = repo.wipe;
   await auth.restore();
+
+  // Pro plans with In-App Purchase (iPhone / iPad); listens from the start so a purchase that
+  // finished while the app was closed still reaches the account.
+  await Get.put(StoreService(api, auth), permanent: true).init();
 
   // Festival Nestiy on Explore, for the account's country.
   final festival = Get.put(FestivalService(api), permanent: true);

@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 
 import '../../app/theme.dart';
 import '../../offline/trip_repository.dart';
+import '../../services/store_service.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
+import '../account/upgrade_page.dart';
 import 'bag_actions.dart';
 
 /// Shared state of one trip's Travel Bag, used by the bag and group screens.
@@ -188,6 +190,8 @@ class _BagPageState extends State<BagPage> {
         if (limit != null) ...[
           const SizedBox(height: 6),
           ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (b.usedBytes / limit).clamp(0, 1).toDouble(), minHeight: 8, color: AppColors.mintText)),
+          if (StoreService.supported && b.usedBytes > limit * 0.8)
+            Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => Get.to(() => const UpgradePage()), child: const Text('Get more space with Pro'))),
         ],
       ],
     );
