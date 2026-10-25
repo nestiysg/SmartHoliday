@@ -145,11 +145,21 @@ The agreements (Paid Apps) and banking/tax must be active in App Store Connect f
 
 ## TestFlight builds
 
-`.github/workflows/testflight.yml` builds the app on a GitHub Mac and uploads it to App Store
-Connect: GitHub > Actions > TestFlight > Run workflow (give a build number higher than the last
-upload). It needs four repository secrets, explained at the top of the file (Team ID and an App
-Store Connect API key with the Admin role). Or, on a Mac: `flutter build ipa`, then upload
-`build/ios/ipa/*.ipa` with Transporter, or Product > Archive in Xcode.
+`.github/workflows/ios-testflight.yml` builds the app on a GitHub Mac and uploads it to TestFlight,
+the same way as the Smart Office and main Nestiy apps: on every push to `main` or the work branch
+`claude/upbeat-clarke-ny3jxy`, or from Actions > iOS TestFlight. It signs with the Apple
+Distribution certificate and an App Store provisioning profile for `com.nestiy.smartholiday`
+(manual signing, only on the GitHub Mac) and uploads with the App Store Connect API key. Build
+number: 100 + the run number, so every upload is higher than the last.
+
+Repository secrets (Settings > Secrets and variables > Actions), the same as the other apps except
+the profile: `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`,
+`APPLE_PROVISIONING_PROFILE_BASE64` (an **App Store** profile for `com.nestiy.smartholiday`, base64:
+`base64 -i file.mobileprovision | pbcopy`), `APP_STORE_CONNECT_KEY_ID`,
+`APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`. If one is missing, the run stops at its
+first step and names it.
+
+Or, on a Mac: `flutter build ipa`, then upload `build/ios/ipa/*.ipa` with Transporter.
 
 ## Look and feel
 
