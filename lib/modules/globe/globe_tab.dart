@@ -143,14 +143,18 @@ class _GlobeTabState extends State<GlobeTab> with SingleTickerProviderStateMixin
               ),
             ],
             const SizedBox(height: 12),
-            Row(
-              children: [
-                _stat('${visited.length}', 'countries visited'),
-                const SizedBox(width: 10),
-                _stat('${trips.length}', 'trips planned'),
-                const SizedBox(width: 10),
-                _stat('${data?.places.length ?? 0}', 'cities pinned'),
-              ],
+            // The three boxes are always the same size, whichever label wraps.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _stat('${visited.length}', 'countries visited'),
+                  const SizedBox(width: 10),
+                  _stat('${trips.length}', 'trips planned'),
+                  const SizedBox(width: 10),
+                  _stat('${data?.places.length ?? 0}', 'cities pinned'),
+                ],
+              ),
             ),
             if (visited.isNotEmpty || planned.isNotEmpty) ...[
               const SizedBox(height: 14),
@@ -288,11 +292,31 @@ class _ShareSheet extends StatelessWidget {
     if (!await launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication)) showMessage('That app couldn’t be opened.', error: true);
   }
 
-  /// Instagram takes no text or link from other apps: the caption is copied, then the picture
-  /// goes to the share menu (pick Instagram, paste the caption).
+  /// Instagram takes no text or link from other apps. On iPhone the picture is saved to Photos and
+  /// Instagram opens its new-post screen with it (ios/Runner/AppDelegate.swift); the caption is
+  /// copied, to paste. Elsewhere the picture goes to the share menu.
   Future<void> _instagram() async {
     await Clipboard.setData(ClipboardData(text: url == null ? text : '$text $url'));
-    showMessage('Caption copied: paste it in Instagram.');
+    if (Platform.isIOS) {
+      String? r;
+      try {
+        r = await const MethodChannel('nestiy/instagram').invokeMethod<String>('shareToFeed', {'png': png});
+      } catch (_) {
+        r = null;
+      }
+      switch (r) {
+        case 'opened':
+          showMessage('Caption copied: paste it in your Instagram post.');
+          return;
+        case 'not_installed':
+          showMessage('Instagram isn’t on this phone. Share the picture another way.', error: true);
+        case 'no_permission':
+          showMessage('Allow Smart Holiday to add photos (Settings > Smart Holiday > Photos) to post on Instagram.', error: true);
+          return;
+      }
+    } else {
+      showMessage('Caption copied: paste it in Instagram.');
+    }
     await _shareMenu(withText: false);
   }
 

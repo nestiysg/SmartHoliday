@@ -1,4 +1,5 @@
 import Flutter
+import Photos
 import UIKit
 
 @main
@@ -12,5 +13,54 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NestiyInstagram") {
+      InstagramShare.register(messenger: registrar.messenger())
+    }
+  }
+}
+
+/// "Share my globe" on Instagram: Instagram takes no text or links from other apps, so the
+/// picture is saved to Photos and Instagram opens its new-post screen with it already chosen.
+enum InstagramShare {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "nestiy/instagram", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "shareToFeed",
+            let args = call.arguments as? [String: Any],
+            let png = args["png"] as? FlutterStandardTypedData else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      share(png.data, result: result)
+    }
+  }
+
+  private static func share(_ data: Data, result: @escaping FlutterResult) {
+    guard let app = URL(string: "instagram://app"), UIApplication.shared.canOpenURL(app) else {
+      result("not_installed")
+      return
+    }
+    PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+      guard status == .authorized || status == .limited else {
+        DispatchQueue.main.async { result("no_permission") }
+        return
+      }
+      var identifier: String?
+      PHPhotoLibrary.shared().performChanges({
+        let request = PHAssetCreationRequest.forAsset()
+        request.addResource(with: .photo, data: data, options: nil)
+        identifier = request.placeholderForCreatedAsset?.localIdentifier
+      }) { saved, _ in
+        DispatchQueue.main.async {
+          guard saved, let id = identifier,
+                let encoded = id.addingPercentEncoding(withAllowedCharacters: .alphanumerics),
+                let post = URL(string: "instagram://library?LocalIdentifier=\(encoded)") else {
+            result("failed")
+            return
+          }
+          UIApplication.shared.open(post, options: [:]) { opened in result(opened ? "opened" : "failed") }
+        }
+      }
+    }
   }
 }

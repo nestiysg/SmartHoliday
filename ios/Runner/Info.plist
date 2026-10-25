@@ -26,6 +26,12 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>NSCameraUsageDescription</key>
 		<string>Smart Holiday uses the camera when you scan a ticket, passport or booking into your Travel Bag.</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>Smart Holiday saves your travel globe picture to Photos so you can post it on Instagram.</string>
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>instagram</string>
+		</array>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Smart Holiday opens your photo library when you add a photo to your Travel Bag.</string>
 		<key>ITSAppUsesNonExemptEncryption</key>

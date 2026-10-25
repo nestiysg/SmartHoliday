@@ -340,6 +340,12 @@ void main() {
         await pump(tester, PlanFormPage(preset: PlanPreset.examples.first));
         expect(find.text('Plan my trip'), findsOneWidget);
         await shot(tester, '09-plan');
+        await tester.tap(find.text('Any dates'));
+        await tester.pumpAndSettle();
+        expect(find.text('When are you going?'), findsOneWidget);
+        await shot(tester, '18-when');
+        await tester.tapAt(const Offset(200, 120)); // close the sheet
+        await tester.pumpAndSettle();
         // Travelling from and nationality are chosen from the country list.
         expect(find.text('Choose'), findsNWidgets(2));
         await tester.tap(find.text('Choose').last);

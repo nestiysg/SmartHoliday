@@ -382,10 +382,13 @@ class _PlanFormPageState extends State<PlanFormPage> {
   Future<void> _pickDates() async {
     final now = DateUtils.dateOnly(DateTime.now());
     final choice = await Get.bottomSheet<String>(
+      backgroundColor: AppColors.card,
       SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 6), child: Text('When are you going?', style: heading(19))),
             ListTile(leading: const Icon(Icons.date_range_rounded), title: const Text('Choose exact dates'), subtitle: const Text('Real fares, hotel rates and events for those days'), onTap: () => Get.back(result: 'dates')),
             ListTile(leading: const Icon(Icons.timelapse_rounded), title: const Text('Just the number of days'), onTap: () => Get.back(result: 'days')),
             ListTile(leading: const Icon(Icons.auto_awesome_outlined), title: const Text('Any dates (Nestiy suggests)'), onTap: () => Get.back(result: 'any')),

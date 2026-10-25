@@ -66,6 +66,7 @@ Future<void> showAddSheet(BagController c, BagGroup group) {
   );
 
   return Get.bottomSheet(
+      backgroundColor: AppColors.card,
     isScrollControlled: true,
     SafeArea(
       child: Padding(
@@ -375,6 +376,7 @@ Future<void> openItem(BagController c, BagItem item) async {
 Future<void> itemMenu(BagController c, BagItem item) async {
   final groups = c.bag.value?.groups ?? [];
   final choice = await Get.bottomSheet<String>(
+      backgroundColor: AppColors.card,
     SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -398,6 +400,7 @@ Future<void> itemMenu(BagController c, BagItem item) async {
       if (name != null && name.isNotEmpty) await c.run((r) => r.updateItem(c.tripId, item.id, name: name), done: 'Saved.');
     case 'move':
       final g = await Get.bottomSheet<BagGroup>(
+      backgroundColor: AppColors.card,
         SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,

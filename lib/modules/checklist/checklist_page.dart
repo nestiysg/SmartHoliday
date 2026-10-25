@@ -286,6 +286,7 @@ class _ChecklistPageState extends State<ChecklistPage> {
 
   void _buy(Checklist c, ChecklistItem it) {
     Get.bottomSheet(
+      backgroundColor: AppColors.card,
       SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
