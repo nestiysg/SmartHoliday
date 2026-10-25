@@ -24,6 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The App Store needs apps built with the iOS 26 SDK (Xcode 26), and so do some plugins.
+      - name: Use the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -version | grep -q "Xcode 26" || { echo "::error::Xcode 26 is not on this runner"; exit 1; }
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
