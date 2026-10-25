@@ -296,7 +296,7 @@ class _ShareSheet extends StatelessWidget {
   /// Instagram opens its new-post screen with it (ios/Runner/AppDelegate.swift); the caption is
   /// copied, to paste. Elsewhere the picture goes to the share menu.
   Future<void> _instagram() async {
-    await Clipboard.setData(ClipboardData(text: url == null ? text : '$text $url'));
+    if (!await _pasteFirst('Instagram')) return;
     if (Platform.isIOS) {
       String? r;
       try {
@@ -306,7 +306,6 @@ class _ShareSheet extends StatelessWidget {
       }
       switch (r) {
         case 'opened':
-          showMessage('Caption copied: paste it in your Instagram post.');
           return;
         case 'not_installed':
           showMessage('Instagram isn’t on this phone. Share the picture another way.', error: true);
@@ -314,10 +313,39 @@ class _ShareSheet extends StatelessWidget {
           showMessage('Allow Smart Holiday to add photos (Settings > Smart Holiday > Photos) to post on Instagram.', error: true);
           return;
       }
-    } else {
-      showMessage('Caption copied: paste it in Instagram.');
     }
     await _shareMenu(withText: false);
+  }
+
+  String get _post => url == null ? text : '$text $url';
+
+  /// Instagram and Facebook don't let any app or website fill in a post's text (their rules), so
+  /// the text is copied first and the traveller pastes it. Returns false if they cancel.
+  Future<bool> _pasteFirst(String app) async {
+    await Clipboard.setData(ClipboardData(text: _post));
+    final go = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Your post text is copied'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$app doesn’t let other apps fill in the text. When the post opens, tap the text box and choose Paste.', style: body(14)),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+              child: Text(_post, style: body(13, color: AppColors.muted)),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+          FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 44)), onPressed: () => Get.back(result: true), child: Text('Open $app')),
+        ],
+      ),
+    );
+    return go == true;
   }
 
   @override
@@ -326,14 +354,16 @@ class _ShareSheet extends StatelessWidget {
     final tiles = <(String, String, String, Color, Future<void> Function())>[
       if (url != null) ...[
         ('whatsapp', 'WhatsApp', 'Chats & status', const Color(0xFF25D366), () => _open('https://wa.me/?text=${e('$text $url')}')),
-        ('facebook', 'Facebook', 'Post to your feed', const Color(0xFF1877F2), () => _web('https://www.facebook.com/sharer/sharer.php?u=$u')),
+        ('facebook', 'Facebook', 'Post to your feed', const Color(0xFF1877F2), () async {
+          if (await _pasteFirst('Facebook')) await _web('https://www.facebook.com/sharer/sharer.php?u=$u');
+        }),
       ],
       // Instagram has no share link: the picture goes to the share menu, where Instagram is.
       ('instagram', 'Instagram', 'Story or post', const Color(0xFFE1306C), _instagram),
       if (url != null) ...[
         ('x', 'X', 'Post on X', const Color(0xFF111111), () => _app('twitter://post?message=${e('$text $url')}', 'https://twitter.com/intent/tweet?text=${e(text)}&url=$u')),
-        ('linkedin', 'LinkedIn', 'Your network', const Color(0xFF0A66C2), () => _web('https://www.linkedin.com/sharing/share-offsite/?url=$u')),
-        ('telegram', 'Telegram', 'Send to chats', const Color(0xFF229ED9), () => _app('tg://msg_url?url=$u&text=${e(text)}', 'https://t.me/share/url?url=$u&text=${e(text)}')),
+        ('linkedin', 'LinkedIn', 'Your network', const Color(0xFF0A66C2), () => _web('https://www.linkedin.com/feed/?shareActive=true&text=${e(_post)}')),
+        ('telegram', 'Telegram', 'Send to chats', const Color(0xFF229ED9), () => _app('tg://msg?text=${e(_post)}', 'https://t.me/share/url?url=$u&text=${e(text)}')),
         ('email', 'Email', 'Send the link', const Color(0xFFEA4335), () => _open('mailto:?subject=${e('My travel memories')}&body=${e('$text\n\n$url')}')),
       ],
       ('share', 'More apps', 'Your phone’s share menu', const Color(0xFFC2504A), _shareMenu),
