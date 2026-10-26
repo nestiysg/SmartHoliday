@@ -177,7 +177,7 @@ void main() {
       testWidgets('sign in', (tester) async {
         Get.find<AuthService>().user.value = null;
         await pump(tester, const LoginPage());
-        expect(find.text('Smart Holiday'), findsOneWidget);
+        expect(find.text('My Holiday'), findsOneWidget);
         expect(find.textContaining('One Nestiy account'), findsOneWidget);
         await shot(tester, '01-sign-in');
       });

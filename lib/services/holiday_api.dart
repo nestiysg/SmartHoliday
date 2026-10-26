@@ -105,7 +105,7 @@ class HolidayApi {
             case 'stage':
               yield PlanProgress(step: step, steps: steps, stage: asText(d['stage']));
             case 'error':
-              throw ApiException(asText(d['error']).isEmpty ? 'Smart Holiday could not finish this step. Please try again.' : asText(d['error']));
+              throw ApiException(asText(d['error']).isEmpty ? 'My Holiday could not finish this step. Please try again.' : asText(d['error']));
             case 'done' || 'json':
               final status = asText(d['status']);
               if (status == 'done') {

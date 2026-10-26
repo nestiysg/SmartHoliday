@@ -1,4 +1,9 @@
-# Smart Holiday (iPhone and Android)
+# My Holiday (iPhone and Android)
+
+**Name:** the app is called **My Holiday** (renamed from Smart Holiday in Oct 2026). Its identifiers stay
+as they were so accounts, purchases and updates carry on: bundle ID `com.nestiy.smartholiday`, the
+website client `smart-holiday-app`, the In-App Purchase product IDs and this repository's name. On the
+website the planner is still called Smart Holiday.
 
 The Nestiy **Smart Holiday** app: AI trip plans, a travel checklist and a Travel Bag for every
 trip, with Nestiy as the guide. It uses the **same accounts, trips, checklists, Travel Bags and

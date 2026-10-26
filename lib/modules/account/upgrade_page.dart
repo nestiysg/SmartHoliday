@@ -62,7 +62,7 @@ class _UpgradePageState extends State<UpgradePage> {
                     children: [
                       Text('Plan every trip with Pro', style: heading(22)),
                       const SizedBox(height: 4),
-                      Text('One plan for Smart Holiday, Smart Office and nestiy.com.', style: body(14, color: AppColors.muted)),
+                      Text('One plan for My Holiday, Smart Office and nestiy.com.', style: body(14, color: AppColors.muted)),
                     ],
                   ),
                 ),

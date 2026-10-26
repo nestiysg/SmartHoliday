@@ -216,7 +216,7 @@ class _GlobeTabState extends State<GlobeTab> with SingleTickerProviderStateMixin
       if (mounted) setState(() => _sharing = false);
     }
     if (png == null || !mounted) return;
-    final text = 'My travel memories: ${data.mapped} trip${data.mapped == 1 ? '' : 's'}, ${data.countryCount} countr${data.countryCount == 1 ? 'y' : 'ies'} — planned with Nestiy Smart Holiday';
+    final text = 'My travel memories: ${data.mapped} trip${data.mapped == 1 ? '' : 's'}, ${data.countryCount} countr${data.countryCount == 1 ? 'y' : 'ies'} — planned with Nestiy My Holiday';
     await Get.bottomSheet(
       _ShareSheet(png: png, url: url, problem: problem, text: text, repo: _repo),
       isScrollControlled: true,
@@ -304,7 +304,7 @@ class _ShareSheet extends StatelessWidget {
         case 'not_installed':
           showMessage('Instagram isn’t on this phone. Share the picture another way.', error: true);
         case 'no_permission':
-          showMessage('Allow Smart Holiday to add photos (Settings > Smart Holiday > Photos) to post on Instagram.', error: true);
+          showMessage('Allow My Holiday to add photos (Settings > My Holiday > Photos) to post on Instagram.', error: true);
           return;
       }
     }

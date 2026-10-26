@@ -25,8 +25,10 @@ the owner's own artwork (a suitcase, a plane and a globe on a soft sky-blue squa
 `assets/icon/source/app_icon_original.jpg`), not the official logo. The splash screen and in-app
 logo places still use the official logo.
 
-# Smart Holiday app
+# Smart Holiday app (shown to people as "My Holiday")
 
+- The app's name is **My Holiday** (owner's request, Oct 2026): use it in everything people see in
+  the app. Keep the identifiers (`com.nestiy.smartholiday`, `smart-holiday-app`, product IDs).
 - Same accounts and data as the website: the app only uses the WebSite repo's `api/` actions.
   Don't add app-only data on the server without a matching website change.
 - The checklist must build exactly the website's items (tick keys are shared): keep

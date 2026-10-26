@@ -126,7 +126,7 @@ Future<void> _scan(BagController c, BagGroup group) async {
     // Kept sharp enough to read, but much smaller than the camera's original.
     shot = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 2400, maxHeight: 2400, imageQuality: 85);
   } on PlatformException {
-    showMessage('Smart Holiday can’t use the camera. Allow it in your phone’s settings.', error: true);
+    showMessage('My Holiday can’t use the camera. Allow it in your phone’s settings.', error: true);
     return;
   }
   if (shot == null) return;

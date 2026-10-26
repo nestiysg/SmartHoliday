@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Smart Holiday</string>
+		<string>My Holiday</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>Smart Holiday</string>
+		<string>My Holiday</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -25,15 +25,15 @@
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Smart Holiday uses the camera when you scan a ticket, passport or booking into your Travel Bag.</string>
+		<string>My Holiday uses the camera when you scan a ticket, passport or booking into your Travel Bag.</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Smart Holiday saves your travel globe picture to Photos so you can post it on Instagram.</string>
+		<string>My Holiday saves your travel globe picture to Photos so you can post it on Instagram.</string>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>instagram</string>
 		</array>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Smart Holiday opens your photo library when you add a photo to your Travel Bag.</string>
+		<string>My Holiday opens your photo library when you add a photo to your Travel Bag.</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<!-- Sign in with Google: the iOS OAuth client ID from Google Cloud (same project as the website's

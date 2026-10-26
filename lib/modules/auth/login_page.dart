@@ -115,7 +115,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  Text('Smart Holiday', textAlign: TextAlign.center, style: heading(34)),
+                  Text('My Holiday', textAlign: TextAlign.center, style: heading(34)),
                   const SizedBox(height: 4),
                   Text('Tell Nestiy a little. Get the whole trip.', textAlign: TextAlign.center, style: body(16, color: AppColors.muted)),
                   const SizedBox(height: 20),

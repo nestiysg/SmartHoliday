@@ -121,7 +121,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
       return;
     }
     if (!s.termsAccepted && !_accept) {
-      showMessage('Please accept the Smart Holiday terms first.', error: true);
+      showMessage('Please accept the My Holiday terms first.', error: true);
       return;
     }
     if (s.left == 0) {
@@ -300,7 +300,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
                   children: [
                     const TextSpan(text: 'I understand plans are AI-researched estimates, not bookings, quotes or legal advice, and I accept the '),
                     TextSpan(
-                      text: 'Smart Holiday terms',
+                      text: 'My Holiday terms',
                       style: TextStyle(color: AppColors.accent, decoration: TextDecoration.underline),
                       recognizer: TapGestureRecognizer()..onTap = () => launchUrl(Uri.parse(AppConfig.termsUrl)),
                     ),
@@ -418,7 +418,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
       final r = await showDateRangePicker(context: context, firstDate: now, lastDate: now.add(const Duration(days: 730)), initialDateRange: _dates);
       if (r != null) {
         if (r.duration.inDays + 1 > 60) {
-          showMessage('Smart Holiday plans trips of up to 60 days.', error: true);
+          showMessage('My Holiday plans trips of up to 60 days.', error: true);
           return;
         }
         setState(() {

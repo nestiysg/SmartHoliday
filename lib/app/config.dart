@@ -41,5 +41,5 @@ class AppConfig {
   static bool get appleSignInAvailable => Platform.isIOS;
 
   /// Sent as `X-Nestiy-Device` so people can tell their signed-in devices apart.
-  static String get deviceLabel => Platform.isIOS ? 'Smart Holiday for iPhone' : 'Smart Holiday for Android';
+  static String get deviceLabel => Platform.isIOS ? 'My Holiday for iPhone' : 'My Holiday for Android';
 }

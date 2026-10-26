@@ -28,7 +28,7 @@ class ExploreTab extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
           children: [
             TabHeader(
-              'Smart Holiday',
+              'My Holiday',
               trailing: Obx(() {
                 final u = auth.user.value;
                 return GestureDetector(

@@ -69,7 +69,7 @@ class SmartHolidayApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(title: 'Smart Holiday', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const AuthGate());
+    return GetMaterialApp(title: 'My Holiday', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const AuthGate());
   }
 }
 

@@ -57,7 +57,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
   }
 
   final t = p.trip, bud = p.budget;
-  final doc = pw.Document(title: p.title.isEmpty ? trip.title : p.title, author: 'Nestiy Smart Holiday', creator: 'Nestiy Smart Holiday');
+  final doc = pw.Document(title: p.title.isEmpty ? trip.title : p.title, author: 'Nestiy My Holiday', creator: 'Nestiy My Holiday');
   final theme = pw.ThemeData.withFont(base: regular, bold: bold).copyWith(defaultTextStyle: pw.TextStyle(font: regular, fontBold: bold, fontSize: 9.5, color: _ink, lineSpacing: 1.5));
 
   pw.TextStyle st(double size, {bool b = false, PdfColor color = _ink}) => pw.TextStyle(fontSize: size, font: b ? bold : regular, color: color);
@@ -129,7 +129,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text('NESTIY SMART HOLIDAY  ·  TRIP PLAN', style: st(8.5, b: true, color: _lime)),
+          pw.Text('NESTIY MY HOLIDAY  ·  TRIP PLAN', style: st(8.5, b: true, color: _lime)),
           pw.SizedBox(height: 6),
           pw.Text(_clean(trip.title.isNotEmpty ? trip.title : (p.title.isEmpty ? 'Your trip plan' : p.title)), style: st(22, b: true, color: PdfColors.white)),
           pw.SizedBox(height: 8),
@@ -601,7 +601,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
     card([
       for (final (k, (a, b)) in terms.indexed) txt('${k + 1}.  $a $b', 8.8, b: k < 2, color: k < 2 ? _ink : _muted, top: k == 0 ? 0 : 3),
       txt(
-        'Smart Holiday is an AI planning tool. Nestiy is not affiliated with the airlines, hotels or websites named here; names and trademarks belong to their owners. Full terms: nestiy.com/terms',
+        'My Holiday is an AI planning tool. Nestiy is not affiliated with the airlines, hotels or websites named here; names and trademarks belong to their owners. Full terms: nestiy.com/terms',
         8,
         color: _muted,
         top: 5,
@@ -622,7 +622,7 @@ Future<Uint8List> buildTripPdf(Trip trip) async {
           children: [
             pw.Text('nestiy', style: st(7.8, b: true, color: _primary)),
             pw.SizedBox(width: 8),
-            pw.Expanded(child: pw.Text('Smart Holiday  ·  ${trip.title}', style: st(7.8, color: _muted), maxLines: 1)),
+            pw.Expanded(child: pw.Text('My Holiday  ·  ${trip.title}', style: st(7.8, color: _muted), maxLines: 1)),
             pw.Text('Page ${ctx.pageNumber} of ${ctx.pagesCount}', style: st(7.8, color: _muted)),
           ],
         ),

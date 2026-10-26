@@ -316,7 +316,7 @@ Future<Uint8List> globePicture(World world, GlobeData a, {required String title}
         maxLines: maxLines,
         ellipsis: maxLines != null ? '…' : null,
       )..layout(maxWidth: maxWidth ?? double.infinity);
-  txt('NESTIY SMART HOLIDAY', 16, const Color(0xFFFFE9A8)).paint(g, const Offset(724, 90));
+  txt('NESTIY MY HOLIDAY', 16, const Color(0xFFFFE9A8)).paint(g, const Offset(724, 90));
   final head = txt(title, 38, Colors.white, maxWidth: 400, maxLines: 2);
   head.paint(g, const Offset(724, 118));
   var y = 118 + head.height + 22;
@@ -344,7 +344,7 @@ Future<Uint8List> globePicture(World world, GlobeData a, {required String title}
     y += 38;
   }
   if (a.countryList.length > rows) txt('+ ${a.countryList.length - rows} more', 15, const Color(0xBFFFFFFF), weight: FontWeight.w700).paint(g, Offset(764, y - 4));
-  txt('Planned with Nestiy Smart Holiday · nestiy.com', 15, const Color(0xD9FFFFFF), weight: FontWeight.w700).paint(g, const Offset(724, 530));
+  txt('Planned with Nestiy My Holiday · nestiy.com', 15, const Color(0xD9FFFFFF), weight: FontWeight.w700).paint(g, const Offset(724, 530));
 
   final img = await rec.endRecording().toImage(w.toInt(), h.toInt());
   final png = await img.toByteData(format: ui.ImageByteFormat.png);
