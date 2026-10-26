@@ -37,11 +37,11 @@ import 'support/fake_server.dart';
 const _shots = String.fromEnvironment('SCREENSHOTS');
 
 Future<void> loadFonts() async {
-  final nunito = FontLoader('Nunito');
-  for (final w in ['700', '800', '900']) {
-    nunito.addFont(Future.value(ByteData.sublistView(File('assets/fonts/Nunito-$w.ttf').readAsBytesSync())));
+  final manrope = FontLoader('Manrope');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    manrope.addFont(Future.value(ByteData.sublistView(File('assets/fonts/Manrope-$w.ttf').readAsBytesSync())));
   }
-  await nunito.load();
+  await manrope.load();
   final root = Platform.environment['FLUTTER_ROOT'] ?? '/home/user/tools/flutter';
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())))).load();

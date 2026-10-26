@@ -49,15 +49,9 @@ class _TripsTabState extends State<TripsTab> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(child: Text('My trips', style: heading(26))),
-                    if (kept > 0) Tag('$kept offline · ${formatBytes(_repo.offlineBytes)}', color: AppColors.mintText, background: AppColors.mint, icon: Icons.offline_pin_rounded),
-                  ],
-                ),
+              TabHeader(
+                'My trips',
+                trailing: kept > 0 ? Tag('$kept offline · ${formatBytes(_repo.offlineBytes)}', color: AppColors.mintText, background: AppColors.mint, icon: Icons.offline_pin_rounded) : null,
               ),
               const SizedBox(height: 4),
               Padding(

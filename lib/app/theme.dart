@@ -1,76 +1,79 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Smart Holiday colours (design/DESIGN_BRIEF.md): "Nestiy sky" by day and "Nestiy twilight"
-/// at night. Accents come from the official character (brand/nestiy-turnaround.jpg): the
-/// coral roof, the blue chimney, the iridescent wings and the peach glow.
+/// Smart Holiday colours: the **My Wallet** theme shared by the Nestiy apps (nestiysg/MyWallet,
+/// lib/theme/app_theme.dart): Nestiy green on an off-white page, white cards with hairline borders,
+/// and green-tinted charcoal at night so Nestiy's glow stands out.
 ///
 /// The colours follow [dark], which [ThemeController] sets before the app rebuilds.
 class AppColors {
   AppColors._();
 
-  /// Whether the dark (twilight) theme is showing.
+  /// Whether the dark theme is showing.
   static bool dark = false;
 
   static Color _p(int light, int night) => Color(dark ? night : light);
 
-  static Color get bg => _p(0xFFF6F7FB, 0xFF121733);
-  static Color get card => _p(0xFFFFFFFF, 0xFF1C2246);
+  static Color get bg => _p(0xFFFAFAFA, 0xFF121614);
+  static Color get card => _p(0xFFFFFFFF, 0xFF1C211E);
 
   /// Soft fill for chips, progress tracks and selected states.
-  static Color get soft => _p(0xFFEFF1F8, 0xFF262D5A);
-  static Color get ink => _p(0xFF1C2340, 0xFFF4F2FA);
-  static Color get muted => _p(0xFF5B6280, 0xFFB0B4D2);
-  static Color get line => _p(0xFFE3E6F0, 0xFF2F3768);
+  static Color get soft => _p(0xFFF1F5F2, 0xFF242B27);
+  static Color get ink => _p(0xFF212121, 0xFFECEFEC);
+  static Color get muted => _p(0xFF64748B, 0xFFA7B2AA);
+  static Color get line => _p(0xFFE5E7EB, 0xFF323A35);
 
-  /// Buttons and highlights: coral roof by day, peach glow at night.
-  static Color get primary => _p(0xFFD45F57, 0xFFF6B98A);
-  static Color get onPrimary => _p(0xFFFFFFFF, 0xFF1C2340);
+  /// Buttons and highlights: My Wallet's deep green.
+  static Color get primary => _p(0xFF2E7D32, 0xFF3E9A45);
+  static Color get onPrimary => _p(0xFFFFFFFF, 0xFFFFFFFF);
 
-  /// Accent text and icons.
-  static Color get accent => _p(0xFFC24E47, 0xFFF6B98A);
+  /// Accent text and icons (links, selected tabs).
+  static Color get accent => _p(0xFF2E7D32, 0xFF7CC383);
 
-  /// The sky panels behind Nestiy.
-  static Color get sky => _p(0xFFDCEEFB, 0xFF1A2350);
+  /// The soft green panels behind Nestiy (the greeting card).
+  static Color get sky => _p(0xFFEAF4EB, 0xFF1B2A20);
 
   /// Tints for cards and icon tiles.
-  static Color get peach => _p(0xFFFDEBD9, 0xFF3A2F4C);
-  static Color get skyTint => _p(0xFFE6F2FB, 0xFF1D2A57);
-  static Color get skyText => _p(0xFF2F7395, 0xFF9BD0EC);
-  static Color get lavender => _p(0xFFEEEAFB, 0xFF2B2A5C);
-  static Color get lavenderText => _p(0xFF6C5CC4, 0xFFC8BDF2);
+  static Color get peach => _p(0xFFFFF7ED, 0xFF2A2119);
+  static Color get skyTint => _p(0xFFEFF6FF, 0xFF18222E);
+  static Color get skyText => _p(0xFF1D6FB8, 0xFF93C5FD);
+  static Color get lavender => _p(0xFFEEF2FF, 0xFF1E1F33);
+  static Color get lavenderText => _p(0xFF4F46E5, 0xFFA5B4FC);
 
   /// Saved, synced, downloaded.
-  static Color get mint => _p(0xFFE0F4EA, 0xFF1E3B3B);
-  static Color get mintText => _p(0xFF2E7D57, 0xFF86DDB0);
+  static Color get mint => _p(0xFFDCFCE7, 0xFF1C3324);
+  static Color get mintText => _p(0xFF166534, 0xFF86EFAC);
 
-  static Color get star => _p(0xFFFFFFFF, 0xFFF6D9B8);
-  static Color get danger => _p(0xFFC9473F, 0xFFFF8A80);
-  static Color get errorFill => _p(0xFFFDECEA, 0xFF40243A);
-  static Color get notice => _p(0xFFFFF4E4, 0xFF3A2E3A);
-  static Color get barrier => _p(0x661C2340, 0x99050818);
+  static Color get star => _p(0xFFFFFFFF, 0xFFBBD9BE);
+  static Color get danger => _p(0xFFE72608, 0xFFF87171);
+  static Color get errorFill => _p(0xFFFEF2F2, 0xFF2C1A1A);
+  static Color get notice => _p(0xFFFFF7ED, 0xFF2A2119);
+  static Color get barrier => _p(0x66212121, 0x99000000);
 
   /// Fixed brand colours (the same in both themes).
   static const roof = Color(0xFFE9877D);
   static const chimney = Color(0xFF4C9DBF);
   static const wing = Color(0xFF8E7FD6);
   static const glow = Color(0xFFF6B98A);
+
+  /// My Wallet's Nestiy green (logo tiles, selected pills).
+  static const green = Color(0xFF70B275);
 }
 
-const kFont = 'Nunito';
+const kFont = 'Manrope';
 
 Color get kDialogBarrier => AppColors.barrier;
 
-TextStyle heading(double size, {Color? color, FontWeight weight = FontWeight.w900}) =>
+TextStyle heading(double size, {Color? color, FontWeight weight = FontWeight.w800}) =>
     TextStyle(fontFamily: kFont, fontSize: size, fontWeight: weight, color: color ?? AppColors.ink, height: 1.15, letterSpacing: size >= 22 ? -0.3 : 0);
 
-TextStyle body(double size, {Color? color, FontWeight weight = FontWeight.w700}) =>
+TextStyle body(double size, {Color? color, FontWeight weight = FontWeight.w600}) =>
     TextStyle(fontFamily: kFont, fontSize: size, fontWeight: weight, color: color ?? AppColors.ink, height: 1.35);
 
 /// Soft shadow under cards.
 List<BoxShadow> cardShadow() => AppColors.dark
-    ? const [BoxShadow(color: Color(0x59000000), blurRadius: 24, offset: Offset(0, 6))]
-    : const [BoxShadow(color: Color(0x141C2340), blurRadius: 20, offset: Offset(0, 6))];
+    ? const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 4))]
+    : const [BoxShadow(color: Color(0x0A000000), blurRadius: 14, offset: Offset(0, 4))];
 
 /// The theme for the current [AppColors.dark].
 ThemeData buildTheme() {

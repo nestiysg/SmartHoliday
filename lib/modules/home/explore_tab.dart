@@ -27,31 +27,46 @@ class ExploreTab extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Obx(() => Text('${_greeting()}${auth.user.value?.name.isNotEmpty == true ? ', ${auth.user.value!.name.split(' ').first}' : ''}', style: body(14, color: AppColors.muted))),
-                      Text('Where to next?', style: heading(26)),
-                    ],
+            TabHeader(
+              'Smart Holiday',
+              trailing: Obx(() {
+                final u = auth.user.value;
+                return GestureDetector(
+                  onTap: () => HomeShell.of(context)?.showTab(4),
+                  child: CircleAvatar(
+                    radius: 22,
+                    backgroundColor: AppColors.mint,
+                    child: Text(u?.initial ?? '?', style: heading(17, color: AppColors.mintText)),
                   ),
-                ),
-                Obx(() {
-                  final u = auth.user.value;
-                  return GestureDetector(
-                    onTap: () => HomeShell.of(context)?.showTab(4),
-                    child: CircleAvatar(
-                      radius: 24,
-                      backgroundColor: AppColors.peach,
-                      child: Text(u?.initial ?? '?', style: heading(18, color: AppColors.accent)),
-                    ),
-                  );
-                }),
-              ],
+                );
+              }),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            // The greeting card with Nestiy, as on My Wallet's home.
+            AppCard(
+              color: AppColors.sky,
+              shadow: false,
+              padding: const EdgeInsets.fromLTRB(10, 12, 16, 12),
+              child: Row(
+                children: [
+                  const Nestiy(NestiyPose.hello, size: 72),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Obx(
+                      () => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${_greeting()}${auth.user.value?.name.isNotEmpty == true ? ', ${auth.user.value!.name.split(' ').first}' : ''}!', style: heading(18)),
+                          const SizedBox(height: 2),
+                          Text('Where to next? Tell me in one sentence and I’ll plan the whole trip.', style: body(13.5, color: AppColors.muted, weight: FontWeight.w500)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             Material(
               color: AppColors.card,
               borderRadius: BorderRadius.circular(999),

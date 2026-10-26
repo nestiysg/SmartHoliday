@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../app/theme.dart';
@@ -77,7 +78,7 @@ void drawSparkle(Canvas canvas, Offset c, double r, Color color) {
   canvas.drawPath(path, Paint()..color = color);
 }
 
-/// A white (night: navy) rounded card with a soft shadow.
+/// A white (night: charcoal) rounded card with a hairline border, as in My Wallet.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.radius = 24, this.color, this.shadow = true});
   final Widget child;
@@ -92,12 +93,50 @@ class AppCard extends StatelessWidget {
     decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), boxShadow: shadow ? cardShadow() : null),
     child: Material(
       color: color ?? AppColors.card,
-      borderRadius: BorderRadius.circular(radius),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: color == null ? BorderSide(color: AppColors.line) : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(padding: padding, child: child),
       ),
+    ),
+  );
+}
+
+/// The top of a tab, as in My Wallet: the official logo in a soft green tile and a bold title.
+class TabHeader extends StatelessWidget {
+  const TabHeader(this.title, {super.key, this.subtitle, this.trailing});
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Row(
+      children: [
+        Container(
+          width: 46,
+          height: 46,
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(color: AppColors.green.withValues(alpha: AppColors.dark ? 0.22 : 0.14), borderRadius: BorderRadius.circular(14)),
+          child: SvgPicture.asset('assets/images/logo.svg'),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: heading(26)),
+              if (subtitle != null) Text(subtitle!, style: body(13, color: AppColors.muted)),
+            ],
+          ),
+        ),
+        ?trailing,
+      ],
     ),
   );
 }

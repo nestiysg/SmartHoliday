@@ -217,7 +217,7 @@ void paintGlobe(Canvas canvas, GlobeView v, World world, GlobeData a, {bool labe
   // city name tags under the badges (skipping ones that would overlap)
   final placed = <Rect>[];
   for (final (p, text, d) in tags) {
-    final tp = _text(text, TextStyle(fontFamily: 'Nunito', fontSize: math.max(10, r * 0.045), fontWeight: FontWeight.w800, color: const Color(0xFF17324D)));
+    final tp = _text(text, TextStyle(fontFamily: 'Manrope', fontSize: math.max(10, r * 0.045), fontWeight: FontWeight.w800, color: const Color(0xFF17324D)));
     final w = tp.width + r * 0.05, h = r * 0.07;
     final box = Rect.fromLTWH(p.dx - w / 2, p.dy + r * 0.035, w, h);
     if (placed.any((b) => b.overlaps(box))) continue;
@@ -311,7 +311,7 @@ Future<Uint8List> globePicture(World world, GlobeData a, {required String title}
   );
   TextPainter txt(String s, double size, Color color, {FontWeight weight = FontWeight.w800, double? maxWidth, int? maxLines}) =>
       TextPainter(
-        text: TextSpan(text: s, style: TextStyle(fontFamily: 'Nunito', fontSize: size, fontWeight: weight, color: color)),
+        text: TextSpan(text: s, style: TextStyle(fontFamily: 'Manrope', fontSize: size, fontWeight: weight, color: color)),
         textDirection: TextDirection.ltr,
         maxLines: maxLines,
         ellipsis: maxLines != null ? '…' : null,

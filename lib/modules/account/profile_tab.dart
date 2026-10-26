@@ -30,7 +30,7 @@ class ProfileTab extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
         children: [
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('Profile', style: heading(26))),
+          const TabHeader('Profile'),
           const SizedBox(height: 14),
           Obx(() {
             final u = auth.user.value;

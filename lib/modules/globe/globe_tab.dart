@@ -87,15 +87,9 @@ class _GlobeTabState extends State<GlobeTab> with SingleTickerProviderStateMixin
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(data != null && data.mapped == 0 ? 'Your travel globe starts here' : first.isNotEmpty ? '$first’s travel memories' : 'Your travel memories', style: body(14, color: AppColors.muted)),
-                  Text('My travel globe', style: heading(26)),
-                ],
-              ),
+            TabHeader(
+              'My travel globe',
+              subtitle: data != null && data.mapped == 0 ? 'Your travel globe starts here' : first.isNotEmpty ? '$first’s travel memories' : 'Your travel memories',
             ),
             const SizedBox(height: 14),
             SkyPanel(

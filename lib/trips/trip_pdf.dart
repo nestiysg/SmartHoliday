@@ -37,8 +37,8 @@ String _clean(String s) => s.replaceAll('→', '–').replaceAll(RegExp(r'[\u219
 
 /// The trip's plan as a PDF file.
 Future<Uint8List> buildTripPdf(Trip trip) async {
-  final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/Nunito-700.ttf'));
-  final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Nunito-900.ttf'));
+  final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/Manrope-SemiBold.ttf'));
+  final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Manrope-ExtraBold.ttf'));
   final p = trip.plan;
   final cur = p.currency;
   String money(num? n) => n == null ? '' : '${cur.isEmpty ? '' : '$cur '}${_whole.format(n.round())}';
