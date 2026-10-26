@@ -68,7 +68,7 @@ class FakeHolidayApi extends HolidayApi {
   @override
   Future<List<TripSummary>> list() async {
     site._check();
-    return [for (final t in site.trips.values) Trip(jsonDecode(jsonEncode(t)) as Map<String, dynamic>).toSummary()];
+    return [for (final t in site.trips.values) Trip(jsonDecode(jsonEncode(t)) as Map<String, dynamic>).toSummary(bagItems: site.items.values.where((i) => i['trip'] == t['id']).length)];
   }
 
   @override

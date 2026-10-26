@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
@@ -20,10 +21,24 @@ class ProPlan {
 ///
 /// The products are non-renewing subscriptions, like the website's plans: each purchase adds its
 /// months to the Nestiy account's plan. StoreKit gives the app a transaction signed by Apple; the
-/// website checks that signature (`billing.php?action=apple`, website release 61) and extends the
-/// plan, so Pro works on the website, Smart Office and every device. A transaction is finished
+/// website checks that signature (`billing.php?action=apple_verify`, website release 73) and extends
+/// the plan, so Pro works on the website, Smart Office and every device. A transaction is finished
 /// only once the website has it, so a purchase made while offline is sent when the app next runs.
 class StoreService extends GetxService {
+  /// The App Store products (Non-Renewing Subscriptions) and the website plans they buy, as in the
+  /// website's api/apple_iap.php.
+  static const products = {
+    'com.nestiy.smartholiday.pro.1month': 'pro-monthly',
+    'com.nestiy.smartholiday.pro.12months': 'pro-yearly',
+  };
+
+  /// StoreKit's appAccountToken for a Nestiy account, the same UUID the website expects
+  /// (`apple_account_token()`), so a purchase can only be added to the account that made it.
+  static String accountToken(int userId) {
+    final h = sha1.convert('nestiy-user:$userId'.codeUnits).toString();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20, 32)}';
+  }
+
   StoreService(this.api, this.auth, [this._store]);
   final ApiClient api;
   final AuthService auth;
@@ -40,7 +55,7 @@ class StoreService extends GetxService {
   final busy = false.obs;
   final error = RxnString();
 
-  String? _accountToken;
+  String? get _accountToken => auth.user.value == null ? null : accountToken(auth.user.value!.id);
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
   /// The App Store is only on iPhone and iPad (Android would need Google Play Billing).
@@ -66,10 +81,7 @@ class StoreService extends GetxService {
       return;
     }
     final res = await api.get('billing', 'plans');
-    final apple = (res['apple'] as Map?)?.cast<String, dynamic>() ?? const {};
-    _accountToken = apple['accountToken'] as String?;
-    final products = (apple['products'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final byPlan = {for (final e in products.entries) '${e.value}': e.key};
+    final byPlan = {for (final e in products.entries) e.value: e.key};
     final sold = [for (final p in (res['plans'] as List? ?? const [])) (p as Map).cast<String, dynamic>()].where((p) => byPlan.containsKey(p['id'])).toList();
     final found = await store.queryProductDetails({for (final p in sold) byPlan[p['id']]!});
     final details = {for (final d in found.productDetails) d.id: d};
@@ -131,15 +143,19 @@ class StoreService extends GetxService {
   Future<void> _deliver(PurchaseDetails p) async {
     busy.value = true;
     try {
-      await api.post('billing', 'apple', {'signedTransaction': p.verificationData.serverVerificationData});
+      await api.post('billing', 'apple_verify', {'signedTransaction': p.verificationData.serverVerificationData, 'productId': p.productID, 'transactionId': p.purchaseID});
       if (p.pendingCompletePurchase) await store.completePurchase(p);
       await auth.refresh();
     } on ApiException catch (e) {
-      if (e.offline) {
-        // Kept by the App Store: sent again the next time the app runs with internet.
-        error.value = 'You’re offline. Your purchase is safe and will be added to your account when you’re back online.';
+      if (e.offline || !e.code.startsWith('apple_')) {
+        // Kept by the App Store: sent again the next time the app runs (no internet, or the website
+        // couldn't check it right now).
+        error.value = e.offline
+            ? 'You’re offline. Your purchase is safe and will be added to your account when you’re back online.'
+            : 'Your purchase is safe. Nestiy couldn’t add it just now and will try again the next time you open the app.';
       } else {
-        // The website refused it for good (e.g. it belongs to another Nestiy account).
+        // The website refused it for good (apple_invalid, or apple_other_account: bought with
+        // another Nestiy account).
         error.value = e.message;
         if (p.pendingCompletePurchase) await store.completePurchase(p);
       }

@@ -57,8 +57,8 @@ class _FakeStore extends StoreService {
     ProductDetails product(String id, String price, double raw) =>
         ProductDetails(id: id, title: 'Pro', description: 'Nestiy Pro', price: price, rawPrice: raw, currencyCode: 'SGD', currencySymbol: r'S$');
     plans.assignAll([
-      ProPlan(id: 'pro-monthly', name: 'Pro — 1 month', months: 1, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.1month', r'S$13.98', 13.98)),
-      ProPlan(id: 'pro-yearly', name: 'Pro — 12 months', months: 12, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.12months', r'S$138.98', 138.98)),
+      ProPlan(id: 'pro-monthly', name: 'Pro — 1 month', months: 1, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.1month', r'S$9.98', 9.98)),
+      ProPlan(id: 'pro-yearly', name: 'Pro — 12 months', months: 12, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.12months', r'S$99.98', 99.98)),
     ]);
     available.value = true;
   }
@@ -326,7 +326,7 @@ void main() {
         final store = Get.put<StoreService>(_FakeStore(Get.find<ApiClient>(), Get.find<AuthService>()));
         await pump(tester, const UpgradePage());
         expect(find.text('Plan every trip with Pro'), findsOneWidget);
-        expect(find.text(r'S$13.98'), findsOneWidget);
+        expect(find.text(r'S$9.98'), findsOneWidget);
         expect(find.text('Save 17%'), findsOneWidget);
         expect(find.text('Restore purchases'), findsOneWidget);
         expect(find.text('Terms of Use'), findsOneWidget);

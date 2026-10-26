@@ -90,9 +90,9 @@ removes everything.
 
 ## Before the first release
 
-1. **Website**: release 61 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
-   plan and removing checklist items from 60, In-App Purchase from 61: WebSite branch
-   `claude/smart-holiday-iap-v61`). The app uses only the website's own actions.
+1. **Website**: release 73 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
+   plan and removing checklist items from 60, My Holiday In-App Purchase from 73: WebSite branch
+   `claude/my-holiday-iap-v73`). The app uses only the website's own actions.
 2. **App sign-in token**: the app sends `X-Nestiy-Client: smart-holiday-app`; the website gives it
    a sign-in token from release 59 (WebSite branch `claude/smart-holiday-app-v59`).
 3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. It must be in `apple_client_ids` in
@@ -127,7 +127,7 @@ Plan a trip, and "Get more space with Pro" in a nearly full Travel Bag (`lib/ser
 `lib/modules/account/upgrade_page.dart`).
 
 - StoreKit 2 gives the app a transaction signed by Apple; the app sends it to the website
-  (`billing.php?action=apple`, **website release 61**), which checks Apple's signature and adds
+  (`billing.php?action=apple_verify`, **website release 73**, shared with Smart Office), which checks Apple's signature and adds
   the plan's months to the Nestiy account, so Pro works on the website, in Smart Office and on
   every device. Each purchase carries the account's token (appAccountToken), so it can't be
   claimed by another account; a transaction counts once.
@@ -147,6 +147,13 @@ type **Non-Renewing Subscription**, each with a price, a display name and a revi
 Add both to the app version before submitting it ("In-App Purchases and Subscriptions" on the
 version page). Product IDs can be changed with `apple_iap_products` in the website's `api/config.php`.
 The agreements (Paid Apps) and banking/tax must be active in App Store Connect for purchases to work.
+
+## App Store submission
+
+`store/APP_STORE_LISTING.md` has every App Store Connect step and answer, including the two In-App
+Purchases. Screenshots are the real screens with sample data (`test/store_screenshots_test.dart` →
+`store/raw/`), framed with captions and Nestiy by `store/frame.py` →
+`store/appstore/{iphone,iphone-large,ipad}/`.
 
 ## TestFlight builds
 
