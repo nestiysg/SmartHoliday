@@ -163,9 +163,12 @@ Or, on a Mac: `flutter build ipa`, then upload `build/ios/ipa/*.ipa` with Transp
 
 ## Look and feel
 
-The design in `design/` (brief, mockups for both themes, and `design/app-screens/` with pictures of
-the real screens): "Nestiy sky" by day and "Nestiy twilight" at night, white rounded cards, coral
-buttons, Nunito, and **Nestiy**: the official 3D renders (WebSite repo `brand/nestiy/3d/`), made into
+The **My Wallet** theme shared by the Nestiy apps (`nestiysg/MyWallet`, `lib/theme/app_theme.dart`):
+Manrope, Nestiy green buttons and selections on an off-white page, white cards with hairline borders,
+green-tinted charcoal in dark mode, tab headers with the official logo in a soft green tile, and a
+green greeting card with Nestiy on Explore (`lib/app/theme.dart`, `TabHeader` in
+`lib/widgets/common.dart`). Pictures of the real screens in both themes: `design/app-screens/`.
+**Nestiy**: the official 3D renders (WebSite repo `brand/nestiy/3d/`), made into
 `assets/nestiy/*.webp` (and the festival looks in `assets/nestiy/festival/`) by
 `python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`.
 The **app icon** is the owner's artwork (a suitcase, a plane and a globe on a soft sky-blue square,
