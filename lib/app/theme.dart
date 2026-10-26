@@ -34,11 +34,11 @@ class AppColors {
   static Color get sky => _p(0xFFEAF4EB, 0xFF1B2A20);
 
   /// Tints for cards and icon tiles.
-  static Color get peach => _p(0xFFFFF7ED, 0xFF2A2119);
-  static Color get skyTint => _p(0xFFEFF6FF, 0xFF18222E);
-  static Color get skyText => _p(0xFF1D6FB8, 0xFF93C5FD);
-  static Color get lavender => _p(0xFFEEF2FF, 0xFF1E1F33);
-  static Color get lavenderText => _p(0xFF4F46E5, 0xFFA5B4FC);
+  static Color get peach => _p(0xFFFFF7ED, 0xFF29281F);
+  static Color get skyTint => _p(0xFFEFF6FF, 0xFF1E292A);
+  static Color get skyText => _p(0xFF1D6FB8, 0xFFA3CBD3);
+  static Color get lavender => _p(0xFFEEF2FF, 0xFF25262D);
+  static Color get lavenderText => _p(0xFF4F46E5, 0xFFB9BCDA);
 
   /// Saved, synced, downloaded.
   static Color get mint => _p(0xFFDCFCE7, 0xFF1C3324);
@@ -47,7 +47,7 @@ class AppColors {
   static Color get star => _p(0xFFFFFFFF, 0xFFBBD9BE);
   static Color get danger => _p(0xFFE72608, 0xFFF87171);
   static Color get errorFill => _p(0xFFFEF2F2, 0xFF2C1A1A);
-  static Color get notice => _p(0xFFFFF7ED, 0xFF2A2119);
+  static Color get notice => _p(0xFFFFF7ED, 0xFF29281F);
   static Color get barrier => _p(0x66212121, 0x99000000);
 
   /// Fixed brand colours (the same in both themes).
