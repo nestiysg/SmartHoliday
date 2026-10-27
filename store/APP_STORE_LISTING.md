@@ -6,20 +6,20 @@ website; Pro is now sold in the app with In-App Purchase, as Apple asked.
 
 ## 0. Before you start (do these first)
 
-- [ ] **Upload website release 74** to Hostinger (WebSite branch
-      `claude/my-holiday-background-v74`; it includes release 73). Files: `api/apple_iap.php`,
-      `api/billing.php`, `api/holiday.php`, `api/holiday_ai.php`, `api/lib.php`, `admin.html`,
-      `privacy-policy.html` (keep your own `api/config.php`). It lets nestiy.com accept My
-      Holiday's App Store purchases, adds Privacy Policy section 16 "My Holiday app", and makes
-      trip plans quicker and finish in the background. Check Admin shows version 74.
-      **Don't upload the old v61 branch** (`claude/smart-holiday-iap-v61`): it was made before
-      v62–v72 and would undo them.
+- [ ] **Website release 80 is live** (WebSite branch `claude/my-holiday-v80`, built on the
+      website team's v79 in `main`). v79 already accepts My Holiday's App Store purchases; v80
+      adds Privacy Policy section 18 "My Holiday" and trip plans that finish in the background.
+      Merging the branch into `main` puts it on nestiy.com (the deploy backs up first and never
+      touches `api/config.php`, `api/bag/` or `api/uploads/`); or upload the v80 zip by hand.
+      Check Admin shows version 80. **Don't use the older branches** `claude/smart-holiday-iap-v61`,
+      `claude/my-holiday-iap-v73` or `claude/my-holiday-background-v74`: they were made before
+      the website team's v73–v79 and would undo them.
 - [ ] **Paid Apps Agreement is Active**: App Store Connect → Business (or Agreements, Tax, and
       Banking) → Paid Apps → status *Active*, with bank and tax forms filled in. Without it the
       products don't load in the app, App Review sees "The plans aren't available" and rejects
       the app again.
 - [ ] **Newest TestFlight build** (108 or later): it sends purchases to the website's
-      `apple_verify` (release 73+) and notifies the person when a trip plan is ready. Older builds use the v61 address, which the live
+      `apple_verify` (website 79+) and notifies the person when a trip plan is ready. Older builds use the v61 address, which the live
       website doesn't have.
 - [ ] **Demo account for App Review** on nestiy.com, on the **Free** plan, e.g.
       `appreview@nestiy.com` with a strong password. Sign in on nestiy.com, make one trip plan
@@ -119,7 +119,7 @@ Result: **4+**.
 
 ## 5. App Privacy (left menu → App Privacy)
 
-- **Privacy Policy URL:** `https://www.nestiy.com/privacy-policy.html` (sections 15 and 16, website v73)
+- **Privacy Policy URL:** `https://www.nestiy.com/privacy-policy.html` (sections 15 and 18, website v80)
 - **Do you or your third-party partners collect data from this app?** Yes
 
 Choose these data types. For **every** one the answers are the same:
@@ -305,7 +305,7 @@ In-App Purchases.
 | 4.8 Sign in with Apple | Offered next to Google and email |
 | 5.1.1(v) Account deletion | Profile → Delete account deletes the account and its data |
 | 5.1.1 Purpose strings | Camera, Photos and "add to Photos" texts say what they're for |
-| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, sections 15 and 16 (website v73) |
+| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, sections 15 and 18 (website v80) |
 | 2.3.3 Screenshots | Real app screens of this version |
 
 ## If App Review says the products didn't load

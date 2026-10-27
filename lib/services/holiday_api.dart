@@ -20,7 +20,7 @@ class HolidayStatus {
 }
 
 /// Progress of a plan being made (the website runs it in three short steps: step 1, then steps
-/// 2 and 3 at the same time, website 74).
+/// 2 and 3 at the same time, website 80).
 class PlanProgress {
   const PlanProgress({
     required this.step,
@@ -65,7 +65,7 @@ class PlanProgress {
   bool working(int s) => !done && !finished.contains(s) && (s == 1 || finished.contains(1));
 }
 
-/// A plan just started: [auto] = the website runs the steps by itself (website 74).
+/// A plan just started: [auto] = the website runs the steps by itself (website 80).
 typedef PlanStart = ({String key, int next, int steps, Set<int> finished, bool auto});
 
 /// `api/holiday.php`: AI trip plans, saved trips and the travel checklist.
@@ -135,7 +135,7 @@ class HolidayApi {
   /// Where the plan has got to (also when the website makes it by itself).
   Future<PlanProgress> job(String jobKey) => _job(jobKey);
 
-  /// The address the phone waits on in the background (website 74): its reply is complete only
+  /// The address the phone waits on in the background (website 80): its reply is complete only
   /// when the plan is ready.
   Uri waitUri(String jobKey) => api.uri('holiday', 'wait', {'key': jobKey});
 

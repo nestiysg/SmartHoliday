@@ -31,6 +31,8 @@ logo places still use the official logo.
   the app. Keep the identifiers (`com.nestiy.smartholiday`, `smart-holiday-app`, product IDs).
 - Same accounts and data as the website: the app only uses the WebSite repo's `api/` actions.
   Don't add app-only data on the server without a matching website change.
+- Website changes start from the WebSite repo's `main` (the website team's latest release, v79 in
+  Oct 2026) and take the next version number; never from an older `claude/*` release branch.
 - The checklist must build exactly the website's items (tick keys are shared): keep
   `lib/checklist/checklist_builder.dart` in step with the website's `assets/js/travel-checklist.js`
   and keep `test/checklist_parity_test.dart` passing (README: "When the website's checklist changes").

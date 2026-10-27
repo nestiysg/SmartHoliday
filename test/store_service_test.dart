@@ -3,7 +3,7 @@ import 'package:smart_holiday/services/store_service.dart';
 
 void main() {
   test('the account token is the one the website expects (apple_account_token)', () {
-    // php: apple_account_token(42) in the website's api/apple_iap.php (v73)
+    // php: apple_account_token(42) in the website's api/apple_iap.php (v79)
     expect(StoreService.accountToken(42), '793a12c1-8c7f-0ae9-c730-5b90c8ec1d5e');
   });
 

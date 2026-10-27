@@ -60,7 +60,7 @@ class BackgroundWatch {
   }
 }
 
-/// The trip plan being made. The website makes it by itself (website 74), also while the app is
+/// The trip plan being made. The website makes it by itself (website 80), also while the app is
 /// in the background; this follows its progress, runs the steps itself if the website can't, and
 /// tells the person when the trip is ready.
 class PlanWatcher extends GetxService with WidgetsBindingObserver {
@@ -194,7 +194,7 @@ class PlanWatcher extends GetxService with WidgetsBindingObserver {
     _schedule();
   }
 
-  /// Runs the steps from the app, as before website 74 (each answer streams progress).
+  /// Runs the steps from the app, as before website 80 (each answer streams progress).
   void _runSteps(int from) {
     final key = _key;
     if (key == null) return;

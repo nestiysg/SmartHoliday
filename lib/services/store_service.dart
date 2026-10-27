@@ -21,7 +21,7 @@ class ProPlan {
 ///
 /// The products are non-renewing subscriptions, like the website's plans: each purchase adds its
 /// months to the Nestiy account's plan. StoreKit gives the app a transaction signed by Apple; the
-/// website checks that signature (`billing.php?action=apple_verify`, website release 73) and extends
+/// website checks that signature (`billing.php?action=apple_verify`, website 79+) and extends
 /// the plan, so Pro works on the website, Smart Office and every device. A transaction is finished
 /// only once the website has it, so a purchase made while offline is sent when the app next runs.
 class StoreService extends GetxService {

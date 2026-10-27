@@ -27,7 +27,7 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
 - **Plan a trip**: the website's form (destinations, budget and currency, exact dates or a number
   of days, travel style, adults, children and their ages, travelling from and nationality chosen
   from the country list, terms).
-  "Nestiy is planning": the website makes the plan by itself (website 74: step 1, then steps 2
+  "Nestiy is planning": the website makes the plan by itself (website 80: step 1, then steps 2
   and 3 at the same time) and saves it in My trips. The person can leave the screen or the app:
   `PlanWatcher` (`lib/services/plan_watcher.dart`) follows the plan (a banner on every tab), runs
   the steps from the app only if the website can't, and when the app is in the background a
@@ -95,9 +95,10 @@ removes everything.
 
 ## Before the first release
 
-1. **Website**: release 74 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
-   plan and removing checklist items from 60, My Holiday In-App Purchase from 73, plans that
-   finish in the background from 74: WebSite branch `claude/my-holiday-background-v74`). The app uses only the website's own actions.
+1. **Website**: release 80 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
+   plan and removing checklist items from 60, My Holiday In-App Purchase from the website team's
+   releases up to 79, plans that finish in the background and the app's Privacy Policy section
+   from 80: WebSite branch `claude/my-holiday-v80`, built on `main`). The app uses only the website's own actions.
 2. **App sign-in token**: the app sends `X-Nestiy-Client: smart-holiday-app`; the website gives it
    a sign-in token from release 59 (WebSite branch `claude/smart-holiday-app-v59`).
 3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. It must be in `apple_client_ids` in
@@ -132,7 +133,7 @@ Plan a trip, and "Get more space with Pro" in a nearly full Travel Bag (`lib/ser
 `lib/modules/account/upgrade_page.dart`).
 
 - StoreKit 2 gives the app a transaction signed by Apple; the app sends it to the website
-  (`billing.php?action=apple_verify`, **website release 73**, shared with Smart Office), which checks Apple's signature and adds
+  (`billing.php?action=apple_verify`, website release 79+, shared with the other Nestiy apps), which checks Apple's signature and adds
   the plan's months to the Nestiy account, so Pro works on the website, in Smart Office and on
   every device. Each purchase carries the account's token (appAccountToken), so it can't be
   claimed by another account; a transaction counts once.
