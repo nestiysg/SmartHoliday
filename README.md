@@ -164,8 +164,9 @@ Purchases. Screenshots are the real screens with sample data (`test/store_screen
 ## TestFlight builds
 
 `.github/workflows/ios-testflight.yml` builds the app on a GitHub Mac and uploads it to TestFlight,
-the same way as the Smart Office and main Nestiy apps: on every push to `main` or the work branch
-`claude/upbeat-clarke-ny3jxy`, or from Actions > iOS TestFlight. It signs with the Apple
+the same way as the Smart Office and main Nestiy apps. It uploads **only with the owner's approval
+each time**: from Actions > iOS TestFlight > Run workflow, or by pushing a `testflight-*` tag
+(e.g. `git tag testflight-109 && git push origin testflight-109`). An ordinary push uploads nothing. It signs with the Apple
 Distribution certificate and an App Store provisioning profile for `com.nestiy.smartholiday`
 (manual signing, only on the GitHub Mac) and uploads with the App Store Connect API key. Build
 number: 100 + the run number, so every upload is higher than the last.

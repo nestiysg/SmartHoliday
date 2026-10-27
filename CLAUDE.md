@@ -36,5 +36,8 @@ logo places still use the official logo.
 - The checklist must build exactly the website's items (tick keys are shared): keep
   `lib/checklist/checklist_builder.dart` in step with the website's `assets/js/travel-checklist.js`
   and keep `test/checklist_parity_test.dart` passing (README: "When the website's checklist changes").
+- TestFlight uploads only with the owner's permission, asked each time (owner's rule, Oct 2026).
+  `.github/workflows/ios-testflight.yml` runs from the Actions tab or a pushed `testflight-*` tag,
+  never on an ordinary push, so pushing code to a branch doesn't upload a build.
 - Screens get trips only through `TripRepository` (`lib/offline/`), so the offline / online switch
   keeps working for every feature.
