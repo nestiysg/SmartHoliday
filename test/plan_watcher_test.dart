@@ -85,9 +85,15 @@ void main() {
 
   test('the website can’t run the steps by itself: the app runs them', () async {
     final site = _Site(auto: false);
-    final w = PlanWatcher(site, _Background(), pollEvery: const Duration(milliseconds: 20));
+    final bg = _Background();
+    final w = PlanWatcher(site, bg, pollEvery: const Duration(milliseconds: 20));
     await w.init();
     await w.start({});
+    expect(w.runsOnWebsite.value, isFalse);
+    // in the background nothing would run the steps, so no "ready" notification is promised
+    w.didChangeAppLifecycleState(AppLifecycleState.paused);
+    expect(bg.started, isEmpty);
+    w.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await _until(() => w.ready.value != null);
     expect(site.ran, [1, 2, 3]);
     expect(w.ready.value!.tripId, 42);

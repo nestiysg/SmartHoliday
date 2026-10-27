@@ -131,36 +131,62 @@ class _PlanningPageState extends State<PlanningPage> {
               ),
             ),
             const SizedBox(height: 14),
-            AppCard(
-              shadow: false,
-              color: AppColors.skyTint,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.notifications_active_outlined, color: AppColors.skyText),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('This can take a little while', style: body(14.5, weight: FontWeight.w900)),
-                        const SizedBox(height: 3),
-                        Text(
-                          'You don’t need to wait here. Use other apps or other parts of My Holiday, and Nestiy will notify you when your trip is ready. It’s saved in My trips, here and on nestiy.com.',
-                          style: body(13.5, color: AppColors.muted),
-                        ),
-                      ],
+            if (_watcher.runsOnWebsite.value) ...[
+              AppCard(
+                shadow: false,
+                color: AppColors.skyTint,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.notifications_active_outlined, color: AppColors.skyText),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('This can take a little while', style: body(14.5, weight: FontWeight.w900)),
+                          const SizedBox(height: 3),
+                          Text(
+                            'You don’t need to wait here. Use other apps or other parts of My Holiday, and Nestiy will notify you when your trip is ready. It’s saved in My trips, here and on nestiy.com.',
+                            style: body(13.5, color: AppColors.muted),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: () => Get.back(),
-              icon: const Icon(Icons.notifications_none_rounded, size: 20),
-              label: const Text('OK, notify me when it’s ready'),
-            ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: () => Get.back(),
+                icon: const Icon(Icons.notifications_none_rounded, size: 20),
+                label: const Text('OK, notify me when it’s ready'),
+              ),
+            ] else
+              AppCard(
+                shadow: false,
+                color: AppColors.notice,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.phone_iphone_rounded, color: AppColors.accent),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Keep My Holiday open', style: body(14.5, weight: FontWeight.w900)),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Nestiy plans while this app is open. If you switch to another app, planning pauses; come back within a few minutes and it carries on. The trip is saved in My trips, here and on nestiy.com.',
+                            style: body(13.5, color: AppColors.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         );
       }),

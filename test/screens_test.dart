@@ -364,7 +364,13 @@ void main() {
       testWidgets('planning: you can leave, Nestiy says when the trip is ready', (tester) async {
         final w = Get.put(PlanWatcher(Get.find<HolidayApi>(), null));
         w.progress.value = const PlanProgress(step: 2, steps: 3, finished: {1}, stage: 'Flights and hotels', busy: true);
+        // an older website: the app runs the steps, so it must stay open
         await pump(tester, const PlanningPage());
+        expect(find.text('Keep My Holiday open'), findsOneWidget);
+        expect(find.textContaining('Nestiy will notify you'), findsNothing);
+        // website 80+: the plan goes on without the app
+        w.runsOnWebsite.value = true;
+        await tester.pump();
         expect(find.text('1 of 3 steps done'), findsOneWidget);
         expect(find.textContaining('Nestiy will notify you when your trip is ready'), findsOneWidget);
         expect(find.text('OK, notify me when it’s ready'), findsOneWidget);

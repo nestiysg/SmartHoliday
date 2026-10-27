@@ -72,6 +72,7 @@ class PlanWatcher extends GetxService with WidgetsBindingObserver {
   final Duration pollEvery;
 
   static const _prefKey = 'nestiy-plan-job';
+  static const _prefAuto = 'nestiy-plan-job-auto';
 
   /// The plan's progress (null: no plan is being made).
   final progress = Rxn<PlanProgress>();
@@ -86,6 +87,11 @@ class PlanWatcher extends GetxService with WidgetsBindingObserver {
   /// When the app last came back to the front (a plan ready just then opens straight away).
   DateTime? resumedAt;
 
+  /// The website makes the plan by itself (website 80+), so the person can leave the app. With an
+  /// older website the app runs each step, and iOS pauses it in the background: the plan only
+  /// goes on while My Holiday is open.
+  final runsOnWebsite = false.obs;
+
   String? _key;
   Timer? _timer;
   bool _foreground = true;
@@ -99,6 +105,7 @@ class PlanWatcher extends GetxService with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     final prefs = await SharedPreferences.getInstance();
     _key = prefs.getString(_prefKey);
+    runsOnWebsite.value = prefs.getBool(_prefAuto) ?? false;
     if (_key != null) {
       progress.value = const PlanProgress(step: 1, steps: 3);
       unawaited(_poll());
@@ -118,10 +125,11 @@ class PlanWatcher extends GetxService with WidgetsBindingObserver {
     error.value = null;
     ready.value = null;
     final s = await holiday.start(inputs);
+    runsOnWebsite.value = s.auto;
     await _remember(s.key);
     progress.value = PlanProgress(step: s.next, steps: s.steps, finished: s.finished);
-    unawaited(background?.askPermission());
     if (s.auto) {
+      unawaited(background?.askPermission());
       _schedule();
     } else {
       _runSteps(s.next);
@@ -151,7 +159,8 @@ class PlanWatcher extends GetxService with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused) {
       _foreground = false;
       _timer?.cancel();
-      if (_key != null && error.value == null) background?.start(_key!);
+      // Only a website that makes plans by itself can finish one while the app is away.
+      if (_key != null && error.value == null && runsOnWebsite.value) background?.start(_key!);
     } else if (state == AppLifecycleState.resumed && !_foreground) {
       _foreground = true;
       resumedAt = DateTime.now();
@@ -248,8 +257,10 @@ class PlanWatcher extends GetxService with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     if (key == null) {
       await prefs.remove(_prefKey);
+      await prefs.remove(_prefAuto);
     } else {
       await prefs.setString(_prefKey, key);
+      await prefs.setBool(_prefAuto, runsOnWebsite.value);
     }
   }
 }
