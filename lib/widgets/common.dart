@@ -221,7 +221,7 @@ class NestiyMessage extends StatelessWidget {
   );
 }
 
-void showMessage(String message, {bool error = false}) {
+void showMessage(String message, {bool error = false, String? action, VoidCallback? onAction}) {
   final ctx = Get.context;
   if (ctx == null) return;
   ScaffoldMessenger.of(ctx)
@@ -230,6 +230,8 @@ void showMessage(String message, {bool error = false}) {
       SnackBar(
         content: Text(message, style: body(14, color: error ? Colors.white : AppColors.bg)),
         backgroundColor: error ? AppColors.danger : AppColors.ink,
+        duration: action != null ? const Duration(seconds: 8) : const Duration(seconds: 4),
+        action: action != null && onAction != null ? SnackBarAction(label: action, textColor: AppColors.accent, onPressed: onAction) : null,
       ),
     );
 }

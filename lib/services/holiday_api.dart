@@ -19,18 +19,54 @@ class HolidayStatus {
   Map<String, String> get amazonTags => asMap(asMap(json['shopping'])['amazonTags']).map((k, v) => MapEntry(k, '$v'));
 }
 
-/// Progress of a plan being made (the website runs it in three short steps).
+/// Progress of a plan being made (the website runs it in three short steps: step 1, then steps
+/// 2 and 3 at the same time, website 74).
 class PlanProgress {
-  const PlanProgress({required this.step, required this.steps, this.stage = '', this.tripId, this.plan});
+  const PlanProgress({
+    required this.step,
+    required this.steps,
+    this.stage = '',
+    this.finished = const {},
+    this.busy = false,
+    this.quietFor = 0,
+    this.lastError,
+    this.tripId,
+    this.title = '',
+    this.plan,
+  });
+
+  /// The lowest step that isn't finished.
   final int step;
   final int steps;
   final String stage;
 
+  /// The steps that are finished.
+  final Set<int> finished;
+
+  /// The website is working on a step right now.
+  final bool busy;
+
+  /// Seconds since the website last made progress.
+  final int quietFor;
+
+  /// Why the last try of a step failed (it can be tried again).
+  final String? lastError;
+
   /// Set when the plan is ready (it is saved in "My trips").
   final int? tripId;
+  final String title;
   final Map<String, dynamic>? plan;
   bool get done => tripId != null;
+
+  /// Finished steps, counting every step once the plan is ready.
+  int get finishedCount => done ? steps : finished.where((s) => s <= steps).length;
+
+  /// Whether [s] (1-based) is being worked on: step 1 first, then 2 and 3 together.
+  bool working(int s) => !done && !finished.contains(s) && (s == 1 || finished.contains(1));
 }
+
+/// A plan just started: [auto] = the website runs the steps by itself (website 74).
+typedef PlanStart = ({String key, int next, int steps, Set<int> finished, bool auto});
 
 /// `api/holiday.php`: AI trip plans, saved trips and the travel checklist.
 class HolidayApi {
@@ -84,12 +120,26 @@ class HolidayApi {
       Trip(asMap((await api.post('holiday', 'update_day', {'id': id, 'day': day}, const Duration(minutes: 3)))['trip']));
 
   /// Starts a plan. [inputs] are the form's fields (see the website's `holiday_inputs()`).
-  /// Returns the job key and the next step to run.
-  Future<(String, int, int)> start(Map<String, dynamic> inputs) async {
+  Future<PlanStart> start(Map<String, dynamic> inputs) async {
     final res = await api.post('holiday', 'plan', inputs);
     final steps = asMap(res['steps']).length;
-    return (asText(res['jobKey']), asNum(res['next'])?.toInt() ?? 1, steps == 0 ? 3 : steps);
+    return (
+      key: asText(res['jobKey']),
+      next: asNum(res['next'])?.toInt() ?? 1,
+      steps: steps == 0 ? 3 : steps,
+      finished: _finished(res['done']),
+      auto: res['auto'] == true,
+    );
   }
+
+  /// Where the plan has got to (also when the website makes it by itself).
+  Future<PlanProgress> job(String jobKey) => _job(jobKey);
+
+  /// The address the phone waits on in the background (website 74): its reply is complete only
+  /// when the plan is ready.
+  Uri waitUri(String jobKey) => api.uri('holiday', 'wait', {'key': jobKey});
+
+  static Set<int> _finished(Object? v) => {for (final s in v is List ? v : const []) ?asNum(s)?.toInt()};
 
   /// Runs the plan's steps one after another, reporting progress. A lost connection is
   /// picked up again from the server's record of the job (it keeps working meanwhile).
@@ -109,11 +159,12 @@ class HolidayApi {
             case 'done' || 'json':
               final status = asText(d['status']);
               if (status == 'done') {
-                yield PlanProgress(step: steps, steps: steps, tripId: asNum(d['id'])?.toInt(), plan: asMap(d['plan']));
+                yield PlanProgress(step: steps, steps: steps, tripId: asNum(d['id'])?.toInt(), title: asText(asMap(d['plan'])['title']), plan: asMap(d['plan']));
                 return;
               }
               if (status == 'busy') await Future<void>.delayed(const Duration(seconds: 5));
               step = asNum(d['next'])?.toInt() ?? step + 1;
+              if (d['done'] != null) yield PlanProgress(step: step, steps: steps, finished: _finished(d['done']));
           }
         }
         lostConnection = 0;
@@ -135,8 +186,17 @@ class HolidayApi {
 
   Future<PlanProgress> _job(String jobKey) async {
     final res = await api.get('holiday', 'job', query: {'key': jobKey});
-    if (res['status'] == 'done') return PlanProgress(step: 3, steps: 3, tripId: asNum(res['id'])?.toInt(), plan: asMap(res['plan']));
-    return PlanProgress(step: asNum(res['next'])?.toInt() ?? 1, steps: 3, stage: asText(res['stage']));
+    final plan = asMap(res['plan']);
+    if (res['status'] == 'done') return PlanProgress(step: 3, steps: 3, tripId: asNum(res['id'])?.toInt(), title: asText(res['title']).isNotEmpty ? asText(res['title']) : asText(plan['title']), plan: plan);
+    return PlanProgress(
+      step: asNum(res['next'])?.toInt() ?? 1,
+      steps: 3,
+      stage: asText(res['stage']),
+      finished: _finished(res['done']),
+      busy: res['busy'] == true,
+      quietFor: asNum(res['quietFor'])?.toInt() ?? 0,
+      lastError: asText(res['lastError']).isEmpty ? null : asText(res['lastError']),
+    );
   }
 }
 

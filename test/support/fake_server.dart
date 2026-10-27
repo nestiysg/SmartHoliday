@@ -65,6 +65,19 @@ class FakeHolidayApi extends HolidayApi {
   FakeHolidayApi(this.site) : super(ApiClient());
   final FakeSite site;
 
+  /// A plan the website makes by itself (website 74), on step 2 of 3.
+  @override
+  Future<PlanStart> start(Map<String, dynamic> inputs) async {
+    site._check();
+    return (key: 'fakejob0000000000001', next: 1, steps: 3, finished: <int>{}, auto: true);
+  }
+
+  @override
+  Future<PlanProgress> job(String jobKey) async {
+    site._check();
+    return const PlanProgress(step: 2, steps: 3, finished: {1}, busy: true, stage: 'Flights and hotels');
+  }
+
   @override
   Future<List<TripSummary>> list() async {
     site._check();

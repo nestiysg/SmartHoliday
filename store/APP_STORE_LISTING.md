@@ -6,18 +6,20 @@ website; Pro is now sold in the app with In-App Purchase, as Apple asked.
 
 ## 0. Before you start (do these first)
 
-- [ ] **Upload website release 73** to Hostinger (WebSite branch `claude/my-holiday-iap-v73`,
-      files: `api/apple_iap.php`, `api/billing.php`, `api/lib.php`, `admin.html`,
-      `privacy-policy.html`). It lets nestiy.com accept My Holiday's App Store purchases and adds
-      Privacy Policy section 16 "My Holiday app". Check Admin shows version 73.
+- [ ] **Upload website release 74** to Hostinger (WebSite branch
+      `claude/my-holiday-background-v74`; it includes release 73). Files: `api/apple_iap.php`,
+      `api/billing.php`, `api/holiday.php`, `api/holiday_ai.php`, `api/lib.php`, `admin.html`,
+      `privacy-policy.html` (keep your own `api/config.php`). It lets nestiy.com accept My
+      Holiday's App Store purchases, adds Privacy Policy section 16 "My Holiday app", and makes
+      trip plans quicker and finish in the background. Check Admin shows version 74.
       **Don't upload the old v61 branch** (`claude/smart-holiday-iap-v61`): it was made before
       v62–v72 and would undo them.
 - [ ] **Paid Apps Agreement is Active**: App Store Connect → Business (or Agreements, Tax, and
       Banking) → Paid Apps → status *Active*, with bank and tax forms filled in. Without it the
       products don't load in the app, App Review sees "The plans aren't available" and rejects
       the app again.
-- [ ] **Newest TestFlight build** (107 or later, "App Store screenshots…"): it sends purchases to
-      the website's `apple_verify` (release 73). Older builds use the v61 address, which the live
+- [ ] **Newest TestFlight build** (108 or later): it sends purchases to the website's
+      `apple_verify` (release 73+) and notifies the person when a trip plan is ready. Older builds use the v61 address, which the live
       website doesn't have.
 - [ ] **Demo account for App Review** on nestiy.com, on the **Free** plan, e.g.
       `appreview@nestiy.com` with a strong password. Sign in on nestiy.com, make one trip plan
@@ -246,7 +248,7 @@ Leave empty for version 1.0.0.
 
 ### Build
 
-Build → **+** → the newest TestFlight build (107 or later). Export compliance isn't asked:
+Build → **+** → the newest TestFlight build (108 or later). Export compliance isn't asked:
 `ITSAppUsesNonExemptEncryption` is `NO` in the app (it uses the HTTPS built into iOS, and its
 offline encryption only protects the user's own trips on the phone, which is exempt).
 
@@ -269,6 +271,7 @@ first In-App Purchases must go with an app version).
 >
 > Sign in with Apple, Google and email are on the sign-in screen. To delete an account: Profile → Delete account.
 > The camera is used only to scan tickets or passports into the Travel Bag; Photos access is used to add a photo, and to save the travel globe picture when sharing to Instagram.
+> Notifications: only "Your trip is ready" when a trip plan finishes while the app is in the background (no marketing, no push server).
 > Flight and hotel prices in a plan are AI estimates for the chosen dates; each has a link to check the live price on Google Flights or Google Hotels.
 
 - **Attachment:** none needed.

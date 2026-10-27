@@ -21,6 +21,7 @@ import 'package:smart_holiday/modules/bag/bag_page.dart';
 import 'package:smart_holiday/modules/checklist/checklist_page.dart';
 import 'package:smart_holiday/modules/home/home_shell.dart';
 import 'package:smart_holiday/modules/plan/plan_form_page.dart';
+import 'package:smart_holiday/modules/plan/planning_page.dart';
 import 'package:smart_holiday/modules/trips/trip_page.dart';
 import 'package:smart_holiday/offline/offline_store.dart';
 import 'package:smart_holiday/offline/trip_repository.dart';
@@ -29,6 +30,7 @@ import 'package:smart_holiday/services/auth_service.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:smart_holiday/modules/account/upgrade_page.dart';
 import 'package:smart_holiday/services/holiday_api.dart';
+import 'package:smart_holiday/services/plan_watcher.dart';
 import 'package:smart_holiday/services/store_service.dart';
 import 'package:smart_holiday/services/theme_controller.dart';
 
@@ -357,6 +359,31 @@ void main() {
         expect(find.textContaining('Singapore'), findsOneWidget);
         await tester.scrollUntilVisible(find.textContaining('2 of 2 trip plans left'), 200, scrollable: find.byType(Scrollable).first);
         expect(find.textContaining('2 of 2 trip plans left'), findsOneWidget);
+      });
+
+      testWidgets('planning: you can leave, Nestiy says when the trip is ready', (tester) async {
+        final w = Get.put(PlanWatcher(Get.find<HolidayApi>(), null));
+        w.progress.value = const PlanProgress(step: 2, steps: 3, finished: {1}, stage: 'Flights and hotels', busy: true);
+        await pump(tester, const PlanningPage());
+        expect(find.text('1 of 3 steps done'), findsOneWidget);
+        expect(find.textContaining('Nestiy will notify you when your trip is ready'), findsOneWidget);
+        expect(find.text('OK, notify me when it’s ready'), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNWidgets(2), reason: 'steps 2 and 3 run together');
+        await shot(tester, '19-planning');
+      });
+
+      testWidgets('every tab says a plan is being made', (tester) async {
+        final w = Get.put(PlanWatcher(Get.find<HolidayApi>(), null));
+        await pump(tester, const HomeShell(userId: 1));
+        expect(find.textContaining('Nestiy is planning your trip'), findsNothing);
+        await tester.runAsync(() => w.start({'destinations': ['Japan']}));
+        w.progress.value = await Get.find<HolidayApi>().job('fakejob0000000000001'); // as the next check would show
+        await tester.pump();
+        expect(find.text('Nestiy is planning your trip… 1 of 3 done'), findsOneWidget);
+        await shot(tester, '20-planning-banner');
+        await tester.runAsync(() => w.forget());
+        await tester.pump();
+        expect(find.textContaining('Nestiy is planning your trip'), findsNothing);
       });
 
       testWidgets('globe and profile', (tester) async {
