@@ -3,7 +3,7 @@
 //   flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../store/raw
 //   python3 store/frame.py
 //
-// Writes store/raw/{iphone,iphone-large,ipad}/NN-name.png (skipped without STORE_SHOTS);
+// Writes store/raw/{iphone,iphone-large}/NN-name.png (skipped without STORE_SHOTS; the app is iPhone-only);
 // store/frame.py then adds the captions and Nestiy (store/appstore/).
 
 import 'dart:convert';
@@ -12,12 +12,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_holiday/api/api_client.dart';
 import 'package:smart_holiday/app/theme.dart';
 import 'package:smart_holiday/models/user.dart';
-import 'package:smart_holiday/modules/account/upgrade_page.dart';
 import 'package:smart_holiday/modules/bag/bag_page.dart';
 import 'package:smart_holiday/modules/checklist/checklist_page.dart';
 import 'package:smart_holiday/modules/home/home_shell.dart';
@@ -27,7 +25,6 @@ import 'package:smart_holiday/offline/trip_repository.dart';
 import 'package:smart_holiday/offline/vault.dart';
 import 'package:smart_holiday/services/auth_service.dart';
 import 'package:smart_holiday/services/holiday_api.dart';
-import 'package:smart_holiday/services/store_service.dart';
 import 'package:smart_holiday/services/theme_controller.dart';
 
 import 'screens_test.dart' show loadFonts;
@@ -39,24 +36,7 @@ const _out = String.fromEnvironment('STORE_SHOTS');
 const _devices = [
   ('iphone', Size(402, 874), 3.0, EdgeInsets.only(top: 62, bottom: 34)), // 6.3" → 1206 × 2622
   ('iphone-large', Size(440, 956), 3.0, EdgeInsets.only(top: 62, bottom: 34)), // 6.9" → 1320 × 2868
-  ('ipad', Size(1032, 1376), 2.0, EdgeInsets.only(top: 24, bottom: 20)), // 13" → 2064 × 2752
 ];
-
-/// The Pro plans as the App Store shows them (Singapore prices: S$9.98 and S$99.98).
-class _Store extends StoreService {
-  _Store(super.api, super.auth);
-
-  @override
-  Future<void> load() async {
-    ProductDetails product(String id, String price, double raw) =>
-        ProductDetails(id: id, title: 'Pro', description: 'Nestiy Pro', price: price, rawPrice: raw, currencyCode: 'SGD', currencySymbol: r'S$');
-    plans.assignAll([
-      ProPlan(id: 'pro-monthly', name: 'Pro — 1 month', months: 1, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.1month', r'S$9.98', 9.98)),
-      ProPlan(id: 'pro-yearly', name: 'Pro — 12 months', months: 12, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.12months', r'S$99.98', 99.98)),
-    ]);
-    available.value = true;
-  }
-}
 
 void main() {
   late Directory tmp;
@@ -214,19 +194,10 @@ void main() {
         await shot(tester, '08-globe');
       });
 
-      testWidgets('get pro', (tester) async {
-        await tester.runAsync(() => setUpData(false));
-        StoreService.supported = true;
-        addTearDown(() => StoreService.supported = false);
-        Get.put<StoreService>(_Store(Get.find<ApiClient>(), Get.find<AuthService>()));
-        await pump(tester, const UpgradePage());
-        await shot(tester, '09-pro');
-      });
-
       testWidgets('dark explore', (tester) async {
         await tester.runAsync(() => setUpData(true));
         await pump(tester, const HomeShell(userId: 1));
-        await shot(tester, '10-dark');
+        await shot(tester, '09-dark');
       });
     }, skip: _out.isEmpty);
   }

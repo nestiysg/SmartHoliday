@@ -28,14 +28,19 @@ logo places still use the official logo.
 # Smart Holiday app (shown to people as "My Holiday")
 
 - The app's name is **My Holiday** (owner's request, Oct 2026): use it in everything people see in
-  the app. Keep the identifiers (`com.nestiy.smartholiday`, `smart-holiday-app`, product IDs).
+  the app. Keep the identifiers (`com.nestiy.smartholiday`, `smart-holiday-app`).
 - Same accounts and data as the website: the app only uses the WebSite repo's `api/` actions.
   Don't add app-only data on the server without a matching website change.
-- Website changes start from the WebSite repo's `main` (the website team's latest release, v79 in
-  Oct 2026) and take the next version number; never from an older `claude/*` release branch.
+- Website changes start from the WebSite repo's `main` (the website team's latest release, v81 in
+  Nov 2026) and take the next version number; never from an older `claude/*` release branch.
 - The checklist must build exactly the website's items (tick keys are shared): keep
   `lib/checklist/checklist_builder.dart` in step with the website's `assets/js/travel-checklist.js`
   and keep `test/checklist_parity_test.dart` passing (README: "When the website's checklist changes").
+- **Free companion of nestiy.com, no in-app purchases** (owner's decision, Nov 2026, like My Wallet;
+  App Review 3.1.3(f)): nothing people see in the app or its store listing mentions Pro, plans,
+  prices, memberships, upgrades or buying, and nothing links to buy on nestiy.com. A reached
+  account limit shows only which limit (`lib/widgets/limit_notice.dart`). Keep
+  `expectNoSalesWords` in `test/screens_test.dart` passing. iPhone-only on iOS.
 - TestFlight uploads only with the owner's permission, asked each time (owner's rule, Oct 2026).
   `.github/workflows/ios-testflight.yml` runs from the Actions tab or a pushed `testflight-*` tag,
   never on an ordinary push, so pushing code to a branch doesn't upload a build.

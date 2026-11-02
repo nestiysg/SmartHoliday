@@ -109,7 +109,7 @@ Future<void> showAddSheet(BagController c, BagGroup group) {
             ),
             const SizedBox(height: 12),
             Text(
-              'Photos are made smaller to save space. Largest file ${formatBytes(c.bag.value?.maxFileBytes ?? 10485760)}. Uses your plan’s storage, shared with Smart Office.',
+              'Photos are made smaller to save space. Largest file ${formatBytes(c.bag.value?.maxFileBytes ?? 10485760)}. Uses your Nestiy account’s storage, shared with Smart Office.',
               textAlign: TextAlign.center,
               style: body(12, color: AppColors.muted),
             ),

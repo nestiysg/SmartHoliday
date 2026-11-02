@@ -3,8 +3,8 @@
     flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../store/raw
     python3 store/frame.py
 
-Writes store/appstore/{iphone,iphone-large,ipad}/NN-name.png at the sizes App Store Connect asks for
-(iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868; iPad 13": 2064 x 2752).
+Writes store/appstore/{iphone,iphone-large}/NN-name.png at the sizes App Store Connect asks for
+(iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868). The app is iPhone-only.
 Nestiy is the official 3D render (assets/nestiy, made from brand/nestiy/3d in the website repo).
 """
 
@@ -28,15 +28,13 @@ SHOTS = {
     "06-travel-bag": ("Every ticket,\nin one bag", "Passports, bookings and tickets, together", "wink"),
     "07-my-trips": ("Every trip,\neven offline", "Keep plans and documents on your phone", "talking"),
     "08-globe": ("Your travel\nglobe", "Pin every trip and share it", "celebrate"),
-    "09-pro": ("Plan more\nwith Pro", "Unlimited AI trip plans and 1 GB storage", "party"),
-    "10-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
+    "09-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
 }
 
 DEVICES = {
     # canvas, screen width, top padding, corner radius, headline size, subline size, Nestiy size, status bar scale
     "iphone": dict(size=(1206, 2622), screen_w=960, pad=100, radius=88, h1=86, h2=42, nestiy=250, status=3),
     "iphone-large": dict(size=(1320, 2868), screen_w=1050, pad=110, radius=96, h1=94, h2=46, nestiy=270, status=3),
-    "ipad": dict(size=(2064, 2752), screen_w=1620, pad=110, radius=60, h1=120, h2=58, nestiy=330, status=2),
 }
 
 INK = (17, 46, 34)
@@ -97,7 +95,7 @@ def frame(device, name):
     cfg = DEVICES[device]
     W, H = cfg["size"]
     headline, sub, pose = SHOTS[name]
-    dark = name == "10-dark"
+    dark = name == "09-dark"
     canvas = gradient((W, H), dark).convert("RGBA")
     d = ImageDraw.Draw(canvas)
 
@@ -123,7 +121,7 @@ def frame(device, name):
     # the app screen, with a status bar, scaled down with rounded corners and a soft shadow
     screen = Image.open(RAW / device / f"{name}.png").convert("RGB")
     if name == "04-flights":  # scrolled: give the status bar the app's background, as iOS does
-        top = 62 * 3 if device != "ipad" else 24 * 2
+        top = 62 * 3
         ImageDraw.Draw(screen).rectangle((0, 0, screen.width, top), fill=screen.getpixel((4, screen.height // 2)))
     status_bar(screen, cfg["status"], dark=dark)
     sw = cfg["screen_w"]

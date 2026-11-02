@@ -17,7 +17,6 @@ import 'offline/vault.dart';
 import 'services/auth_service.dart';
 import 'services/holiday_api.dart';
 import 'services/plan_watcher.dart';
-import 'services/store_service.dart';
 import 'services/theme_controller.dart';
 
 Future<void> main() async {
@@ -49,10 +48,6 @@ Future<void> main() async {
   final auth = Get.put(AuthService(api), permanent: true);
   auth.onSignedOut = repo.wipe;
   await auth.restore();
-
-  // Pro plans with In-App Purchase (iPhone / iPad); listens from the start so a purchase that
-  // finished while the app was closed still reaches the account.
-  await Get.put(StoreService(api, auth), permanent: true).init();
 
   // A trip plan being made: followed here and, while the app is in the background, by the
   // phone's background download, which notifies the person when the trip is ready.

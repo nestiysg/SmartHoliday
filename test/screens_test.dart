@@ -27,11 +27,8 @@ import 'package:smart_holiday/offline/offline_store.dart';
 import 'package:smart_holiday/offline/trip_repository.dart';
 import 'package:smart_holiday/offline/vault.dart';
 import 'package:smart_holiday/services/auth_service.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:smart_holiday/modules/account/upgrade_page.dart';
 import 'package:smart_holiday/services/holiday_api.dart';
 import 'package:smart_holiday/services/plan_watcher.dart';
-import 'package:smart_holiday/services/store_service.dart';
 import 'package:smart_holiday/services/theme_controller.dart';
 
 import 'support/fake_server.dart';
@@ -49,26 +46,6 @@ Future<void> loadFonts() async {
   if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())))).load();
 }
 
-/// The App Store with the two Pro plans (prices as Apple would show them in Singapore).
-class _FakeStore extends StoreService {
-  _FakeStore(super.api, super.auth);
-  final bought = <String>[];
-
-  @override
-  Future<void> load() async {
-    ProductDetails product(String id, String price, double raw) =>
-        ProductDetails(id: id, title: 'Pro', description: 'Nestiy Pro', price: price, rawPrice: raw, currencyCode: 'SGD', currencySymbol: r'S$');
-    plans.assignAll([
-      ProPlan(id: 'pro-monthly', name: 'Pro — 1 month', months: 1, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.1month', r'S$9.98', 9.98)),
-      ProPlan(id: 'pro-yearly', name: 'Pro — 12 months', months: 12, storageMb: 1024, tripsPerMonth: null, product: product('com.nestiy.smartholiday.pro.12months', r'S$99.98', 99.98)),
-    ]);
-    available.value = true;
-  }
-
-  @override
-  Future<void> buy(ProPlan plan) async => bought.add(plan.product.id);
-}
-
 class _StatusApi extends FakeHolidayApi {
   _StatusApi(super.site);
   @override
@@ -79,6 +56,20 @@ class _StatusApi extends FakeHolidayApi {
     'quota': {'used': 0, 'limit': 2},
     'currencies': ['SGD', 'USD', 'EUR'],
   });
+}
+
+/// My Holiday is the free companion of nestiy.com (App Review 3.1.3(f)): no screen sells anything,
+/// names plans or prices, or points anywhere to buy. Checked on every screen these tests show.
+final salesWords = RegExp(r'\b(pro|premium|upgrade\w*|subscri\w*|membership\w*|in-app)\b|\b(free|paid|your|this|my|account) plan\b|plans? left|restore purchases', caseSensitive: false);
+
+void expectNoSalesWords(WidgetTester tester, String screen) {
+  final texts = <String>[
+    for (final w in tester.widgetList<Text>(find.byType(Text))) w.data ?? w.textSpan?.toPlainText() ?? '',
+    for (final w in tester.widgetList<RichText>(find.byType(RichText))) w.text.toPlainText(),
+  ];
+  for (final t in texts) {
+    expect(salesWords.hasMatch(t), isFalse, reason: '"$t" on $screen');
+  }
 }
 
 void main() {
@@ -166,6 +157,7 @@ void main() {
       }
 
       Future<void> shot(WidgetTester tester, String name) async {
+        expectNoSalesWords(tester, name);
         if (_shots.isEmpty) return;
         await tester.runAsync(() async {
           for (final e in tester.allElements.where((e) => e.widget is Image).toList()) {
@@ -322,22 +314,6 @@ void main() {
         await shot(tester, '08-add-to-bag');
       });
 
-      testWidgets('get Pro with In-App Purchase', (tester) async {
-        StoreService.supported = true;
-        addTearDown(() => StoreService.supported = false);
-        final store = Get.put<StoreService>(_FakeStore(Get.find<ApiClient>(), Get.find<AuthService>()));
-        await pump(tester, const UpgradePage());
-        expect(find.text('Plan every trip with Pro'), findsOneWidget);
-        expect(find.text(r'S$9.98'), findsOneWidget);
-        expect(find.text('Save 17%'), findsOneWidget);
-        expect(find.text('Restore purchases'), findsOneWidget);
-        expect(find.text('Terms of Use'), findsOneWidget);
-        await shot(tester, '17-get-pro');
-        await tester.tap(find.text('12 months'));
-        await tester.pump();
-        expect((store as _FakeStore).bought, ['com.nestiy.smartholiday.pro.12months']);
-      });
-
       testWidgets('plan a trip', (tester) async {
         await pump(tester, PlanFormPage(preset: PlanPreset.examples.first));
         expect(find.text('Plan my trip'), findsOneWidget);
@@ -357,8 +333,8 @@ void main() {
         await tester.tap(find.text('Singapore').last);
         await tester.pumpAndSettle();
         expect(find.textContaining('Singapore'), findsOneWidget);
-        await tester.scrollUntilVisible(find.textContaining('2 of 2 trip plans left'), 200, scrollable: find.byType(Scrollable).first);
-        expect(find.textContaining('2 of 2 trip plans left'), findsOneWidget);
+        // the account's limits aren't shown until one is reached
+        expect(find.textContaining('trip plans left'), findsNothing);
       });
 
       testWidgets('planning: you can leave, Nestiy says when the trip is ready', (tester) async {
@@ -425,7 +401,7 @@ void main() {
         await tester.tap(find.text('Profile').last);
         await tester.pump();
         expect(find.text('All synced with nestiy.com'), findsOneWidget);
-        expect(find.textContaining('Admin (no limits)'), findsOneWidget);
+        expect(find.text('Nestiy account'), findsOneWidget);
         expect(find.text('TRIPS ON THIS PHONE'), findsOneWidget);
         await shot(tester, '11-profile');
       });

@@ -9,6 +9,7 @@ import '../../offline/trip_repository.dart';
 import '../../services/holiday_api.dart';
 import '../../services/plan_watcher.dart';
 import '../../widgets/common.dart';
+import '../../widgets/limit_notice.dart';
 import '../trips/trip_page.dart';
 
 /// "Nestiy is planning your trip…". The website makes the plan by itself, so the person can
@@ -27,6 +28,9 @@ class PlanningPage extends StatefulWidget {
 class _PlanningPageState extends State<PlanningPage> {
   final _watcher = Get.find<PlanWatcher>();
   String? _startError;
+
+  /// The account reached its trip plans for this month (only says which limit; see limit_notice.dart).
+  AccountLimit? _limit;
   StreamSubscription<PlanProgress?>? _ready;
 
   static const _stepNames = ['Day-by-day plan & local events', 'Flights & hotels for your dates', 'Visa, food, transport & budget'];
@@ -49,11 +53,19 @@ class _PlanningPageState extends State<PlanningPage> {
   }
 
   Future<void> _start() async {
-    setState(() => _startError = null);
+    setState(() {
+      _startError = null;
+      _limit = null;
+    });
     try {
       await _watcher.start(widget.inputs!);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _startError = e.message);
+      if (mounted) {
+        setState(() {
+          _startError = e.message;
+          _limit = e.limit;
+        });
+      }
     }
   }
 
@@ -73,6 +85,10 @@ class _PlanningPageState extends State<PlanningPage> {
       appBar: AppBar(backgroundColor: AppColors.sky),
       body: Obx(() {
         final p = _watcher.progress.value ?? const PlanProgress(step: 1, steps: 3);
+        if (_limit != null) {
+          final (title, message) = limitNoticeText(_limit!);
+          return NestiyMessage(pose: NestiyPose.thinking, title: title, text: message, action: 'OK', onAction: () => Get.back());
+        }
         final error = _startError ?? _watcher.error.value;
         if (error != null) {
           return NestiyMessage(

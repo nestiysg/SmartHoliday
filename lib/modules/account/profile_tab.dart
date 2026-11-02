@@ -9,12 +9,10 @@ import '../../app/config.dart';
 import '../../app/theme.dart';
 import '../../offline/trip_repository.dart';
 import '../../services/auth_service.dart';
-import '../../services/store_service.dart';
 import '../../services/theme_controller.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
 import '../../widgets/offline_toggle.dart';
-import 'upgrade_page.dart';
 
 /// Account, sync, trips kept on the phone, theme, sign out.
 class ProfileTab extends StatelessWidget {
@@ -55,8 +53,7 @@ class ProfileTab extends StatelessWidget {
                             children: [
                               SvgPicture.asset('assets/images/logo.svg', height: 18),
                               const SizedBox(width: 6),
-                              // Long plan names ("Admin (no limits)") wrap instead of running off the card.
-                              Flexible(child: Text('Nestiy account · ${u.plan.name}${u.plan.name.toLowerCase().contains('plan') ? '' : ' plan'}', style: body(12, weight: FontWeight.w800))),
+                              Flexible(child: Text('Nestiy account', style: body(12, weight: FontWeight.w800))),
                             ],
                           ),
                         ),
@@ -64,39 +61,6 @@ class ProfileTab extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            );
-          }),
-          Obx(() {
-            final plan = auth.user.value?.plan;
-            if (plan == null || plan.unlimited || !StoreService.supported) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: AppCard(
-                color: AppColors.peach,
-                shadow: false,
-                onTap: () => Get.to(() => const UpgradePage()),
-                child: Row(
-                  children: [
-                    const Nestiy(NestiyPose.idea, size: 56),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(plan.paid ? 'Extend Pro' : 'Get Nestiy Pro', style: heading(16, color: AppColors.accent)),
-                          Text(
-                            plan.paid && plan.expiresAt != null
-                                ? '${plan.name} until ${DateFormat('d MMM y').format(plan.expiresAt!)}'
-                                : 'Unlimited trip plans and more storage',
-                            style: body(13, color: AppColors.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: AppColors.accent),
-                  ],
-                ),
               ),
             );
           }),

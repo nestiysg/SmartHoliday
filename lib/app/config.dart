@@ -22,10 +22,6 @@ class AppConfig {
   /// cookie (`APP_CLIENTS` in the website's api/lib.php, website release 59 or later).
   static const String clientName = String.fromEnvironment('NESTIY_CLIENT', defaultValue: 'smart-holiday-app');
 
-  /// Whether the app may point people to the website to buy or upgrade a plan
-  /// (see the Smart Office app's notes on store rules).
-  static const bool showWebUpgradeLink = bool.fromEnvironment('WEB_UPGRADE_LINK', defaultValue: true);
-
   /// The iOS OAuth client ID from Google Cloud (same project as the website's Google client
   /// ID), for com.nestiy.smartholiday. It must match `GIDClientID` and the URL scheme in
   /// ios/Runner/Info.plist; change all three together.

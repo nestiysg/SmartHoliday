@@ -51,7 +51,6 @@ dependencies:
   cryptography: ^2.9.0
   cryptography_flutter: ^2.3.4
   pdf: ^3.13.1
-  in_app_purchase: ^3.3.1
   background_downloader: ^9.6.4
 
 dev_dependencies:

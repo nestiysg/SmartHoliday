@@ -9,10 +9,9 @@ import '../../app/theme.dart';
 import '../../api/api_client.dart';
 import '../../data/countries.dart';
 import '../../services/holiday_api.dart';
-import '../../services/store_service.dart';
 import '../../widgets/common.dart';
 import '../../widgets/country_picker.dart';
-import '../account/upgrade_page.dart';
+import '../../widgets/limit_notice.dart';
 import 'planning_page.dart';
 
 /// A ready-made start for the form ("Japan for 2, mid-range, SGD 6,000").
@@ -125,7 +124,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
       return;
     }
     if (s.left == 0) {
-      showMessage('You have used all ${s.limit} trip plans in your plan this month.', error: true);
+      showLimitNotice(ApiException('', code: 'plan_limit', limit: AccountLimit.tripPlans));
       return;
     }
     Get.off(() => PlanningPage(inputs: _inputs(), title: _dest.text.trim()));
@@ -312,18 +311,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
           const SizedBox(height: 8),
           FilledButton.icon(onPressed: _submit, icon: const Icon(Icons.auto_awesome_rounded), label: const Text('Plan my trip')),
           const SizedBox(height: 8),
-          Text(
-            _statusError ??
-                (s == null
-                    ? ' '
-                    : s.limit == null
-                    ? 'Unlimited trip plans on your plan'
-                    : '${s.left} of ${s.limit} trip plans left this month'),
-            textAlign: TextAlign.center,
-            style: body(12.5, color: _statusError != null ? AppColors.danger : AppColors.muted),
-          ),
-          if (s != null && s.limit != null && StoreService.supported)
-            Center(child: TextButton(onPressed: () => Get.to(() => const UpgradePage()), child: const Text('Get Pro for unlimited trip plans'))),
+          if (_statusError != null) Text(_statusError!, textAlign: TextAlign.center, style: body(12.5, color: AppColors.danger)),
         ],
       ),
     );

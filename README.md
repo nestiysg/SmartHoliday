@@ -2,7 +2,7 @@
 
 **Name:** the app is called **My Holiday** (renamed from Smart Holiday in Oct 2026). Its identifiers stay
 as they were so accounts, purchases and updates carry on: bundle ID `com.nestiy.smartholiday`, the
-website client `smart-holiday-app`, the In-App Purchase product IDs and this repository's name. On the
+website client `smart-holiday-app` and this repository's name. On the
 website the planner is still called Smart Holiday.
 
 The Nestiy **Smart Holiday** app: AI trip plans, a travel checklist and a Travel Bag for every
@@ -95,10 +95,10 @@ removes everything.
 
 ## Before the first release
 
-1. **Website**: release 80 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
-   plan and removing checklist items from 60, My Holiday In-App Purchase from the website team's
-   releases up to 79, plans that finish in the background and the app's Privacy Policy section
-   from 80: WebSite branch `claude/my-holiday-v80`, built on `main`). The app uses only the website's own actions.
+1. **Website**: release 82 or later (the Travel Bag from 58, the app's sign-in from 59, editing the
+   plan and removing checklist items from 60, plans that finish in the background from 80, and
+   Privacy Policy section 18 for an app without payments from 82: WebSite branch
+   `claude/my-holiday-v82`, built on the website team's v81 in `main`). The app uses only the website's own actions.
 2. **App sign-in token**: the app sends `X-Nestiy-Client: smart-holiday-app`; the website gives it
    a sign-in token from release 59 (WebSite branch `claude/smart-holiday-app-v59`).
 3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. It must be in `apple_client_ids` in
@@ -124,42 +124,29 @@ removes everything.
 7. **Store listings** need the privacy policy URL and must say accounts can be deleted in the app
    (Profile > Delete account).
 
-## Nestiy Pro with In-App Purchase (iPhone and iPad)
+## Free companion of nestiy.com (no in-app purchases)
 
-Apple requires plans that unlock app features to be sold with In-App Purchase (guideline 3.1.1).
-The app sells the website's Pro plans as **non-renewing subscriptions**, like the website (plans
-never renew by themselves): Profile > Get Nestiy Pro, "Get Pro for unlimited trip plans" under
-Plan a trip, and "Get more space with Pro" in a nearly full Travel Bag (`lib/services/store_service.dart`,
-`lib/modules/account/upgrade_page.dart`).
+My Holiday is the free companion of nestiy.com (App Review guideline 3.1.3(f)), like My Wallet:
+the app has **no in-app purchases** and never mentions plans, prices, memberships, upgrades or
+buying, nor links to buy anything on the website. Memberships are bought only on nestiy.com;
+Pro bought anywhere applies to the account, so it works in the app too.
 
-- StoreKit 2 gives the app a transaction signed by Apple; the app sends it to the website
-  (`billing.php?action=apple_verify`, website release 79+, shared with the other Nestiy apps), which checks Apple's signature and adds
-  the plan's months to the Nestiy account, so Pro works on the website, in Smart Office and on
-  every device. Each purchase carries the account's token (appAccountToken), so it can't be
-  claimed by another account; a transaction counts once.
-- A transaction is finished only once the website has it: a purchase made offline is sent the
-  next time the app runs. "Restore purchases" sends any the website hasn't got.
-- Android shows no purchase (Google Play would need Google Play Billing).
-
-**App Store Connect** (My Apps > Smart Holiday > Monetization > In-App Purchases), two products of
-type **Non-Renewing Subscription**, each with a price, a display name and a review screenshot
-(`design/app-screens/light/17-get-pro.png`):
-
-| Product ID | Website plan | Suggested price |
-| --- | --- | --- |
-| `com.nestiy.smartholiday.pro.1month` | `pro-monthly` (Pro — 1 month) | SGD 13.98 |
-| `com.nestiy.smartholiday.pro.12months` | `pro-yearly` (Pro — 12 months) | SGD 138.98 |
-
-Add both to the app version before submitting it ("In-App Purchases and Subscriptions" on the
-version page). Product IDs can be changed with `apple_iap_products` in the website's `api/config.php`.
-The agreements (Paid Apps) and banking/tax must be active in App Store Connect for purchases to work.
+- Accounts still have limits (AI trip plans per month, storage), set and enforced by the website.
+  Nothing about them shows until one is reached. Then the website answers `code: plan_limit`,
+  and the app shows only which limit was reached (`lib/widgets/limit_notice.dart`); the
+  server's message, which names plans, is never shown (`ApiClient` replaces it).
+- The Travel Bag shows only the space used, not the limit.
+- `test/screens_test.dart` checks every screen it shows for sales words (`salesWords`), and
+  `test/limit_notice_test.dart` checks the notices. Keep both passing when adding screens.
+- The app is **iPhone-only** on iOS (`TARGETED_DEVICE_FAMILY = 1`): no iPad layout or iPad
+  screenshots to review.
 
 ## App Store submission
 
-`store/APP_STORE_LISTING.md` has every App Store Connect step and answer, including the two In-App
-Purchases. Screenshots are the real screens with sample data (`test/store_screenshots_test.dart` →
-`store/raw/`), framed with captions and Nestiy by `store/frame.py` →
-`store/appstore/{iphone,iphone-large,ipad}/`.
+`store/APP_STORE_LISTING.md` has every App Store Connect step and answer (free companion app, no
+in-app purchases). Screenshots are the real screens with sample data
+(`test/store_screenshots_test.dart` → `store/raw/`), framed with captions and Nestiy by
+`store/frame.py` → `store/appstore/{iphone,iphone-large}/`.
 
 ## TestFlight builds
 

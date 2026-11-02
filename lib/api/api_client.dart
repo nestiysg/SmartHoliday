@@ -5,10 +5,11 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../app/config.dart';
+import '../widgets/limit_notice.dart';
 
 /// An error answer from the Nestiy API (or no answer at all).
 class ApiException implements Exception {
-  ApiException(this.message, {this.status = 0, this.code = '', this.data, this.offline = false});
+  ApiException(this.message, {this.status = 0, this.code = '', this.data, this.offline = false, this.limit});
 
   final String message;
   final int status;
@@ -19,6 +20,9 @@ class ApiException implements Exception {
 
   /// No answer from the server (no internet, or the server is down).
   final bool offline;
+
+  /// Which account limit was reached (`plan_limit`). [message] then only says which one.
+  final AccountLimit? limit;
 
   bool get isPlanLimit => code == 'plan_limit';
   bool get isUnauthorized => status == 401;
@@ -67,11 +71,12 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> get(String endpoint, String action, {Map<String, String>? query}) {
-    return _send(() => _http.get(uri(endpoint, action, query), headers: headers));
+    return _send(endpoint, () => _http.get(uri(endpoint, action, query), headers: headers));
   }
 
   Future<Map<String, dynamic>> post(String endpoint, String action, [Map<String, dynamic>? body, Duration timeout = const Duration(seconds: 60)]) {
     return _send(
+      endpoint,
       () => _http.post(uri(endpoint, action), headers: {...headers, 'Content-Type': 'application/json'}, body: jsonEncode(body ?? const {})),
       timeout: timeout,
     );
@@ -79,7 +84,7 @@ class ApiClient {
 
   /// A multipart POST (Travel Bag files). [fields] are the form fields.
   Future<Map<String, dynamic>> upload(String endpoint, String action, Map<String, String> fields, {String? fileField, Uint8List? bytes, String? fileName}) {
-    return _send(() async {
+    return _send(endpoint, () async {
       final req = http.MultipartRequest('POST', uri(endpoint, action))
         ..headers.addAll(headers)
         ..fields.addAll(fields);
@@ -98,7 +103,7 @@ class ApiClient {
     }
     final type = res.headers['content-type'] ?? '';
     if (res.statusCode == 200 && !type.contains('application/json')) return res.bodyBytes;
-    _check(res, _decode(res));
+    _check(endpoint, res, _decode(res));
     throw ApiException('The file could not be downloaded (error ${res.statusCode}).', status: res.statusCode);
   }
 
@@ -118,7 +123,7 @@ class ApiClient {
     if (!type.contains('text/event-stream')) {
       final full = await http.Response.fromStream(res);
       final data = _decode(full);
-      _check(full, data);
+      _check(endpoint, full, data);
       yield StreamEvent('json', data!);
       return;
     }
@@ -159,7 +164,7 @@ class ApiClient {
     }
   }
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request, {Duration timeout = const Duration(seconds: 60)}) async {
+  Future<Map<String, dynamic>> _send(String endpoint, Future<http.Response> Function() request, {Duration timeout = const Duration(seconds: 60)}) async {
     http.Response res;
     try {
       res = await request().timeout(timeout);
@@ -167,11 +172,11 @@ class ApiClient {
       throw ApiException(_offlineMessage, offline: true);
     }
     final data = _decode(res);
-    _check(res, data);
+    _check(endpoint, res, data);
     return data!;
   }
 
-  void _check(http.Response res, Map<String, dynamic>? data) {
+  void _check(String endpoint, http.Response res, Map<String, dynamic>? data) {
     if (data == null) {
       throw ApiException(
         'The Nestiy server is not available right now${res.statusCode != 200 ? ' (error ${res.statusCode})' : ''}. Please try again later.',
@@ -181,13 +186,19 @@ class ApiClient {
     }
     if (res.statusCode >= 400 || data['ok'] == false) {
       final outdated = res.statusCode == 404 && data['error'] == 'Unknown action.';
+      final code = (data['code'] as String?) ?? '';
+      // A reached account limit: never the server's message, which names plans (see limit_notice.dart).
+      final limit = code == 'plan_limit' ? accountLimitOf(data, endpoint: endpoint) : null;
       final e = ApiException(
         outdated
             ? 'This needs the latest update of the Nestiy website. Please try again after the website is updated.'
+            : limit != null
+            ? limitNoticeText(limit).$2
             : (data['error'] as String?) ?? 'Request failed (${res.statusCode}).',
         status: res.statusCode,
-        code: (data['code'] as String?) ?? '',
+        code: code,
         data: data,
+        limit: limit,
       );
       if (e.isUnauthorized && token != null) onUnauthorized?.call();
       throw e;

@@ -3,10 +3,8 @@ import 'package:get/get.dart';
 
 import '../../app/theme.dart';
 import '../../offline/trip_repository.dart';
-import '../../services/store_service.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
-import '../account/upgrade_page.dart';
 import 'bag_actions.dart';
 
 /// Shared state of one trip's Travel Bag, used by the bag and group screens.
@@ -176,23 +174,12 @@ class _BagPageState extends State<BagPage> {
     ),
   );
 
+  // Only the space used: the account's limit is mentioned only when it is reached (limit_notice.dart).
   Widget _storage(Bag b) {
-    final limit = b.limitBytes;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(limit == null ? '${formatBytes(b.usedBytes)} used' : '${formatBytes(b.usedBytes)} of ${formatBytes(limit)} used', style: body(13, color: AppColors.muted, weight: FontWeight.w800))),
-            Obx(() => _repo.isOffline(widget.tripId) ? Tag('On this phone', color: AppColors.mintText, background: AppColors.mint, icon: Icons.offline_pin_rounded) : const SizedBox.shrink()),
-          ],
-        ),
-        if (limit != null) ...[
-          const SizedBox(height: 6),
-          ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (b.usedBytes / limit).clamp(0, 1).toDouble(), minHeight: 8, color: AppColors.mintText)),
-          if (StoreService.supported && b.usedBytes > limit * 0.8)
-            Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => Get.to(() => const UpgradePage()), child: const Text('Get more space with Pro'))),
-        ],
+        Expanded(child: Text('${formatBytes(b.usedBytes)} used', style: body(13, color: AppColors.muted, weight: FontWeight.w800))),
+        Obx(() => _repo.isOffline(widget.tripId) ? Tag('On this phone', color: AppColors.mintText, background: AppColors.mint, icon: Icons.offline_pin_rounded) : const SizedBox.shrink()),
       ],
     );
   }
