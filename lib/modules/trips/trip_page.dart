@@ -18,6 +18,7 @@ import '../../widgets/common.dart';
 import '../../widgets/offline_toggle.dart';
 import '../bag/bag_page.dart';
 import '../checklist/checklist_page.dart';
+import 'day_page.dart';
 
 /// One trip: the offline / online switch on top, then the plan in tabs.
 class TripPage extends StatefulWidget {
@@ -354,6 +355,7 @@ class _TripPageState extends State<TripPage> {
       ),
       child: AppCard(
         padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+        onTap: () => _openDay(day),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -422,10 +424,55 @@ class _TripPageState extends State<TripPage> {
                   ),
                 ),
             if (asText(d['tip']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Tip: ${asText(d['tip'])}', style: body(13, color: AppColors.accent))),
+            if (!(_trip?.plan.example ?? true)) _dayEssentials(d, day),
           ],
         ),
       ),
     );
+  }
+
+  /// Tonight's stay and the day's tickets, at a glance; the day page has the rest.
+  Widget _dayEssentials(Map<String, dynamic> d, int day) {
+    final stay = DayStay.of(d);
+    final n = dayDocs(d).length;
+    Widget chip(IconData icon, String text, bool set) => Container(
+      padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+      decoration: BoxDecoration(color: set ? AppColors.lavender : AppColors.soft, borderRadius: BorderRadius.circular(99)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: set ? AppColors.lavenderText : AppColors.muted),
+          const SizedBox(width: 5),
+          Flexible(child: Text(text, overflow: TextOverflow.ellipsis, style: body(12.5, color: set ? AppColors.lavenderText : AppColors.muted, weight: FontWeight.w800))),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                chip(stay?.kind == 'home' ? Icons.home_rounded : Icons.hotel_rounded, stay?.name ?? 'Add where you stay', stay != null),
+                chip(Icons.confirmation_number_outlined, n == 0 ? 'Add tickets' : (n == 1 ? '1 ticket or document' : '$n tickets and documents'), n > 0),
+              ],
+            ),
+          ),
+          Text('Open', style: body(13, color: AppColors.accent, weight: FontWeight.w900)),
+          Icon(Icons.chevron_right_rounded, color: AppColors.accent, size: 20),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openDay(int day) async {
+    final t = _trip;
+    if (t == null || t.plan.example) return;
+    await Get.to(() => DayPage(tripId: t.id, day: day, title: t.title));
+    await _load(quiet: true);
   }
 
   Future<void> _rename(Trip t) async {

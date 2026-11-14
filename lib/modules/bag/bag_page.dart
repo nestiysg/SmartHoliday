@@ -47,10 +47,16 @@ class BagController extends GetxController {
     }
   }
 
+  /// Called with the ids of documents a change added (e.g. to link them to a day of the trip).
+  void Function(List<int> ids)? onAdded;
+
   /// Runs a change and shows the Travel Bag it leaves.
   Future<bool> run(Future<Bag> Function(TripRepository repo) change, {String? done}) async {
     try {
+      final before = {for (final i in bag.value?.items ?? const <BagItem>[]) i.id};
       bag.value = await change(_repo);
+      final added = [for (final i in bag.value!.items) if (!before.contains(i.id)) i.id];
+      if (added.isNotEmpty) onAdded?.call(added);
       if (done != null) showMessage(done);
       return true;
     } on TripException catch (e) {

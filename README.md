@@ -33,6 +33,12 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   the steps from the app only if the website can't, and when the app is in the background a
   background download of `holiday.php?action=wait` (background_downloader) shows "Your trip is
   ready" as a notification. Older websites: the app runs the three steps itself, as before.
+- **A day of the trip** (Days tab → a day): its plan, **tonight's stay** (a suggested hotel of the
+  trip, home or another place; "Way back to your stay" opens Get there to it) and the **day's
+  tickets and documents**, picked from the Travel Bag or added new (they go in the Travel Bag and
+  on the day). Saved in the trip's plan (`itinerary[].stay`, `itinerary[].docs`) through
+  `holiday.php?action=day_info` (website 88), so nestiy.com shows them; offline trips keep them
+  on the phone and send them later (`TripRepository.setDayInfo`). Day cards show both at a glance.
 - **Get there** (a trip's page, and under its hotels, places and events): pick a place of the
   trip or search one, and see walking, public transport and taxi from where the phone is, each
   with an estimated time and fare, then open Google Maps for directions (it starts from the

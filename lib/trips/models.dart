@@ -207,3 +207,27 @@ const kRangeMax = 1.2;
   if (hi < lo) hi = lo;
   return (lo, hi);
 }
+
+/* ---------------- a day's own details (website 88) ---------------- */
+
+/// Where the traveller stays at the end of a day: a hotel, home, or another place.
+class DayStay {
+  const DayStay(this.name, {this.address = '', this.kind = 'hotel'});
+  final String name, address;
+
+  /// 'hotel', 'home' or 'other'.
+  final String kind;
+
+  static DayStay? of(Map<String, dynamic> day) {
+    final s = asMap(day['stay']);
+    final name = asText(s['name']);
+    return name.isEmpty ? null : DayStay(name, address: asText(s['address']), kind: asText(s['kind']).isEmpty ? 'other' : asText(s['kind']));
+  }
+
+  Map<String, dynamic> toJson() => {'name': name, 'address': address, 'kind': kind};
+}
+
+/// The Travel Bag documents linked to a day (tickets, bookings), by item id.
+List<int> dayDocs(Map<String, dynamic> day) => [
+  for (final x in (day['docs'] is List ? day['docs'] as List : const [])) ?asNum(x)?.toInt(),
+];

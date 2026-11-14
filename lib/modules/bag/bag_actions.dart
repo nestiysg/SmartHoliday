@@ -222,10 +222,13 @@ Future<(String, String)?> _twoFields(String title, String mainLabel, String name
 
 /// A PDF, link or note in a list.
 class BagItemRow extends StatelessWidget {
-  const BagItemRow({super.key, required this.controller, required this.item, this.groupName});
+  const BagItemRow({super.key, required this.controller, required this.item, this.groupName, this.trailing});
   final BagController controller;
   final BagItem item;
   final String? groupName;
+
+  /// Replaces the "…" menu (e.g. "remove from this day").
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +266,7 @@ class BagItemRow extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(tooltip: 'Rename or move ${item.name}', icon: Icon(Icons.more_horiz_rounded, color: AppColors.muted), onPressed: () => itemMenu(controller, item)),
+            trailing ?? IconButton(tooltip: 'Rename or move ${item.name}', icon: Icon(Icons.more_horiz_rounded, color: AppColors.muted), onPressed: () => itemMenu(controller, item)),
           ],
         ),
       ),

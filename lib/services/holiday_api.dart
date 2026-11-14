@@ -115,6 +115,19 @@ class HolidayApi {
   Future<Trip> editDay(int id, int day, String title) async =>
       Trip(asMap((await api.post('holiday', 'edit', {'id': id, 'day': day, 'title': title}))['trip']));
 
+  /// A day's own details (website 88): where they stay that night ([stay]: null removes it) and the
+  /// Travel Bag documents for the day ([docs]). Only the details given are changed.
+  Future<Trip> dayInfo(int id, int day, {bool setStay = false, DayStay? stay, List<int>? docs}) async => Trip(
+    asMap(
+      (await api.post('holiday', 'day_info', {
+        'id': id,
+        'day': day,
+        if (setStay) 'stay': stay?.toJson(),
+        'docs': ?docs,
+      }))['trip'],
+    ),
+  );
+
   /// "Update trip": the website's AI rewrites the day for its new title (up to a few minutes).
   Future<Trip> updateDay(int id, int day) async =>
       Trip(asMap((await api.post('holiday', 'update_day', {'id': id, 'day': day}, const Duration(minutes: 3)))['trip']));

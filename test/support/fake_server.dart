@@ -146,6 +146,32 @@ class FakeHolidayApi extends HolidayApi {
     return get(id);
   }
 
+  /// As the website (website 88): only the trip's own Travel Bag documents are kept.
+  @override
+  Future<Trip> dayInfo(int id, int day, {bool setStay = false, DayStay? stay, List<int>? docs}) async {
+    site._check();
+    final d = _day(id, day);
+    if (setStay) {
+      if (stay == null) {
+        d.remove('stay');
+      } else {
+        d['stay'] = stay.toJson();
+      }
+    }
+    if (docs != null) {
+      final ok = [for (final x in docs) if (site.items[x]?['trip'] == id) x];
+      if (ok.isEmpty) {
+        d.remove('docs');
+      } else {
+        d['docs'] = ok;
+      }
+    }
+    dayInfoCalls++;
+    return get(id);
+  }
+
+  int dayInfoCalls = 0;
+
   /// As the website in test mode (NESTIY_HOLIDAY_MOCK): the day is rewritten for its title.
   @override
   Future<Trip> updateDay(int id, int day) async {

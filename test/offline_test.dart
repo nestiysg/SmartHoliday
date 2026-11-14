@@ -227,6 +227,48 @@ void main() {
     });
   });
 
+  group('a day’s stay and documents', () {
+    setUp(() async {
+      (site.trips[tokyo]!['plan'] as Map)['itinerary'] = [
+        {'day': 1, 'city': 'Tokyo', 'title': 'Arrive'},
+        {'day': 2, 'city': 'Tokyo', 'title': 'Old and new Tokyo'},
+      ];
+      await repo.loadTrips();
+    });
+
+    test('online: saved on the website; unknown documents are dropped', () async {
+      var t = await repo.setDayInfo(tokyo, 1, setStay: true, stay: const DayStay('Hotel Gracery Shinjuku', address: 'Kabukicho, Tokyo'));
+      expect(DayStay.of(t.plan.itinerary.first)?.name, 'Hotel Gracery Shinjuku');
+      t = await repo.setDayInfo(tokyo, 1, docs: [ticket, 999999]);
+      expect(dayDocs(t.plan.itinerary.first), [ticket]);
+      expect(DayStay.of(t.plan.itinerary.first)?.name, 'Hotel Gracery Shinjuku', reason: 'changing the documents keeps the stay');
+      t = await repo.setDayInfo(tokyo, 1, setStay: true);
+      expect(DayStay.of(t.plan.itinerary.first), isNull);
+    });
+
+    test('offline: a document added without internet is linked once it has its real id', () async {
+      await repo.makeOffline(tokyo);
+      site.down = true;
+      await repo.setDayInfo(tokyo, 1, setStay: true, stay: const DayStay('Home', address: '12 Orchard Road', kind: 'home'));
+      final b = await repo.addItem(tokyo, mei, BagKind.link, url: 'https://example.com/jr-pass', name: 'JR Pass');
+      final temp = b.items.firstWhere((i) => i.name == 'JR Pass').id;
+      expect(temp, isNegative);
+      var t = await repo.setDayInfo(tokyo, 1, docs: [ticket, temp]);
+      expect(dayDocs(t.plan.itinerary.first), [ticket, temp]);
+      expect(repo.pendingFor(tokyo), 3);
+
+      site.down = false;
+      await repo.flush();
+      expect(repo.pendingFor(tokyo), 0);
+      final real = site.items.entries.firstWhere((e) => e.value['name'] == 'JR Pass').key;
+      final day = ((site.trips[tokyo]!['plan'] as Map)['itinerary'] as List).first as Map;
+      expect(day['docs'], [ticket, real]);
+      expect((day['stay'] as Map)['kind'], 'home');
+      t = await repo.trip(tokyo);
+      expect(dayDocs(t.plan.itinerary.first), [ticket, real], reason: 'the phone copy has the real id too');
+    });
+  });
+
   test('a failed download leaves nothing behind', () async {
     site.files.remove(ticket); // the website lost the file: the download fails
     await expectLater(repo.makeOffline(tokyo), throwsA(anything));

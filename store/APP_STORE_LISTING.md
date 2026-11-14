@@ -18,7 +18,9 @@ reached. This is the method My Wallet used to pass App Review on the first try (
 - [ ] **Website release 85 is live** (WebSite branch `claude/my-holiday-v85`, on the website
       team's v84): the local fares for "Get there", and the location line in Privacy Policy
       section 18. Check Admin shows version 85.
-- [ ] **Newest TestFlight build** (111 or later, uploaded only with your go-ahead): it has no
+- [ ] **Website release 88 is live** (WebSite branch `claude/my-holiday-v88`, on the website
+      team's v87): each day's stay and documents. Check Admin shows version 88.
+- [ ] **Newest TestFlight build** (112 or later, uploaded only with your go-ahead): it has no
       in-app purchases and runs on iPhone only.
 - [ ] **Sign in with Apple works**: `com.nestiy.smartholiday` is in `apple_client_ids` in the live
       `api/config.php` (it is in the template). Try it once on the TestFlight build.
@@ -159,6 +161,11 @@ YOUR TRAVEL BAG
 • Scan with the camera or add a PDF or photo
 • Only you can see it
 
+YOUR DAY, ALL IN ONE PLACE
+• Open any day of your trip to see its plan, tonight's stay and the day's tickets together
+• Add where you stay, a hotel or home, and get the way back to it from wherever you are
+• Pick the day's tickets and bookings from your Travel Bag, or add new ones, one tap away
+
 GET THERE, YOUR WAY
 • On your trip, pick a place or search one and see how to get there from where you are
 • Walking, public transport and taxi, each with the time it takes and the usual fare
@@ -201,7 +208,7 @@ Leave empty for version 1.0.0.
 
 ### Build
 
-Build → **+** → the newest TestFlight build (111 or later). Export compliance isn't asked:
+Build → **+** → the newest TestFlight build (112 or later). Export compliance isn't asked:
 `ITSAppUsesNonExemptEncryption` is `NO` in the app (it uses the HTTPS built into iOS, and its
 offline encryption only protects the user's own trips on the phone, which is exempt).
 

@@ -429,6 +429,53 @@ void main() {
         expect(find.text('Open in Google Maps'), findsOneWidget);
       });
 
+      testWidgets('a day: tonight’s stay, the way back to it, and the day’s tickets', (tester) async {
+        Get.put<GetThereDevice>(FakePhone());
+        Get.put<FaresService>(FakeFares());
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        await tester.ensureVisible(find.text('Days'));
+        await tester.pump();
+        await tester.tap(find.text('Days'));
+        await tester.pump();
+        expect(find.text('Add where you stay'), findsWidgets);
+        await tester.tap(find.text('Open').first);
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('Tonight’s stay'), findsOneWidget);
+
+        // Where they stay: the trip's hotels are suggested.
+        await tester.tap(find.text('Add where you stay'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hotel Gracery Shinjuku').first);
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('Way back to your stay'), findsOneWidget);
+        expect(((site.trips[tokyo]!['plan'] as Map)['itinerary'] as List).first['stay']['name'], 'Hotel Gracery Shinjuku');
+
+        // The day's tickets, from the Travel Bag.
+        await tester.ensureVisible(find.text('From Travel Bag'));
+        await tester.tap(find.text('From Travel Bag'));
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hotel Gracery booking'));
+        await tester.pump();
+        await tester.tap(find.text('Add to this day'));
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('Hotel Gracery booking'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5)); // the message goes
+        await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+        await tester.pumpAndSettle();
+        await shot(tester, '23-day');
+
+        // The way back to the hotel from wherever they are.
+        await tester.ensureVisible(find.text('Way back to your stay'));
+        await tester.tap(find.text('Way back to your stay'));
+        await tester.pumpAndSettle();
+        expect(find.text('Get to Hotel Gracery Shinjuku'), findsOneWidget);
+        expect(find.textContaining('Taxi · about'), findsOneWidget);
+      });
+
       testWidgets('globe and profile', (tester) async {
         await tester.runAsync(() => repo.makeOffline(tokyo));
         await pump(tester, const HomeShell(userId: 1));

@@ -361,6 +361,39 @@ class TripRepository extends GetxService {
     return Trip(j);
   }
 
+  /// Sets where the traveller stays on day [day] ([setStay]; [stay] null removes it) and/or the
+  /// Travel Bag documents linked to the day ([docs]). Offline trips keep it on the phone and send
+  /// it later; a document added offline is linked by its temporary id until it is sent.
+  Future<Trip> setDayInfo(int id, int day, {bool setStay = false, DayStay? stay, List<int>? docs}) async {
+    if (!isOffline(id)) return _net(() => holiday.dayInfo(id, day, setStay: setStay, stay: stay, docs: docs));
+    final j = await store.readTrip(id) ?? {};
+    final plan = asMap(j['plan']);
+    final days = asMaps(plan['itinerary']);
+    final i = dayIndex(days, day);
+    if (i < 0) throw const TripException('That day isn’t in this trip.');
+    final d = {...days[i]};
+    if (setStay) {
+      if (stay == null) {
+        d.remove('stay');
+      } else {
+        d['stay'] = stay.toJson();
+      }
+    }
+    if (docs != null) {
+      if (docs.isEmpty) {
+        d.remove('docs');
+      } else {
+        d['docs'] = docs;
+      }
+    }
+    days[i] = d;
+    j['plan'] = {...plan, 'itinerary': days};
+    await store.writeTrip(id, j);
+    await _enqueue({'op': 'day_info', 'trip': id, 'day': day, if (setStay) 'stay': stay?.toJson(), if (setStay) 'setStay': true, 'docs': ?docs});
+    revision.value++;
+    return Trip(j);
+  }
+
   /// "Update trip": Nestiy rewrites day number [day] for its new title. Needs internet.
   Future<Trip> updateDay(int id, int day) async {
     if (isOffline(id)) {
@@ -564,6 +597,16 @@ class TripRepository extends GetxService {
         await holiday.rename(trip, asText(op['title']));
       case 'day_title':
         await holiday.editDay(trip, (op['day'] as num).toInt(), asText(op['title']));
+      case 'day_info':
+        final stay = asMap(op['stay']);
+        await holiday.dayInfo(
+          trip,
+          (op['day'] as num).toInt(),
+          setStay: op['setStay'] == true,
+          stay: asText(stay['name']).isEmpty ? null : DayStay(asText(stay['name']), address: asText(stay['address']), kind: asText(stay['kind'])),
+          // documents still waiting to be sent (temporary ids) are linked once they have real ids
+          docs: op['docs'] is List ? [for (final x in op['docs'] as List) if ((x as num) > 0) x.toInt()] : null,
+        );
       case 'group_save':
         final g = await bags.saveGroup(tripId: trip, id: id! < 0 ? null : id, name: asText(op['name']));
         if (id < 0) return (id, g.id);
@@ -622,6 +665,19 @@ class TripRepository extends GetxService {
       if (it['groupId'] == from) it['groupId'] = to;
     }
     await store.writeBag(tripId, {...b, 'items': items, 'groups': asMaps(b['groups'])});
+    // documents linked to a day by their temporary id
+    final t = await store.readTrip(tripId);
+    if (t == null) return;
+    final plan = asMap(t['plan']);
+    final days = asMaps(plan['itinerary']);
+    var changed = false;
+    for (final d in days) {
+      if (d['docs'] is List && (d['docs'] as List).contains(from)) {
+        d['docs'] = [for (final x in d['docs'] as List) x == from ? to : x];
+        changed = true;
+      }
+    }
+    if (changed) await store.writeTrip(tripId, {...t, 'plan': {...plan, 'itinerary': days}});
   }
 
   Future<void> _markFailed(int tripId, int itemId, String message) async {
@@ -640,6 +696,7 @@ class TripRepository extends GetxService {
       'checklist' => 'Your checklist ticks weren’t saved',
       'rename' => 'The trip’s new name “${op['title']}” wasn’t saved',
       'day_title' => 'The new title of day ${op['day']} wasn’t saved',
+      'day_info' => 'What you added to day ${op['day']} wasn’t saved',
       'group_save' => 'The group “${op['name']}” wasn’t saved',
       _ => 'A Travel Bag change wasn’t saved',
     };
@@ -739,6 +796,7 @@ Map<String, dynamic> _renumber(Map<String, dynamic> o, int from, int to) => {
   ...o,
   if (o['id'] == from) 'id': to,
   if (o['group'] == from) 'group': to,
+  if (o['docs'] is List) 'docs': [for (final x in o['docs'] as List) x == from ? to : x],
 };
 
 /// The name the website gives a document added without one.
