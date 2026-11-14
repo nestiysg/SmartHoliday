@@ -18,9 +18,11 @@ reached. This is the method My Wallet used to pass App Review on the first try (
 - [ ] **Website release 85 is live** (WebSite branch `claude/my-holiday-v85`, on the website
       team's v84): the local fares for "Get there", and the location line in Privacy Policy
       section 18. Check Admin shows version 85.
+- [ ] **Website release 89 is live** (WebSite branch `claude/my-holiday-v89`, on v88):
+      Nestiy's shot and today's exchange rates. Needs `gemini_api_key` for the photo spots.
 - [ ] **Website release 88 is live** (WebSite branch `claude/my-holiday-v88`, on the website
       team's v87): each day's stay and documents. Check Admin shows version 88.
-- [ ] **Newest TestFlight build** (112 or later, uploaded only with your go-ahead): it has no
+- [ ] **Newest TestFlight build** (113 or later, uploaded only with your go-ahead): it has no
       in-app purchases and runs on iPhone only.
 - [ ] **Sign in with Apple works**: `com.nestiy.smartholiday` is in `apple_client_ids` in the live
       `api/config.php` (it is in the template). Try it once on the TestFlight build.
@@ -161,6 +163,14 @@ YOUR TRAVEL BAG
 • Scan with the camera or add a PDF or photo
 • Only you can see it
 
+NESTIY'S SHOT
+• For each day, the photo spots people love most, including ones locals and photographers know
+• Where to stand, the camera angle, the best light and a pose, shown in a picture of Nestiy
+• Get there from where you are, or see people's photos of the spot on the web
+
+TODAY'S EXCHANGE RATE
+• Your home currency against the trip's currencies, on top of your trip, with a quick converter
+
 YOUR DAY, ALL IN ONE PLACE
 • Open any day of your trip to see its plan, tonight's stay and the day's tickets together
 • Add where you stay, a hotel or home, and get the way back to it from wherever you are
@@ -208,7 +218,7 @@ Leave empty for version 1.0.0.
 
 ### Build
 
-Build → **+** → the newest TestFlight build (112 or later). Export compliance isn't asked:
+Build → **+** → the newest TestFlight build (113 or later). Export compliance isn't asked:
 `ITSAppUsesNonExemptEncryption` is `NO` in the app (it uses the HTTPS built into iOS, and its
 offline encryption only protects the user's own trips on the phone, which is exempt).
 
@@ -232,6 +242,8 @@ Leave this section empty: don't add any In-App Purchase or subscription to this 
 >
 > Location: "Get there" (on a trip's page) uses the phone's location only on the phone, to show how far a place is and estimate the time and fare on foot, by public transport and by taxi; the location is never sent to our servers. "Open in Google Maps" opens Google Maps with the place as the destination, and Google Maps starts from where the phone is.
 > Notifications: only "Your trip is ready" when a trip plan finishes while the app is in the background (no marketing, no push server).
+> Nestiy's shot (a day of a trip): the photo spots are described by our AI from public web search, and each picture is an original illustration of our character Nestiy drawn by AI for the guide; no one's photos are copied or shown. "See people's photos" opens a web search in the browser.
+> Exchange rates come from ExchangeRate-API (credited in the converter).
 > Flight and hotel fares in a plan are AI estimates for the chosen dates; each has a link to check the live fare on Google Flights or Google Hotels.
 
 - **Attachment:** none needed.

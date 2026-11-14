@@ -172,6 +172,65 @@ class FakeHolidayApi extends HolidayApi {
 
   int dayInfoCalls = 0;
 
+  /// Today's rates (website 89): Singapore dollars against the yen.
+  @override
+  Future<TripFx> fx(int id) async {
+    site._check();
+    return TripFx({
+      'base': 'SGD',
+      'rates': [
+        {'currency': 'JPY', 'country': 'Japan', 'rate': 112.85},
+      ],
+      'updatedAt': 1794000000,
+      'source': 'ExchangeRate-API',
+      'sourceUrl': 'https://www.exchangerate-api.com',
+    });
+  }
+
+  /// "Nestiy's shot" as the website in test mode: kept with the day; pictures are left out.
+  @override
+  Future<Map<String, dynamic>> shots(int id, int day, {bool refresh = false}) async {
+    site._check();
+    final d = _day(id, day);
+    if (d['shots'] == null || refresh) {
+      shotLookups++;
+      d['shots'] = {
+        'madeAt': '2026-11-14',
+        'spots': [
+          {
+            'name': 'Kaminarimon Gate',
+            'place': 'Kaminarimon, Asakusa, Tokyo',
+            'why': 'The giant red lantern, the shot everyone wants in Asakusa.',
+            'bestTime': 'Before 8am, soft morning light and no crowds',
+            'standWhere': 'Across the street at the crossing, facing the gate',
+            'angle': 'Low, looking up so the lantern fills the top of the frame',
+            'pose': 'Walking towards the gate, looking back over your shoulder',
+            'tip': 'Wait for the lights to change and shoot through the gap.',
+            'search': 'Kaminarimon lantern photo',
+            'nestiyPose': 'hello',
+            'image': null,
+          },
+          {
+            'name': 'Sumida River with Skytree',
+            'place': 'Sumida Park, Asakusa, Tokyo',
+            'why': 'Tokyo Skytree rising behind the river, a local favourite at sunset.',
+            'bestTime': 'Golden hour, about 30 minutes before sunset',
+            'standWhere': 'On Azuma Bridge, west side',
+            'angle': 'Eye level, the river leading to the tower',
+            'pose': 'Leaning on the railing, side on',
+            'tip': '',
+            'search': 'Azuma Bridge Skytree photo',
+            'nestiyPose': 'celebrate',
+            'image': null,
+          },
+        ],
+      };
+    }
+    return Map<String, dynamic>.from(d['shots'] as Map);
+  }
+
+  int shotLookups = 0;
+
   /// As the website in test mode (NESTIY_HOLIDAY_MOCK): the day is rewritten for its title.
   @override
   Future<Trip> updateDay(int id, int day) async {

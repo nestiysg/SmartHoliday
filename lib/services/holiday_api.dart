@@ -115,6 +115,14 @@ class HolidayApi {
   Future<Trip> editDay(int id, int day, String title) async =>
       Trip(asMap((await api.post('holiday', 'edit', {'id': id, 'day': day, 'title': title}))['trip']));
 
+  /// Today's exchange rates for the trip (website 89).
+  Future<TripFx> fx(int id) async => TripFx(asMap((await api.get('holiday', 'fx', query: {'id': '$id'}))['fx']));
+
+  /// "Nestiy's shot" for a day (website 89): its popular photo spots, kept with the day; [refresh]
+  /// looks again. Finding them and drawing Nestiy's pictures can take a minute.
+  Future<Map<String, dynamic>> shots(int id, int day, {bool refresh = false}) async =>
+      asMap((await api.post('holiday', 'shots', {'id': id, 'day': day, if (refresh) 'refresh': true}, const Duration(minutes: 3)))['shots']);
+
   /// A day's own details (website 88): where they stay that night ([stay]: null removes it) and the
   /// Travel Bag documents for the day ([docs]). Only the details given are changed.
   Future<Trip> dayInfo(int id, int day, {bool setStay = false, DayStay? stay, List<int>? docs}) async => Trip(

@@ -231,3 +231,41 @@ class DayStay {
 List<int> dayDocs(Map<String, dynamic> day) => [
   for (final x in (day['docs'] is List ? day['docs'] as List : const [])) ?asNum(x)?.toInt(),
 ];
+
+/* ---------------- today's exchange rates (website 89) ---------------- */
+
+/// The traveller's home currency against the currencies of the trip's countries.
+class TripFx {
+  TripFx(this.json);
+  final Map<String, dynamic> json;
+  String get base => asText(json['base']);
+  List<({String currency, String country, double rate})> get rates => [
+    for (final r in asMaps(json['rates']))
+      if (asNum(r['rate']) case final v? when v > 0) (currency: asText(r['currency']), country: asText(r['country']), rate: v.toDouble()),
+  ];
+  DateTime? get updatedAt => asNum(json['updatedAt']) == null ? null : DateTime.fromMillisecondsSinceEpoch(asNum(json['updatedAt'])!.toInt() * 1000);
+  String get source => asText(json['source']);
+  String get sourceUrl => asText(json['sourceUrl']);
+}
+
+/* ---------------- "Nestiy's shot" (website 89) ---------------- */
+
+/// A popular photo spot of a day and how people take their best-loved photo there. [image] is an
+/// original Nestiy picture drawn for the guide (no one's photo is used); null shows Nestiy's art.
+class ShotSpot {
+  ShotSpot(this.json);
+  final Map<String, dynamic> json;
+  String get name => asText(json['name']);
+  String get place => asText(json['place']);
+  String get why => asText(json['why']);
+  String get bestTime => asText(json['bestTime']);
+  String get standWhere => asText(json['standWhere']);
+  String get angle => asText(json['angle']);
+  String get pose => asText(json['pose']);
+  String get tip => asText(json['tip']);
+  String get search => asText(json['search']).isNotEmpty ? asText(json['search']) : '$name photo';
+  String get nestiyPose => asText(json['nestiyPose']);
+  String? get image => asText(json['image']).startsWith('https://') ? asText(json['image']) : null;
+}
+
+List<ShotSpot> dayShots(Map<String, dynamic> day) => [for (final s in asMaps(asMap(day['shots'])['spots'])) ShotSpot(s)];

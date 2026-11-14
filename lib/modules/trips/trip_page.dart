@@ -15,10 +15,12 @@ import '../../offline/trip_repository.dart';
 import '../../trips/models.dart';
 import '../../trips/trip_pdf.dart';
 import '../../widgets/common.dart';
+import '../../widgets/fx_strip.dart';
 import '../../widgets/offline_toggle.dart';
 import '../bag/bag_page.dart';
 import '../checklist/checklist_page.dart';
 import 'day_page.dart';
+import 'shots_page.dart';
 
 /// One trip: the offline / online switch on top, then the plan in tabs.
 class TripPage extends StatefulWidget {
@@ -123,6 +125,8 @@ class _TripPageState extends State<TripPage> {
                     const SizedBox(height: 10),
                     _bigButton(Icons.directions_rounded, 'Get there', AppColors.skyTint, AppColors.skyText, () => Get.to(() => GetTherePage(plan: p, title: t.title))),
                   ],
+                  // today's rate of the traveller's home currency against the trip's currencies
+                  if (!p.removed && !p.example) ...[const SizedBox(height: 10), FxStrip(tripId: t.id)],
                   if (!p.removed) ...[const SizedBox(height: 14), _budget(p)],
                 ],
               ),
@@ -458,6 +462,26 @@ class _TripPageState extends State<TripPage> {
               children: [
                 chip(stay?.kind == 'home' ? Icons.home_rounded : Icons.hotel_rounded, stay?.name ?? 'Add where you stay', stay != null),
                 chip(Icons.confirmation_number_outlined, n == 0 ? 'Add tickets' : (n == 1 ? '1 ticket or document' : '$n tickets and documents'), n > 0),
+                // "Nestiy's shot": the day's popular photo spots and how to take the shot
+                Material(
+                  color: AppColors.peach,
+                  borderRadius: BorderRadius.circular(99),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(99),
+                    onTap: () => _openShots(day),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.roof),
+                          const SizedBox(width: 5),
+                          Text('Nestiy’s shot', style: body(12.5, color: AppColors.roof, weight: FontWeight.w900)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -466,6 +490,12 @@ class _TripPageState extends State<TripPage> {
         ],
       ),
     );
+  }
+
+  void _openShots(int day) {
+    final t = _trip;
+    if (t == null || t.plan.example) return;
+    Get.to(() => ShotsPage(tripId: t.id, day: day, plan: t.plan));
   }
 
   Future<void> _openDay(int day) async {

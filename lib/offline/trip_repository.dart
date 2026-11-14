@@ -361,6 +361,37 @@ class TripRepository extends GetxService {
     return Trip(j);
   }
 
+  /// "Nestiy's shot" for day [day]: kept with the day once found. Needs internet the first time;
+  /// an offline trip keeps them on the phone.
+  Future<Map<String, dynamic>> dayShots(int id, int day, {bool refresh = false}) async {
+    Map<String, dynamic>? kept;
+    if (isOffline(id)) {
+      final j = await store.readTrip(id);
+      final days = asMaps(asMap(j?['plan'])['itinerary']);
+      final i = dayIndex(days, day);
+      if (i >= 0 && asMaps(asMap(days[i]['shots'])['spots']).isNotEmpty) kept = asMap(days[i]['shots']);
+      if (kept != null && !refresh) return kept;
+    }
+    final Map<String, dynamic> shots;
+    try {
+      shots = await _net(() => holiday.shots(id, day, refresh: refresh));
+    } on TripException catch (e) {
+      if (e.offline && kept != null) return kept;
+      rethrow;
+    }
+    if (isOffline(id)) {
+      final j = await store.readTrip(id) ?? {};
+      final plan = asMap(j['plan']);
+      final days = asMaps(plan['itinerary']);
+      final i = dayIndex(days, day);
+      if (i >= 0) {
+        days[i] = {...days[i], 'shots': shots};
+        await store.writeTrip(id, {...j, 'plan': {...plan, 'itinerary': days}});
+      }
+    }
+    return shots;
+  }
+
   /// Sets where the traveller stays on day [day] ([setStay]; [stay] null removes it) and/or the
   /// Travel Bag documents linked to the day ([docs]). Offline trips keep it on the phone and send
   /// it later; a document added offline is linked by its temporary id until it is sent.

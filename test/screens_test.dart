@@ -24,11 +24,13 @@ import 'package:smart_holiday/modules/checklist/checklist_page.dart';
 import 'package:smart_holiday/modules/home/home_shell.dart';
 import 'package:smart_holiday/modules/plan/plan_form_page.dart';
 import 'package:smart_holiday/modules/plan/planning_page.dart';
+import 'package:smart_holiday/modules/trips/shots_page.dart';
 import 'package:smart_holiday/modules/trips/trip_page.dart';
 import 'package:smart_holiday/offline/offline_store.dart';
 import 'package:smart_holiday/offline/trip_repository.dart';
 import 'package:smart_holiday/offline/vault.dart';
 import 'package:smart_holiday/services/auth_service.dart';
+import 'package:smart_holiday/services/fx_service.dart';
 import 'package:smart_holiday/services/holiday_api.dart';
 import 'package:smart_holiday/services/plan_watcher.dart';
 import 'package:smart_holiday/services/theme_controller.dart';
@@ -241,23 +243,38 @@ void main() {
         expect(find.text('Available offline'), findsOneWidget);
         expect(find.textContaining('on this phone'), findsOneWidget);
         expect(find.text('Likely total'), findsOneWidget);
+        expect(find.byTooltip('Download PDF'), findsOneWidget);
         await shot(tester, '04-trip');
 
+        await tester.ensureVisible(find.text('Days'));
+        await tester.pump();
         await tester.tap(find.text('Days'));
         await tester.pump();
         expect(find.text('DAY 1'), findsOneWidget);
 
         // Flights and hotels say which day the prices were searched, and link to Google's live prices.
+        await tester.ensureVisible(find.text('Flights'));
+        await tester.pump();
         await tester.tap(find.text('Flights'));
         await tester.pump();
         expect(find.textContaining('Prices searched on', findRichText: true), findsOneWidget);
-        expect(find.text('Check live price on Google Flights'), findsWidgets);
-        expect(find.byTooltip('Download PDF'), findsOneWidget);
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -520));
         await tester.pump();
-        await shot(tester, '16-flights');
-        await tester.tap(find.text('Hotels'));
+        expect(find.text('Check live price on Google Flights'), findsWidgets);
         await tester.pump();
+        await shot(tester, '16-flights');
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 480)); // back up, short of the top (no pull-to-refresh)
+        await tester.pump();
+        await tester.ensureVisible(find.text('Hotels'));
+        await tester.pump();
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 200)); // out from under the status bar
+        await tester.pump();
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Hotels'));
+        await tester.pump();
+        for (var i = 0; i < 12 && find.text('Check live price on Google Hotels').evaluate().isEmpty; i++) {
+          await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
+          await tester.pump();
+        }
         expect(find.text('Check live price on Google Hotels'), findsWidgets);
       });
 
@@ -474,6 +491,46 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Get to Hotel Gracery Shinjuku'), findsOneWidget);
         expect(find.textContaining('Taxi · about'), findsOneWidget);
+      });
+
+      testWidgets('today’s exchange rate on top of the trip, and the converter', (tester) async {
+        Get.put(FxService(Get.find<HolidayApi>()));
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        await settleIo(tester);
+        expect(find.text('1 SGD = 112.85 JPY'), findsOneWidget);
+        await shot(tester, '24-exchange-rate');
+        await tester.tap(find.text('1 SGD = 112.85 JPY'));
+        await tester.pumpAndSettle();
+        expect(find.text('= 11,285 JPY'), findsOneWidget);
+        await tester.enterText(find.byType(TextField), '50');
+        await tester.pump();
+        expect(find.text('= 5,642.5 JPY'), findsOneWidget);
+      });
+
+      testWidgets('Nestiy’s shot: the day’s photo spots and how to take the shot', (tester) async {
+        Get.put<GetThereDevice>(FakePhone());
+        Get.put<FaresService>(FakeFares());
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        await tester.ensureVisible(find.text('Days'));
+        await tester.pump();
+        await tester.tap(find.text('Days'));
+        await tester.pump();
+        expect(find.text('Nestiy’s shot'), findsWidgets);
+        await tester.tap(find.text('Nestiy’s shot').first);
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        expect(find.byType(ShotsPage), findsOneWidget);
+        expect(find.text('Kaminarimon Gate'), findsOneWidget);
+        expect(find.text('See people’s photos'), findsWidgets);
+        expect(find.textContaining('no one’s photos are used'), findsOneWidget);
+        await shot(tester, '25-nestiys-shot');
+        // seen again: kept with the day, not looked up again
+        Get.back();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Nestiy’s shot').first);
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        expect((Get.find<HolidayApi>() as FakeHolidayApi).shotLookups, 1);
       });
 
       testWidgets('globe and profile', (tester) async {

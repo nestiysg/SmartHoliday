@@ -33,6 +33,15 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   the steps from the app only if the website can't, and when the app is in the background a
   background download of `holiday.php?action=wait` (background_downloader) shows "Your trip is
   ready" as a notification. Older websites: the app runs the three steps itself, as before.
+- **Nestiy's shot** (on each day card and day page; `lib/modules/trips/shots_page.dart`): the
+  day's popular photo spots and how to take the shot (when, where to stand, angle, pose, tip),
+  each with an **original Nestiy picture** drawn by Gemini for the guide from that text and the
+  official Nestiy artwork; no one's photo is copied or edited. "See people's photos" opens a web
+  search; "Get there" routes to the spot. From `holiday.php?action=shots` (website 89), kept with
+  the day (and on the phone for offline trips) and removed by the website after 6 months.
+- **Today's exchange rate** on top of a trip (`lib/widgets/fx_strip.dart`): the account's home
+  currency against the trip's currencies (`holiday.php?action=fx`, website 89, ExchangeRate-API),
+  with a converter; the last rates stay on the phone for offline use.
 - **A day of the trip** (Days tab → a day): its plan, **tonight's stay** (a suggested hotel of the
   trip, home or another place; "Way back to your stay" opens Get there to it) and the **day's
   tickets and documents**, picked from the Travel Bag or added new (they go in the Travel Bag and

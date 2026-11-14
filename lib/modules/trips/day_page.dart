@@ -11,6 +11,7 @@ import '../../trips/models.dart';
 import '../../widgets/common.dart';
 import '../bag/bag_actions.dart';
 import '../bag/bag_page.dart';
+import 'shots_page.dart';
 
 /// One day of the trip with everything for it in one place: the plan, where they stay that night
 /// (and the way back to it from wherever they are), and the day's tickets and documents from the
@@ -322,6 +323,45 @@ class _DayPageState extends State<DayPage> {
                       ),
                   if (asText(d['tip']).isNotEmpty) Text('Tip: ${asText(d['tip'])}', style: body(13.5, color: AppColors.accent)),
                 ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Material(
+              color: AppColors.peach,
+              borderRadius: BorderRadius.circular(20),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => Get.to(() => ShotsPage(tripId: widget.tripId, day: widget.day, plan: t.plan)),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Row(
+                    children: [
+                      const Nestiy(NestiyPose.wink, size: 56),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.photo_camera_rounded, size: 18, color: AppColors.roof),
+                                const SizedBox(width: 6),
+                                Text('Nestiy’s shot', style: heading(16, color: AppColors.roof)),
+                              ],
+                            ),
+                            Text(
+                              dayShots(d).isEmpty ? 'Today’s popular photo spots, and how to take the shot' : dayShots(d).map((s) => s.name).join(' · '),
+                              style: body(13, color: AppColors.ink),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right_rounded, color: AppColors.roof),
+                    ],
+                  ),
+                ),
               ),
             ),
             _heading(Icons.hotel_rounded, 'Tonight’s stay'),

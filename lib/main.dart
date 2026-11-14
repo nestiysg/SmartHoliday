@@ -16,6 +16,7 @@ import 'offline/offline_store.dart';
 import 'offline/trip_repository.dart';
 import 'offline/vault.dart';
 import 'services/auth_service.dart';
+import 'services/fx_service.dart';
 import 'services/holiday_api.dart';
 import 'services/plan_watcher.dart';
 import 'services/theme_controller.dart';
@@ -62,6 +63,8 @@ Future<void> main() async {
   // "Get there": the phone's location (kept on the phone) and each city's usual fares.
   Get.put<GetThereDevice>(PhoneGetThere(), permanent: true);
   Get.put(FaresService(api), permanent: true);
+  // Today's exchange rates on top of a trip's itinerary.
+  Get.put(FxService(holiday), permanent: true);
 
   // Festival Nestiy on Explore, for the account's country.
   final festival = Get.put(FestivalService(api), permanent: true);
