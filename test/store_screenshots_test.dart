@@ -15,6 +15,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_holiday/api/api_client.dart';
 import 'package:smart_holiday/app/theme.dart';
+import 'package:smart_holiday/getthere/get_there_service.dart';
 import 'package:smart_holiday/models/user.dart';
 import 'package:smart_holiday/modules/bag/bag_page.dart';
 import 'package:smart_holiday/modules/checklist/checklist_page.dart';
@@ -27,7 +28,7 @@ import 'package:smart_holiday/services/auth_service.dart';
 import 'package:smart_holiday/services/holiday_api.dart';
 import 'package:smart_holiday/services/theme_controller.dart';
 
-import 'screens_test.dart' show loadFonts;
+import 'screens_test.dart' show FakeFares, FakePhone, loadFonts;
 import 'support/fake_server.dart';
 
 const _out = String.fromEnvironment('STORE_SHOTS');
@@ -194,10 +195,22 @@ void main() {
         await shot(tester, '08-globe');
       });
 
+      testWidgets('get there', (tester) async {
+        await tester.runAsync(() => setUpData(false));
+        Get.put<GetThereDevice>(FakePhone());
+        Get.put<FaresService>(FakeFares());
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        await tester.tap(find.text('Get there').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.directions_rounded).first);
+        await tester.pumpAndSettle();
+        await shot(tester, '09-get-there');
+      });
+
       testWidgets('dark explore', (tester) async {
         await tester.runAsync(() => setUpData(true));
         await pump(tester, const HomeShell(userId: 1));
-        await shot(tester, '09-dark');
+        await shot(tester, '10-dark');
       });
     }, skip: _out.isEmpty);
   }

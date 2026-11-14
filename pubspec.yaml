@@ -52,6 +52,8 @@ dependencies:
   cryptography_flutter: ^2.3.4
   pdf: ^3.13.1
   background_downloader: ^9.6.4
+  geolocator: ^14.0.1
+  geocoding: ^5.0.1
 
 dev_dependencies:
   flutter_test:

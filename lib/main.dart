@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'api/api_client.dart';
 import 'app/theme.dart';
 import 'festival/festival.dart';
+import 'getthere/get_there_service.dart';
 import 'modules/auth/login_page.dart';
 import 'modules/home/home_shell.dart';
 import 'offline/offline_store.dart';
@@ -57,6 +58,10 @@ Future<void> main() async {
     await repo.wipe();
     await watcher.forget();
   };
+
+  // "Get there": the phone's location (kept on the phone) and each city's usual fares.
+  Get.put<GetThereDevice>(PhoneGetThere(), permanent: true);
+  Get.put(FaresService(api), permanent: true);
 
   // Festival Nestiy on Explore, for the account's country.
   final festival = Get.put(FestivalService(api), permanent: true);

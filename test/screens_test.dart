@@ -15,6 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_holiday/api/api_client.dart';
 import 'package:smart_holiday/app/theme.dart';
 import 'package:smart_holiday/festival/festival.dart';
+import 'package:smart_holiday/getthere/get_there_service.dart';
+import 'package:smart_holiday/getthere/route_options.dart';
 import 'package:smart_holiday/models/user.dart';
 import 'package:smart_holiday/modules/auth/login_page.dart';
 import 'package:smart_holiday/modules/bag/bag_page.dart';
@@ -44,6 +46,33 @@ Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? '/home/user/tools/flutter';
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())))).load();
+}
+
+/// The phone in Shinjuku, Tokyo; places are found near Asakusa.
+class FakePhone implements GetThereDevice {
+  bool allowed = true;
+  @override
+  Future<(Spot?, Whereabouts)> here() async => allowed ? (const Spot(35.6900, 139.7005), Whereabouts.ok) : (null, Whereabouts.denied);
+  @override
+  Future<Spot?> find(String query) async => const Spot(35.7148, 139.7967, city: 'Tokyo', country: 'Japan');
+  @override
+  Future<Spot> describe(double lat, double lng) async => Spot(lat, lng, city: 'Tokyo', country: 'Japan');
+  @override
+  Future<void> openSettings() async {}
+}
+
+/// Tokyo's fares, as the website would look them up.
+class FakeFares extends FaresService {
+  FakeFares() : super(ApiClient());
+  @override
+  Future<Fares?> fares(String city, String country) async => Fares({
+    'city': 'Tokyo',
+    'country': 'Japan',
+    'currency': 'JPY',
+    'taxi': {'start': 500, 'perKm': 400, 'minimum': 500},
+    'transit': {'single': 210, 'dayPass': 800},
+    'rideApps': ['GO', 'Uber'],
+  });
 }
 
 class _StatusApi extends FakeHolidayApi {
@@ -235,6 +264,8 @@ void main() {
       testWidgets('edit the plan: rename a day, then Update trip', (tester) async {
         await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
         expect(find.byTooltip('Rename this trip'), findsOneWidget);
+        await tester.ensureVisible(find.text('Days'));
+        await tester.pump();
         await tester.tap(find.text('Days'));
         await tester.pump();
         final page = find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first;
@@ -366,6 +397,36 @@ void main() {
         await tester.runAsync(() => w.forget());
         await tester.pump();
         expect(find.textContaining('Nestiy is planning your trip'), findsNothing);
+      });
+
+      testWidgets('get there: walk, public transport or taxi, then Google Maps', (tester) async {
+        final phone = FakePhone();
+        Get.put<GetThereDevice>(phone);
+        Get.put<FaresService>(FakeFares());
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        await tester.tap(find.text('Get there').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Where you stay'), findsOneWidget);
+        expect(find.text('A place, address or station'), findsOneWidget);
+        await shot(tester, '21-get-there');
+
+        await tester.tap(find.byIcon(Icons.directions_rounded).first);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Walk · about'), findsOneWidget);
+        expect(find.textContaining('Public transport · about'), findsOneWidget);
+        expect(find.textContaining('Taxi · about'), findsOneWidget);
+        expect(find.textContaining('JPY 210'), findsOneWidget);
+        expect(find.text('Open in Google Maps'), findsOneWidget);
+        await shot(tester, '22-get-there-ways');
+        Get.back();
+        await tester.pumpAndSettle();
+
+        // No location: a short notice, and Google Maps can still show the way.
+        phone.allowed = false;
+        await tester.tap(find.byIcon(Icons.directions_rounded).first);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Allow your location'), findsOneWidget);
+        expect(find.text('Open in Google Maps'), findsOneWidget);
       });
 
       testWidgets('globe and profile', (tester) async {

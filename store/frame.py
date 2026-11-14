@@ -28,7 +28,8 @@ SHOTS = {
     "06-travel-bag": ("Every ticket,\nin one bag", "Passports, bookings and tickets, together", "wink"),
     "07-my-trips": ("Every trip,\neven offline", "Keep plans and documents on your phone", "talking"),
     "08-globe": ("Your travel\nglobe", "Pin every trip and share it", "celebrate"),
-    "09-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
+    "09-get-there": ("Get there,\nyour way", "Walk, public transport or taxi, with fares", "pointing"),
+    "10-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
 }
 
 DEVICES = {
@@ -95,7 +96,7 @@ def frame(device, name):
     cfg = DEVICES[device]
     W, H = cfg["size"]
     headline, sub, pose = SHOTS[name]
-    dark = name == "09-dark"
+    dark = name == "10-dark"
     canvas = gradient((W, H), dark).convert("RGBA")
     d = ImageDraw.Draw(canvas)
 

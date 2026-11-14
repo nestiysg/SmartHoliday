@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/config.dart';
 import '../../app/theme.dart';
+import '../../getthere/get_there_page.dart';
 import '../../offline/trip_repository.dart';
 import '../../trips/models.dart';
 import '../../trips/trip_pdf.dart';
@@ -116,6 +117,11 @@ class _TripPageState extends State<TripPage> {
                       Expanded(child: _bigButton(Icons.luggage_rounded, 'Travel Bag', AppColors.lavender, AppColors.lavenderText, () => Get.to(() => BagPage(tripId: t.id, title: t.title)))),
                     ],
                   ),
+                  // On the trip: how to get to a place from where you are (walk, public transport, taxi).
+                  if (!p.removed && !p.example) ...[
+                    const SizedBox(height: 10),
+                    _bigButton(Icons.directions_rounded, 'Get there', AppColors.skyTint, AppColors.skyText, () => Get.to(() => GetTherePage(plan: p, title: t.title))),
+                  ],
                   if (!p.removed) ...[const SizedBox(height: 14), _budget(p)],
                 ],
               ),
@@ -320,10 +326,11 @@ class _TripPageState extends State<TripPage> {
         color: AppColors.wing,
         title: asText(e['name']),
         lines: [[asText(e['date']), asText(e['city'])].where((s) => s.isNotEmpty).join(' · '), asText(e['why'])],
+        action: _getThere(p, asText(e['name'])),
       ),
     if (p.extraDestinations.isNotEmpty) _subtitle('Popular places nearby'),
     for (final x in p.extraDestinations)
-      _item(icon: Icons.place_outlined, tint: AppColors.mint, color: AppColors.mintText, title: asText(x['name']), lines: [asText(x['why']), asText(x['howToAdd'])]),
+      _item(icon: Icons.place_outlined, tint: AppColors.mint, color: AppColors.mintText, title: asText(x['name']), lines: [asText(x['why']), asText(x['howToAdd'])], action: _getThere(p, asText(x['name']))),
     if (p.tips.isNotEmpty) _subtitle('Tips'),
     for (final t in p.tips) _item(icon: Icons.lightbulb_outline_rounded, tint: AppColors.skyTint, color: AppColors.chimney, title: asText(t['title']), lines: [asText(t['text'])]),
     if (p.assumptions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Assumed: ${p.assumptions.join(' · ')}', style: body(12.5, color: AppColors.muted))),
@@ -496,10 +503,16 @@ class _TripPageState extends State<TripPage> {
         ],
         action: p.example
             ? null
-            : _liveLink(
-                'Check live price on Google Hotels',
-                hotelLink(h, p),
-                _stayDates(h),
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _liveLink(
+                    'Check live price on Google Hotels',
+                    hotelLink(h, p),
+                    _stayDates(h),
+                  ),
+                  ?_getThere(p, asText(h['name'])),
+                ],
               ),
       ),
   ];
@@ -579,6 +592,21 @@ class _TripPageState extends State<TripPage> {
           ],
         ),
     ];
+  }
+
+  /// "Get there" under a place of the trip: the ways to get there from where you are.
+  Widget? _getThere(PlanView p, String name) {
+    if (p.example || name.trim().isEmpty) return null;
+    final d = tripDestinations(p).where((d) => d.name == name).firstOrNull ?? Destination(name);
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), visualDensity: VisualDensity.compact),
+        onPressed: () => showGetThere(d, p),
+        icon: const Icon(Icons.directions_rounded, size: 18),
+        label: const Text('Get there'),
+      ),
+    );
   }
 
   Widget _subtitle(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 8), child: Text(t, style: heading(18)));

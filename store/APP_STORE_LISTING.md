@@ -15,7 +15,10 @@ reached. This is the method My Wallet used to pass App Review on the first try (
       website team's v81 in `main`). It changes Privacy Policy section 18 to "My Holiday (iPhone
       and Android app)" with **no payments in the app**. Release it only after you confirm; check
       Admin shows version 82. (v80, already in v81, has the background trip plans.)
-- [ ] **Newest TestFlight build** (110 or later, uploaded only with your go-ahead): it has no
+- [ ] **Website release 85 is live** (WebSite branch `claude/my-holiday-v85`, on the website
+      team's v84): the local fares for "Get there", and the location line in Privacy Policy
+      section 18. Check Admin shows version 85.
+- [ ] **Newest TestFlight build** (111 or later, uploaded only with your go-ahead): it has no
       in-app purchases and runs on iPhone only.
 - [ ] **Sign in with Apple works**: `com.nestiy.smartholiday` is in `apple_client_ids` in the live
       `api/config.php` (it is in the template). Try it once on the TestFlight build.
@@ -82,8 +85,9 @@ Choose these data types. For **every** one the answers are the same:
 | User Content | Other User Content | Trip details (destinations, dates, budget, travellers, home city, nationality), plans, checklist ticks, Travel Bag documents and links |
 | Identifiers | User ID | The Nestiy account ID |
 
-If you chose **Purchases** or **Payment Info** before, remove them. Don't choose: Location (the
-app never reads the phone's location; "travelling from" is typed or picked by the user), Contacts,
+If you chose **Purchases** or **Payment Info** before, remove them. Don't choose: Location ("Get
+there" reads the phone's location only on the phone to work out distances, and never sends it:
+Apple counts only data sent off the device; "travelling from" is typed or picked by the user), Contacts,
 Health, Financial Info, Purchases, Browsing or Search History, Usage Data, Diagnostics, Device ID,
 Advertising Data, Sensitive Info.
 
@@ -93,7 +97,7 @@ Advertising Data, Sensitive Info.
 
 ### Screenshots
 
-Upload in order, 01 to 09. They're the real app screens with sample data
+Upload in order, 01 to 10. They're the real app screens with sample data
 (`test/store_screenshots_test.dart`, framed by `store/frame.py`). There are none of a price or
 purchase screen. Delete any older Pro or iPad screenshots from the version.
 
@@ -113,7 +117,8 @@ purchase screen. Delete any older Pro or iPad screenshots from the version.
 | 06 | Every ticket, in one bag |
 | 07 | Every trip, even offline |
 | 08 | Your travel globe |
-| 09 | Light and dark themes |
+| 09 | Get there, your way |
+| 10 | Light and dark themes |
 
 To make them again after the app changes:
 
@@ -154,6 +159,11 @@ YOUR TRAVEL BAG
 • Scan with the camera or add a PDF or photo
 • Only you can see it
 
+GET THERE, YOUR WAY
+• On your trip, pick a place or search one and see how to get there from where you are
+• Walking, public transport and taxi, each with the time it takes and the usual fare
+• Open Google Maps for step-by-step directions from where you are
+
 EVERY TRIP, EVEN OFFLINE
 • Turn a trip offline to keep its plan, checklist and Travel Bag on your phone, encrypted
 • Changes you make offline are sent when you're back online
@@ -191,7 +201,7 @@ Leave empty for version 1.0.0.
 
 ### Build
 
-Build → **+** → the newest TestFlight build (110 or later). Export compliance isn't asked:
+Build → **+** → the newest TestFlight build (111 or later). Export compliance isn't asked:
 `ITSAppUsesNonExemptEncryption` is `NO` in the app (it uses the HTTPS built into iOS, and its
 offline encryption only protects the user's own trips on the phone, which is exempt).
 
@@ -212,6 +222,8 @@ Leave this section empty: don't add any In-App Purchase or subscription to this 
 >
 > Sign in with Apple, Google and email are on the sign-in screen; a free account can also be created there. To delete an account: Profile → Delete account.
 > The camera is used only to scan tickets or passports into the Travel Bag; Photos access is used to add a photo, and to save the travel globe picture when sharing to Instagram.
+>
+> Location: "Get there" (on a trip's page) uses the phone's location only on the phone, to show how far a place is and estimate the time and fare on foot, by public transport and by taxi; the location is never sent to our servers. "Open in Google Maps" opens Google Maps with the place as the destination, and Google Maps starts from where the phone is.
 > Notifications: only "Your trip is ready" when a trip plan finishes while the app is in the background (no marketing, no push server).
 > Flight and hotel fares in a plan are AI estimates for the chosen dates; each has a link to check the live fare on Google Flights or Google Hotels.
 
@@ -241,6 +253,6 @@ In-App Purchases.
 | 2.1 Complete app | Demo account with a sample trip |
 | 4.8 Sign in with Apple | Offered next to Google and email |
 | 5.1.1(v) Account deletion | Profile → Delete account deletes the account and its data |
-| 5.1.1 Purpose strings | Camera, Photos and "add to Photos" texts say what they're for |
+| 5.1.1 Purpose strings | Camera, Photos, "add to Photos" and Location texts say what they're for |
 | 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, sections 15 and 18 (website v82) |
 | 2.3.3 Screenshots | Real iPhone screens of this version, none of prices or purchases |

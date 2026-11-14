@@ -33,6 +33,12 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   the steps from the app only if the website can't, and when the app is in the background a
   background download of `holiday.php?action=wait` (background_downloader) shows "Your trip is
   ready" as a notification. Older websites: the app runs the three steps itself, as before.
+- **Get there** (a trip's page, and under its hotels, places and events): pick a place of the
+  trip or search one, and see walking, public transport and taxi from where the phone is, each
+  with an estimated time and fare, then open Google Maps for directions (it starts from the
+  phone's location). Distances are worked out on the phone (`lib/getthere/`); the location is
+  never sent. Each city's usual fares come from the website (`holiday.php?action=fares`,
+  website 85) and are kept on the phone for 30 days, so they work offline.
 - **My trips** and **a trip's page**: overview, day-by-day, flights, hotels, visa and entry rules,
   costs, transport and food, budget status, "I went", delete, open on nestiy.com. Flights and
   hotels say on which day the prices were searched (the estimates are as of then) and have the
