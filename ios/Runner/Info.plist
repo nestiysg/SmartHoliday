@@ -32,6 +32,8 @@
 		<array>
 			<string>instagram</string>
 		</array>
+		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+		<string>My Holiday uses your location only while you use the app, on your phone, to show how far a place is and the ways to get there. It never tracks you in the background.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>My Holiday uses your location only on your phone, to show how far a place is and the ways to get there.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
