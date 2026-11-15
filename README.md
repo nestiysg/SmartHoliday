@@ -33,6 +33,12 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   the steps from the app only if the website can't, and when the app is in the background a
   background download of `holiday.php?action=wait` (background_downloader) shows "Your trip is
   ready" as a notification. Older websites: the app runs the three steps itself, as before.
+- **Trip theme** (Family with kids, Bachelor, Solo, Adventure, Playful, Scenery, Hiking, Culture,
+  Relax; `lib/trips/trip_theme.dart`): chosen on the plan form, and on top of a trip's itinerary.
+  Choosing another theme for a saved trip asks first, then Nestiy plans its days, places nearby
+  and food again for it (`holiday.php?action=retheme`, website 90); dates, cities, flights,
+  hotels, costs and each day's stay and documents stay. Needs internet; offline trips keep the
+  new plan on the phone.
 - **Nestiy's shot** (on each day card and day page; `lib/modules/trips/shots_page.dart`): the
   day's popular photo spots and how to take the shot (when, where to stand, angle, pose, tip),
   each with an **original Nestiy picture** drawn by Gemini for the guide from that text and the

@@ -18,11 +18,13 @@ reached. This is the method My Wallet used to pass App Review on the first try (
 - [ ] **Website release 85 is live** (WebSite branch `claude/my-holiday-v85`, on the website
       team's v84): the local fares for "Get there", and the location line in Privacy Policy
       section 18. Check Admin shows version 85.
+- [ ] **Website release 90 is live** (WebSite branch `claude/my-holiday-v90`, on v89): trip
+      themes.
 - [ ] **Website release 89 is live** (WebSite branch `claude/my-holiday-v89`, on v88):
       Nestiy's shot and today's exchange rates. Needs `gemini_api_key` for the photo spots.
 - [ ] **Website release 88 is live** (WebSite branch `claude/my-holiday-v88`, on the website
       team's v87): each day's stay and documents. Check Admin shows version 88.
-- [ ] **Newest TestFlight build** (113 or later, uploaded only with your go-ahead): it has no
+- [ ] **Newest TestFlight build** (114 or later, uploaded only with your go-ahead): it has no
       in-app purchases and runs on iPhone only.
 - [ ] **Sign in with Apple works**: `com.nestiy.smartholiday` is in `apple_client_ids` in the live
       `api/config.php` (it is in the template). Try it once on the TestFlight build.
@@ -146,6 +148,7 @@ PLAN A WHOLE TRIP IN ONE SENTENCE
 • Say where, when, who's going and your budget, like "Japan for 2, SGD 6,000, 7 days"
 • Get a day-by-day plan with morning, afternoon and evening ideas, tips and popular places nearby
 • See the likely total for your trip and whether it fits your budget
+• Pick a theme: family with kids, bachelor, solo, adventure, playful, scenery, hiking, culture or relax, and every day fits it
 • Rename a day or change it, then update the plan in one tap
 • Leave the app while Nestiy plans: you get a notification when your trip is ready
 
@@ -218,7 +221,7 @@ Leave empty for version 1.0.0.
 
 ### Build
 
-Build → **+** → the newest TestFlight build (113 or later). Export compliance isn't asked:
+Build → **+** → the newest TestFlight build (114 or later). Export compliance isn't asked:
 `ITSAppUsesNonExemptEncryption` is `NO` in the app (it uses the HTTPS built into iOS, and its
 offline encryption only protects the user's own trips on the phone, which is exempt).
 

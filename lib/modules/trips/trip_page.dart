@@ -14,6 +14,7 @@ import '../../getthere/get_there_page.dart';
 import '../../offline/trip_repository.dart';
 import '../../trips/models.dart';
 import '../../trips/trip_pdf.dart';
+import '../../trips/trip_theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/fx_strip.dart';
 import '../../widgets/offline_toggle.dart';
@@ -132,6 +133,8 @@ class _TripPageState extends State<TripPage> {
               ),
             ),
           ),
+          // the trip's theme, on top of the itinerary: choosing another plans the days again
+          if (!p.removed && !p.example) SliverToBoxAdapter(child: _themeBar(t)),
           if (!p.removed)
             SliverToBoxAdapter(
               child: SizedBox(
@@ -490,6 +493,65 @@ class _TripPageState extends State<TripPage> {
         ],
       ),
     );
+  }
+
+  /// "Trip theme": family, bachelor, solo, adventure… The places, food and things to do of every
+  /// day fit it (website 90).
+  Widget _themeBar(Trip t) {
+    final current = TripTheme.of(t.plan.trip['theme']);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 0, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Trip theme', style: body(13, color: AppColors.muted, weight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 40,
+            child: ListView(
+              key: const Key('trip-themes'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(right: 16),
+              children: [
+                for (final th in TripTheme.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      avatar: Icon(th.icon, size: 18, color: current == th ? AppColors.mintText : AppColors.muted),
+                      label: Text(th.label),
+                      selected: current == th,
+                      showCheckmark: false,
+                      onSelected: (_) => current == th ? null : _retheme(t, th),
+                      labelStyle: body(13.5, color: current == th ? AppColors.mintText : AppColors.ink, weight: FontWeight.w800),
+                      selectedColor: AppColors.mint,
+                      backgroundColor: AppColors.card,
+                      side: BorderSide(color: current == th ? AppColors.mintText : AppColors.line, width: 1.5),
+                      shape: const StadiumBorder(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _retheme(Trip t, TripTheme theme) async {
+    final ok = await confirmDialog(
+      'Make it a ${theme.label.toLowerCase()} trip?',
+      'Nestiy plans each day again: the places to visit, things to do and food will fit ${theme.label.toLowerCase()}. Your dates, cities, flights, hotels, stays and tickets stay as they are. It takes a minute or two.',
+      confirm: 'Plan again',
+      danger: false,
+    );
+    if (!ok) return;
+    try {
+      final saved = await busy(() => Get.find<TripRepository>().retheme(t.id, theme.id), label: 'Nestiy is planning your ${theme.label.toLowerCase()} trip…');
+      if (mounted) setState(() => _trip = saved);
+      showMessage('Your days are planned for ${theme.label.toLowerCase()}.');
+    } on TripException catch (e) {
+      showMessage(e.message, error: true);
+    }
   }
 
   void _openShots(int day) {

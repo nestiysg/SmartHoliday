@@ -115,6 +115,11 @@ class HolidayApi {
   Future<Trip> editDay(int id, int day, String title) async =>
       Trip(asMap((await api.post('holiday', 'edit', {'id': id, 'day': day, 'title': title}))['trip']));
 
+  /// Plans the trip's days, places nearby and food again for a new theme (website 90); dates,
+  /// cities, flights, hotels, costs and each day's stay and documents stay. Up to a few minutes.
+  Future<Trip> retheme(int id, String theme) async =>
+      Trip(asMap((await api.post('holiday', 'retheme', {'id': id, 'theme': theme}, const Duration(minutes: 4)))['trip']));
+
   /// Today's exchange rates for the trip (website 89).
   Future<TripFx> fx(int id) async => TripFx(asMap((await api.get('holiday', 'fx', query: {'id': '$id'}))['fx']));
 

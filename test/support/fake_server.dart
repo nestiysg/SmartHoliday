@@ -231,6 +231,21 @@ class FakeHolidayApi extends HolidayApi {
 
   int shotLookups = 0;
 
+  /// As the website in test mode (website 90): each day is planned again for the theme; the
+  /// traveller's own details for a day stay.
+  @override
+  Future<Trip> retheme(int id, String theme) async {
+    site._check();
+    final plan = site.trips[id]!['plan'] as Map;
+    (plan['trip'] as Map)['theme'] = theme;
+    for (final d in (plan['itinerary'] as List).cast<Map<String, dynamic>>()) {
+      d['title'] = '${theme[0].toUpperCase()}${theme.substring(1)} day in ${d['city']}';
+      d['morning'] = 'A $theme morning.';
+      d.remove('shots');
+    }
+    return get(id);
+  }
+
   /// As the website in test mode (NESTIY_HOLIDAY_MOCK): the day is rewritten for its title.
   @override
   Future<Trip> updateDay(int id, int day) async {

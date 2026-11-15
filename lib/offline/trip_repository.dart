@@ -361,6 +361,24 @@ class TripRepository extends GetxService {
     return Trip(j);
   }
 
+  /// A new theme for the trip: Nestiy plans its days again (needs internet). An offline trip sends
+  /// what is waiting first and keeps the new plan on the phone.
+  Future<Trip> retheme(int id, String theme) async {
+    if (isOffline(id)) {
+      await flush();
+      if (!online.value) throw const TripException('Changing the theme needs internet. Try again when you’re online.', offline: true);
+      if (pendingFor(id) > 0) throw const TripException('Some changes on this trip couldn’t be sent yet. Please try again in a moment.');
+    }
+    final t = await _net(() => holiday.retheme(id, theme));
+    if (isOffline(id)) {
+      await store.writeTrip(id, t.json);
+      await store.markSaved(id, title: t.title);
+      await _loadIndex();
+    }
+    revision.value++;
+    return t;
+  }
+
   /// "Nestiy's shot" for day [day]: kept with the day once found. Needs internet the first time;
   /// an offline trip keeps them on the phone.
   Future<Map<String, dynamic>> dayShots(int id, int day, {bool refresh = false}) async {

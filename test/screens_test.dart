@@ -364,7 +364,8 @@ void main() {
 
       testWidgets('plan a trip', (tester) async {
         await pump(tester, PlanFormPage(preset: PlanPreset.examples.first));
-        expect(find.text('Plan my trip'), findsOneWidget);
+        expect(find.text('Trip theme'), findsOneWidget);
+        expect(find.widgetWithText(ChoiceChip, 'Family with kids'), findsOneWidget);
         await shot(tester, '09-plan');
         await tester.tap(find.text('Any dates'));
         await tester.pumpAndSettle();
@@ -372,6 +373,9 @@ void main() {
         await shot(tester, '18-when');
         await tester.tapAt(const Offset(200, 120)); // close the sheet
         await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Plan my trip'), 300, scrollable: find.byType(Scrollable).first);
+        await tester.pumpAndSettle();
+        expect(find.text('Plan my trip'), findsOneWidget);
         // Travelling from and nationality are chosen from the country list.
         expect(find.text('Choose'), findsNWidgets(2));
         await tester.tap(find.text('Choose').last);
@@ -531,6 +535,31 @@ void main() {
         await settleIo(tester);
         await tester.pumpAndSettle();
         expect((Get.find<HolidayApi>() as FakeHolidayApi).shotLookups, 1);
+      });
+
+      testWidgets('the trip’s theme on top of the itinerary plans the days again', (tester) async {
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        expect(find.text('Trip theme'), findsOneWidget);
+        await tester.ensureVisible(find.text('Trip theme'));
+        await tester.pump();
+        await tester.dragUntilVisible(find.text('Hiking'), find.byKey(const Key('trip-themes')), const Offset(-200, 0));
+        await tester.pump();
+        await tester.tap(find.text('Hiking'));
+        await tester.pumpAndSettle();
+        expect(find.text('Make it a hiking trip?'), findsOneWidget);
+        await tester.tap(find.text('Plan again'));
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        expect(((site.trips[tokyo]!['plan'] as Map)['trip'] as Map)['theme'], 'hiking');
+        final hiking = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Hiking'));
+        expect(hiking.selected, isTrue);
+        await tester.pump(const Duration(seconds: 5)); // the message goes
+        await shot(tester, '26-trip-theme');
+        await tester.ensureVisible(find.text('Days'));
+        await tester.pump();
+        await tester.tap(find.text('Days'));
+        await tester.pump();
+        expect(find.textContaining('Hiking day in Tokyo', findRichText: true), findsWidgets);
       });
 
       testWidgets('globe and profile', (tester) async {

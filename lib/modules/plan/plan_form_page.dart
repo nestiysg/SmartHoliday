@@ -11,6 +11,7 @@ import '../../data/countries.dart';
 import '../../services/holiday_api.dart';
 import '../../widgets/common.dart';
 import '../../widgets/country_picker.dart';
+import '../../trips/trip_theme.dart';
 import '../../widgets/limit_notice.dart';
 import 'planning_page.dart';
 
@@ -54,6 +55,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
   String? _nationality;
   String _currency = 'SGD';
   String _class = 'Middle';
+  TripTheme? _theme;
   int _adults = 2;
   final List<String> _kids = [];
   DateTimeRange? _dates;
@@ -103,6 +105,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
       'budget': ?budget,
       'currency': _currency,
       'travelClass': _class,
+      if (_theme != null) 'theme': _theme!.id,
       'adults': _adults,
       'children': _kids.length,
       'childAges': _kids,
@@ -232,6 +235,22 @@ class _PlanFormPageState extends State<PlanFormPage> {
                       ),
                     ),
                   ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _label('Trip theme'),
+          // the places, things to do and food fit it (website 90)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final t in TripTheme.values)
+                ChoiceChip(
+                  avatar: Icon(t.icon, size: 18, color: _theme == t ? AppColors.accent : AppColors.muted),
+                  label: Text(t.label),
+                  selected: _theme == t,
+                  onSelected: (on) => setState(() => _theme = on ? t : null),
                 ),
             ],
           ),
