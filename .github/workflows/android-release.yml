@@ -1,6 +1,6 @@
 # Builds the My Holiday Android app bundle (.aab) for Google Play, signed with the upload key.
-# Runs from the Actions tab ("Run workflow") or when an android-* tag is pushed, never on an
-# ordinary push. It does not publish anything: download the "my-holiday-aab" artifact from the run
+# Runs from the Actions tab ("Run workflow", once this file is on main), when an android-* tag is
+# pushed, or when this file itself changes on the app's working branch; never on other pushes. It does not publish anything: download the "my-holiday-aab" artifact from the run
 # and upload it in Google Play Console.
 #
 # Signing (repository secrets, Settings → Secrets and variables → Actions):
@@ -18,6 +18,8 @@ on:
   workflow_dispatch:
   push:
     tags: ['android-*']
+    branches: ['claude/upbeat-clarke-ny3jxy']
+    paths: ['.github/workflows/android-release.yml']
 
 concurrency:
   group: android-release-${{ github.ref }}
