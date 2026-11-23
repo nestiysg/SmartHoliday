@@ -11,21 +11,14 @@ reached. This is the method My Wallet used to pass App Review on the first try (
 
 ## 0. Before you start (do these first)
 
-- [ ] **Website release 82 is live** (WebSite branch `claude/my-holiday-v82`, built on the
-      website team's v81 in `main`). It changes Privacy Policy section 18 to "My Holiday (iPhone
-      and Android app)" with **no payments in the app**. Release it only after you confirm; check
-      Admin shows version 82. (v80, already in v81, has the background trip plans.)
-- [ ] **Website release 85 is live** (WebSite branch `claude/my-holiday-v85`, on the website
-      team's v84): the local fares for "Get there", and the location line in Privacy Policy
-      section 18. Check Admin shows version 85.
-- [ ] **Website release 90 is live** (WebSite branch `claude/my-holiday-v90`, on v89): trip
-      themes.
-- [ ] **Website release 89 is live** (WebSite branch `claude/my-holiday-v89`, on v88):
-      Nestiy's shot and today's exchange rates. Needs `gemini_api_key` for the photo spots.
-- [ ] **Website release 88 is live** (WebSite branch `claude/my-holiday-v88`, on the website
-      team's v87): each day's stay and documents. Check Admin shows version 88.
-- [ ] **Newest TestFlight build** (114 or later, uploaded only with your go-ahead): it has no
-      in-app purchases and runs on iPhone only.
+- [ ] **Website v112 or later is live** (the website team's `main` is at v113). Check
+      nestiy.com Admin shows 112 or higher. It has everything the app uses: background plans,
+      "Get there" fares, each day's stay and documents, Nestiy's shot, exchange rates, trip themes
+      and themes in your own words, and Privacy Policy sections 15 and 18 ("My Holiday (iPhone
+      and Android app)", no payments in the app, the AI providers, location used only on the
+      phone). Nestiy's shot and own-words themes need `gemini_api_key` in the live config.
+- [ ] **Newest TestFlight build: 115** (uploaded 23 Nov 2026): no in-app purchases, iPhone only,
+      Eggi as Nestiy, trip themes in your own words.
 - [ ] **Sign in with Apple works**: `com.nestiy.smartholiday` is in `apple_client_ids` in the live
       `api/config.php` (it is in the template). Try it once on the TestFlight build.
 - [ ] **Demo account for App Review** on nestiy.com, e.g. `appreview@nestiy.com` with a strong
@@ -76,7 +69,7 @@ Result: **4+**.
 
 ## 4. App Privacy (left menu → App Privacy)
 
-- **Privacy Policy URL:** `https://www.nestiy.com/privacy-policy.html` (sections 15 and 18, website v82)
+- **Privacy Policy URL:** `https://www.nestiy.com/privacy-policy.html` (sections 15 and 18)
 - **Do you or your third-party partners collect data from this app?** Yes
 
 Choose these data types. For **every** one the answers are the same:
@@ -168,7 +161,7 @@ YOUR TRAVEL BAG
 
 NESTIY'S SHOT
 • For each day, the photo spots people love most, including ones locals and photographers know
-• Where to stand, the camera angle, the best light and a pose, shown in a picture of Nestiy
+• Where to stand, the camera angle, the best light and a pose, shown in an original picture of Nestiy
 • Get there from where you are, or see people's photos of the spot on the web
 
 TODAY'S EXCHANGE RATE
@@ -221,7 +214,7 @@ Leave empty for version 1.0.0.
 
 ### Build
 
-Build → **+** → the newest TestFlight build (114 or later). Export compliance isn't asked:
+Build → **+** → build **115** (or a newer TestFlight build). Export compliance isn't asked:
 `ITSAppUsesNonExemptEncryption` is `NO` in the app (it uses the HTTPS built into iOS, and its
 offline encryption only protects the user's own trips on the phone, which is exempt).
 
@@ -245,7 +238,8 @@ Leave this section empty: don't add any In-App Purchase or subscription to this 
 >
 > Location: "Get there" (on a trip's page) uses the phone's location only on the phone, to show how far a place is and estimate the time and fare on foot, by public transport and by taxi; the location is never sent to our servers. "Open in Google Maps" opens Google Maps with the place as the destination, and Google Maps starts from where the phone is.
 > Notifications: only "Your trip is ready" when a trip plan finishes while the app is in the background (no marketing, no push server).
-> Nestiy's shot (a day of a trip): the photo spots are described by our AI from public web search, and each picture is an original illustration of our character Nestiy drawn by AI for the guide; no one's photos are copied or shown. "See people's photos" opens a web search in the browser.
+> Nestiy's shot (a day of a trip): the photo spots are described by our AI from public web search, and each picture is an original illustration of our character Nestiy (Eggi) drawn by AI for the guide; no one's photos are copied or shown. "See people's photos" opens a web search in the browser.
+> AI: trip plans, theme changes (including a theme the user types, e.g. "street food and night markets") and Nestiy's shot are made by our server with our AI providers, Anthropic (Claude) and Google (Gemini, with Google Search). Before the first plan the app asks the user to accept the My Holiday terms, which say this; the Privacy Policy (sections 15 and 18) names the providers. Only the trip details are sent, never the user's name or email. Each plan is labelled as AI-researched estimates, not bookings.
 > Exchange rates come from ExchangeRate-API (credited in the converter).
 > Flight and hotel fares in a plan are AI estimates for the chosen dates; each has a link to check the live fare on Google Flights or Google Hotels.
 
@@ -276,5 +270,6 @@ In-App Purchases.
 | 4.8 Sign in with Apple | Offered next to Google and email |
 | 5.1.1(v) Account deletion | Profile → Delete account deletes the account and its data |
 | 5.1.1 Purpose strings | Camera, Photos, "add to Photos" and Location texts say what they're for |
-| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, sections 15 and 18 (website v82) |
+| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, sections 15 and 18 |
+| 5.1.2(i) Data shared with AI | The terms accepted before the first plan and Privacy Policy section 15 name the AI providers; only trip details are sent |
 | 2.3.3 Screenshots | Real iPhone screens of this version, none of prices or purchases |
