@@ -1,11 +1,11 @@
-# Smart Holiday app: design brief (first draft, for review)
+# My Holiday app: design brief (first draft, for review)
 
 Status: **graphic mockups only, waiting for comments before full development.**
 Live screens: https://claude.ai/artifact/EDtqELr1dGiKx6huWqzugT (sources in `design/screens/`, PNG captures in `design/captures/`).
 
 ## What the app is
 
-The phone app (iPhone + Android) for **Smart Holiday**, the AI trip planner on nestiy.com
+The phone app (iPhone + Android) for **My Holiday**, the AI trip planner on nestiy.com
 (`smart-holiday.html` in the WebSite repo). It brings every website feature to the phone, with
 Nestiy as the guide, in a clean, card-based layout similar to the reference screenshot.
 
@@ -72,4 +72,4 @@ Profile offers Light / Dark / Auto (follows the phone).
 1. Screens and order OK? Anything to add (e.g. a separate "My trips" list, onboarding tour)?
 2. Colours: coral primary in light, peach-gold in dark — keep, or closer to the website's current theme?
 3. Tech: React Native (Expo) like a typical cross-platform app, or match the Smart Office app's stack?
-4. App name in the stores: "Smart Holiday by Nestiy"?
+4. App name in the stores: "My Holiday by Nestiy"?

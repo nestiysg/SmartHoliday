@@ -255,7 +255,7 @@ Future<bool> confirmDialog(String title, String message, {String confirm = 'Dele
   return ok == true;
 }
 
-Future<String?> textInputDialog(String title, {String initial = '', String label = 'Name', String action = 'Save', int maxLength = 120, int maxLines = 1}) {
+Future<String?> textInputDialog(String title, {String initial = '', String label = 'Name', String action = 'Save', int maxLength = 120, int maxLines = 1, String? hint}) {
   final ctrl = TextEditingController(text: initial);
   return Get.dialog<String>(
     barrierColor: kDialogBarrier,
@@ -267,7 +267,7 @@ Future<String?> textInputDialog(String title, {String initial = '', String label
         maxLength: maxLength,
         maxLines: maxLines,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(labelText: label),
+        decoration: InputDecoration(labelText: label, hintText: hint),
         onSubmitted: maxLines == 1 ? (v) => Get.back(result: v.trim()) : null,
       ),
       actions: [

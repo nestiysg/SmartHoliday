@@ -387,6 +387,15 @@ void main() {
         expect(find.textContaining('Singapore'), findsOneWidget);
         // the account's limits aren't shown until one is reached
         expect(find.textContaining('trip plans left'), findsNothing);
+        // a theme in your own words (website 112)
+        await tester.ensureVisible(find.byKey(const Key('own-theme')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('own-theme')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('own-theme-text')), findsOneWidget);
+        await tester.enterText(find.byKey(const Key('own-theme-text')), 'Street food and night markets');
+        await tester.pumpAndSettle();
+        expect(find.text('Nestiy designs every day around it.'), findsOneWidget);
       });
 
       testWidgets('planning: you can leave, Nestiy says when the trip is ready', (tester) async {
@@ -560,6 +569,33 @@ void main() {
         await tester.tap(find.text('Days'));
         await tester.pump();
         expect(find.textContaining('Hiking day in Tokyo', findRichText: true), findsWidgets);
+      });
+
+      testWidgets('a trip theme in your own words plans the days around it', (tester) async {
+        await pump(tester, TripPage(tripId: tokyo, title: '7 days in Tokyo & Kyoto'));
+        await tester.ensureVisible(find.text('Trip theme'));
+        await tester.pump();
+        await tester.dragUntilVisible(find.byKey(const Key('own-theme')), find.byKey(const Key('trip-themes')), const Offset(-200, 0));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('own-theme')));
+        await tester.pumpAndSettle();
+        expect(find.text('Your trip theme'), findsOneWidget);
+        await tester.enterText(find.byType(TextField).last, 'street food and night markets');
+        await tester.tap(find.text('Plan again'));
+        await settleIo(tester);
+        await tester.pumpAndSettle();
+        expect(((site.trips[tokyo]!['plan'] as Map)['trip'] as Map)['theme'], 'street food and night markets');
+        await tester.pump(const Duration(seconds: 5)); // the message goes
+        await tester.dragUntilVisible(find.text('street food and night markets'), find.byKey(const Key('trip-themes')), const Offset(200, 0));
+        await tester.pump();
+        final own = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'street food and night markets'));
+        expect(own.selected, isTrue);
+        await shot(tester, '27-own-theme');
+        await tester.ensureVisible(find.text('Days'));
+        await tester.pump();
+        await tester.tap(find.text('Days'));
+        await tester.pump();
+        expect(find.textContaining('Street food and night markets day in Tokyo', findRichText: true), findsWidgets);
       });
 
       testWidgets('globe and profile', (tester) async {

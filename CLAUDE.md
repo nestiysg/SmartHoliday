@@ -15,12 +15,14 @@ the character goes alongside it.
 empty states, onboarding, emails, marketing, store artwork), read `brand/NESTIY_CHARACTER.md` (in the `nestiysg/WebSite` repo) and
 look at `design/brand/nestiy-turnaround.jpg` first, and use Nestiy as described there.
 
-For the AI assistant and any new artwork, use the **official 3D renders** in the WebSite repo's
-`brand/nestiy/3d/` (October 2026). This app's `assets/nestiy/*.webp` are made from them with
-`python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`; add a pose there (and to `NestiyPose`).
-Don't redraw the character by hand.
+**My Holiday uses Eggi** (owner's decision, 23 Nov 2026): the egg-shaped white robot head with a black
+screen face and glowing cyan eyes (WebSite repo `brand/eggi/`, see its README). This app's
+`assets/nestiy/*.webp` (and `assets/nestiy/festival/`) are made from its official renders with
+`python3 tools/make_nestiy.py ../WebSite/brand/eggi/png eggi`; add a pose there (and to `NestiyPose`).
+The pose names in code stay the same. The Fairy renders (`brand/nestiy/3d/`) stay in the WebSite
+repo. Don't redraw the character by hand.
 
-**Exception, Smart Holiday app icon (owner's request, Oct 2026):** the Smart Holiday launcher icon is
+**Exception, My Holiday app icon (owner's request, Oct 2026):** the My Holiday launcher icon is
 the owner's own artwork (a suitcase, a plane and a globe on a soft sky-blue square,
 `assets/icon/source/app_icon_original.jpg`), not the official logo. The splash screen and in-app
 logo places still use the official logo.

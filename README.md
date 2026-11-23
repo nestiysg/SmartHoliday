@@ -3,11 +3,11 @@
 **Name:** the app is called **My Holiday** (renamed from Smart Holiday in Oct 2026). Its identifiers stay
 as they were so accounts, purchases and updates carry on: bundle ID `com.nestiy.smartholiday`, the
 website client `smart-holiday-app` and this repository's name. On the
-website the planner is still called Smart Holiday.
+website the planner is called My Holiday too.
 
-The Nestiy **Smart Holiday** app: AI trip plans, a travel checklist and a Travel Bag for every
-trip, with Nestiy as the guide. It uses the **same accounts, trips, checklists, Travel Bags and
-plan limits as Smart Holiday on the website** (www.nestiy.com/smart-holiday.html): it talks to the
+The Nestiy **My Holiday** app: AI trip plans, a travel checklist and a Travel Bag for every
+trip, with Nestiy (Eggi) as the guide. It uses the **same accounts, trips, checklists, Travel Bags and
+plan limits as My Holiday on the website** (www.nestiy.com/smart-holiday.html): it talks to the
 website's PHP API in `nestiysg/WebSite` → `api/` (`auth.php`, `holiday.php`, `bag.php`), like the
 Smart Office app does. Work started in the app continues on the website and the other way round.
 
@@ -34,7 +34,9 @@ Built with Flutter, the same stack and structure as the Smart Office app (`nesti
   background download of `holiday.php?action=wait` (background_downloader) shows "Your trip is
   ready" as a notification. Older websites: the app runs the three steps itself, as before.
 - **Trip theme** (Family with kids, Bachelor, Solo, Adventure, Playful, Scenery, Hiking, Culture,
-  Relax; `lib/trips/trip_theme.dart`): chosen on the plan form, and on top of a trip's itinerary.
+  Relax; `lib/trips/trip_theme.dart`), or **your own words** ("street food and night markets",
+  up to 80 characters; website 112, designed with Gemini): chosen on the plan form ("Your own"), and
+  on top of a trip's itinerary ("Your own…").
   Choosing another theme for a saved trip asks first, then Nestiy plans its days, places nearby
   and food again for it (`holiday.php?action=retheme`, website 90); dates, cities, flights,
   hotels, costs and each day's stay and documents stay. Needs internet; offline trips keep the
@@ -201,9 +203,9 @@ Manrope, Nestiy green buttons and selections on an off-white page, white cards w
 green-tinted charcoal in dark mode, tab headers with the official logo in a soft green tile, and a
 green greeting card with Nestiy on Explore (`lib/app/theme.dart`, `TabHeader` in
 `lib/widgets/common.dart`). Pictures of the real screens in both themes: `design/app-screens/`.
-**Nestiy**: the official 3D renders (WebSite repo `brand/nestiy/3d/`), made into
-`assets/nestiy/*.webp` (and the festival looks in `assets/nestiy/festival/`) by
-`python3 tools/make_nestiy.py ../WebSite/brand/nestiy/3d`.
+**Nestiy**: My Holiday shows **Eggi** (owner's decision, 23 Nov 2026), from its official renders
+(WebSite repo `brand/eggi/png/`), made into `assets/nestiy/*.webp` (and the festival looks in
+`assets/nestiy/festival/`) by `python3 tools/make_nestiy.py ../WebSite/brand/eggi/png eggi`.
 The **app icon** is the owner's artwork (a suitcase, a plane and a globe on a soft sky-blue square,
 `assets/icon/source/app_icon_original.jpg`; `python3 tools/make_icon.py`, then
 `dart run flutter_launcher_icons`). The splash screen (white in light and dark mode,

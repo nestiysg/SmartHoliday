@@ -1,7 +1,7 @@
 {
   "v": 3,
   "createdOnFiles": {"v": 1, "at": "2026-10-19T14:30:00Z"},
-  "title": "Smart Holiday App Screens",
+  "title": "My Holiday App Screens",
   "launch": {"view": "canvas"},
   "pages": [],
   "boards": {
@@ -37,8 +37,8 @@
     "TravelBag-Dark.dc.html", "BagGroup-Dark.dc.html", "BagAdd-Dark.dc.html"
   ],
   "notes": {
-    "lightTitle": {"x": 0, "y": -300, "text": "Smart Holiday · Light theme (Nestiy sky)", "kind": "title1", "maxW": 5090},
-    "darkTitle": {"x": 0, "y": 964, "text": "Smart Holiday · Dark theme (Nestiy twilight)", "kind": "title1", "maxW": 5090}
+    "lightTitle": {"x": 0, "y": -300, "text": "My Holiday · Light theme (Nestiy sky)", "kind": "title1", "maxW": 5090},
+    "darkTitle": {"x": 0, "y": 964, "text": "My Holiday · Dark theme (Nestiy twilight)", "kind": "title1", "maxW": 5090}
   },
   "designSystems": []
 }

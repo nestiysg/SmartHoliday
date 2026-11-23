@@ -1,7 +1,7 @@
 import 'dart:io' show Platform;
 
-/// App-wide settings. Smart Holiday talks to the same PHP API (and so the same accounts,
-/// trips, Travel Bags and plan limits) as Smart Holiday on the website.
+/// App-wide settings. My Holiday talks to the same PHP API (and so the same accounts,
+/// trips, Travel Bags and plan limits) as My Holiday on the website.
 class AppConfig {
   AppConfig._();
 
@@ -11,7 +11,7 @@ class AppConfig {
 
   static String get apiBase => '$siteUrl/api';
 
-  /// Smart Holiday on the website.
+  /// My Holiday on the website.
   static String get webHolidayUrl => '$siteUrl/smart-holiday.html';
 
   static const String privacyUrl = 'https://www.nestiy.com/privacy-policy.html';

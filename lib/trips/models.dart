@@ -67,7 +67,7 @@ class Trip {
   }
 }
 
-/// Typed reading of a Smart Holiday plan (the JSON the website's planner saves).
+/// Typed reading of a My Holiday plan (the JSON the website's planner saves).
 class PlanView {
   PlanView(this.json);
   final Map<String, dynamic> json;

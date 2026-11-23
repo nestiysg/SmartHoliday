@@ -148,7 +148,7 @@ PLAN A WHOLE TRIP IN ONE SENTENCE
 • Say where, when, who's going and your budget, like "Japan for 2, SGD 6,000, 7 days"
 • Get a day-by-day plan with morning, afternoon and evening ideas, tips and popular places nearby
 • See the likely total for your trip and whether it fits your budget
-• Pick a theme: family with kids, bachelor, solo, adventure, playful, scenery, hiking, culture or relax, and every day fits it
+• Pick a theme, like family with kids, adventure or relax, or type your own, like "street food and night markets", and every day fits it
 • Rename a day or change it, then update the plan in one tap
 • Leave the app while Nestiy plans: you get a notification when your trip is ready
 
@@ -236,7 +236,7 @@ Leave this section empty: don't add any In-App Purchase or subscription to this 
 - **Contact information:** your first and last name, phone number and email.
 - **Notes** (paste):
 
-> My Holiday is the free mobile companion of nestiy.com (our Smart Holiday trip planner): it uses the same Nestiy account and the same trips as the website. The demo account above has a sample trip with a plan and a Travel Bag document.
+> My Holiday is the free mobile companion of nestiy.com (our My Holiday trip planner): it uses the same Nestiy account and the same trips as the website. The demo account above has a sample trip with a plan and a Travel Bag document.
 >
 > Account limits: the app contains no in-app purchases and no prices, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (new AI trip plans per month, and storage for Travel Bag documents), which the website sets for each account. When one is reached, the app only shows a notice saying which limit was reached.
 >

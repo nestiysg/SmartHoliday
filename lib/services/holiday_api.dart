@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import '../api/api_client.dart';
 import '../trips/models.dart';
 
-/// Smart Holiday status: the monthly plan allowance and the terms to accept.
+/// My Holiday status: the monthly plan allowance and the terms to accept.
 class HolidayStatus {
   HolidayStatus(this.json);
   final Map<String, dynamic> json;

@@ -56,6 +56,9 @@ class _PlanFormPageState extends State<PlanFormPage> {
   String _currency = 'SGD';
   String _class = 'Middle';
   TripTheme? _theme;
+  // a theme in the traveller's own words (website 112); used when _ownTheme is on
+  bool _ownTheme = false;
+  final _themeText = TextEditingController();
   int _adults = 2;
   final List<String> _kids = [];
   DateTimeRange? _dates;
@@ -91,7 +94,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
 
   @override
   void dispose() {
-    for (final c in [_dest, _budget]) {
+    for (final c in [_dest, _budget, _themeText]) {
       c.dispose();
     }
     super.dispose();
@@ -105,7 +108,10 @@ class _PlanFormPageState extends State<PlanFormPage> {
       'budget': ?budget,
       'currency': _currency,
       'travelClass': _class,
-      if (_theme != null) 'theme': _theme!.id,
+      if (_ownTheme && _themeText.text.trim().isNotEmpty)
+        'theme': _themeText.text.trim()
+      else if (_theme != null)
+        'theme': _theme!.id,
       'adults': _adults,
       'children': _kids.length,
       'childAges': _kids,
@@ -247,13 +253,38 @@ class _PlanFormPageState extends State<PlanFormPage> {
             children: [
               for (final t in TripTheme.values)
                 ChoiceChip(
-                  avatar: Icon(t.icon, size: 18, color: _theme == t ? AppColors.accent : AppColors.muted),
+                  avatar: Icon(t.icon, size: 18, color: !_ownTheme && _theme == t ? AppColors.accent : AppColors.muted),
                   label: Text(t.label),
-                  selected: _theme == t,
-                  onSelected: (on) => setState(() => _theme = on ? t : null),
+                  selected: !_ownTheme && _theme == t,
+                  onSelected: (on) => setState(() {
+                    _theme = on ? t : null;
+                    _ownTheme = false;
+                  }),
                 ),
+              ChoiceChip(
+                key: const Key('own-theme'),
+                avatar: Icon(Icons.edit_rounded, size: 18, color: _ownTheme ? AppColors.accent : AppColors.muted),
+                label: const Text('Your own'),
+                selected: _ownTheme,
+                onSelected: (on) => setState(() => _ownTheme = on),
+              ),
             ],
           ),
+          if (_ownTheme) ...[
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('own-theme-text'),
+              controller: _themeText,
+              autofocus: true,
+              maxLength: TripTheme.ownMaxLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Your trip theme',
+                hintText: 'e.g. street food and night markets',
+                helperText: 'Nestiy designs every day around it.',
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           AppCard(
             shadow: false,

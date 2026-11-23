@@ -495,10 +495,28 @@ class _TripPageState extends State<TripPage> {
     );
   }
 
-  /// "Trip theme": family, bachelor, solo, adventure… The places, food and things to do of every
-  /// day fit it (website 90).
+  /// "Trip theme": family, bachelor, solo, adventure… or the traveller's own words (website 112).
+  /// The places, food and things to do of every day fit it (website 90).
   Widget _themeBar(Trip t) {
-    final current = TripTheme.of(t.plan.trip['theme']);
+    final raw = t.plan.trip['theme'];
+    final current = TripTheme.of(raw);
+    final own = current == null ? TripTheme.labelOf(raw) : '';
+    Widget chip({Key? key, required IconData icon, required String label, required bool selected, required VoidCallback? onTap}) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        key: key,
+        avatar: Icon(icon, size: 18, color: selected ? AppColors.mintText : AppColors.muted),
+        label: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 220), child: Text(label, overflow: TextOverflow.ellipsis)),
+        selected: selected,
+        showCheckmark: false,
+        onSelected: (_) => onTap?.call(),
+        labelStyle: body(13.5, color: selected ? AppColors.mintText : AppColors.ink, weight: FontWeight.w800),
+        selectedColor: AppColors.mint,
+        backgroundColor: AppColors.card,
+        side: BorderSide(color: selected ? AppColors.mintText : AppColors.line, width: 1.5),
+        shape: const StadiumBorder(),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 0, 0),
       child: Column(
@@ -513,22 +531,10 @@ class _TripPageState extends State<TripPage> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(right: 16),
               children: [
+                if (own.isNotEmpty) chip(icon: Icons.auto_awesome_rounded, label: own, selected: true, onTap: () => _ownTheme(t, own)),
                 for (final th in TripTheme.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      avatar: Icon(th.icon, size: 18, color: current == th ? AppColors.mintText : AppColors.muted),
-                      label: Text(th.label),
-                      selected: current == th,
-                      showCheckmark: false,
-                      onSelected: (_) => current == th ? null : _retheme(t, th),
-                      labelStyle: body(13.5, color: current == th ? AppColors.mintText : AppColors.ink, weight: FontWeight.w800),
-                      selectedColor: AppColors.mint,
-                      backgroundColor: AppColors.card,
-                      side: BorderSide(color: current == th ? AppColors.mintText : AppColors.line, width: 1.5),
-                      shape: const StadiumBorder(),
-                    ),
-                  ),
+                  chip(icon: th.icon, label: th.label, selected: current == th, onTap: current == th ? null : () => _retheme(t, th.id, th.label)),
+                chip(key: const Key('own-theme'), icon: Icons.edit_rounded, label: 'Your own…', selected: false, onTap: () => _ownTheme(t, own)),
               ],
             ),
           ),
@@ -537,18 +543,30 @@ class _TripPageState extends State<TripPage> {
     );
   }
 
-  Future<void> _retheme(Trip t, TripTheme theme) async {
-    final ok = await confirmDialog(
-      'Make it a ${theme.label.toLowerCase()} trip?',
-      'Nestiy plans each day again: the places to visit, things to do and food will fit ${theme.label.toLowerCase()}. Your dates, cities, flights, hotels, stays and tickets stay as they are. It takes a minute or two.',
-      confirm: 'Plan again',
-      danger: false,
-    );
-    if (!ok) return;
+  /// Lets people type their own theme ("street food and night markets"); Nestiy designs the days
+  /// around it (website 112, with Gemini).
+  Future<void> _ownTheme(Trip t, String current) async {
+    final v = await textInputDialog('Your trip theme', initial: current, label: 'Theme', hint: 'e.g. street food and night markets', action: 'Plan again', maxLength: TripTheme.ownMaxLength);
+    final theme = v?.trim() ?? '';
+    if (theme.isEmpty || theme == current) return;
+    await _retheme(t, theme, theme, ask: false);
+  }
+
+  Future<void> _retheme(Trip t, String theme, String label, {bool ask = true}) async {
+    final name = label.toLowerCase();
+    if (ask) {
+      final ok = await confirmDialog(
+        'Make it a $name trip?',
+        'Nestiy plans each day again: the places to visit, things to do and food will fit $name. Your dates, cities, flights, hotels, stays and tickets stay as they are. It takes a minute or two.',
+        confirm: 'Plan again',
+        danger: false,
+      );
+      if (!ok) return;
+    }
     try {
-      final saved = await busy(() => Get.find<TripRepository>().retheme(t.id, theme.id), label: 'Nestiy is planning your ${theme.label.toLowerCase()} trip…');
+      final saved = await busy(() => Get.find<TripRepository>().retheme(t.id, theme), label: 'Nestiy is planning your $name trip…');
       if (mounted) setState(() => _trip = saved);
-      showMessage('Your days are planned for ${theme.label.toLowerCase()}.');
+      showMessage('Your days are planned for $name.');
     } on TripException catch (e) {
       showMessage(e.message, error: true);
     }

@@ -1,4 +1,4 @@
-# Builds the Smart Holiday iPhone / iPad app on GitHub's Macs and uploads it to TestFlight.
+# Builds the My Holiday iPhone / iPad app on GitHub's Macs and uploads it to TestFlight.
 # Uploads only with the owner's approval each time: it runs from the Actions tab ("Run workflow")
 # or when a testflight-* tag is pushed (e.g. testflight-109), never on an ordinary push.
 # Same method as the Smart Office and main Nestiy apps.
@@ -118,7 +118,7 @@ jobs:
 
       - name: Build the app
         run: |
-          # Smart Holiday uses Swift Package Manager (no Podfile)
+          # My Holiday uses Swift Package Manager (no Podfile)
           flutter config --enable-swift-package-manager
           flutter pub get
           # Every upload needs a new build number.
