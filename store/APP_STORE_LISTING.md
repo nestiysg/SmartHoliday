@@ -126,6 +126,18 @@ flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STO
 python3 store/frame.py
 ```
 
+### Header and Search Results (Product Page Information)
+
+Optional, as in Smart Office: App Store Connect → the version page → Product Page Information →
+Header / Search Results. Without them the App Store shows the screenshots.
+`python3 store/creative.py` makes them (after the screenshots), with Eggi in the middle where every
+device shows it.
+
+| Tab | File | Size |
+| --- | --- | --- |
+| Header | `store/appstore/creative/header.png` | 3840 × 1646 (21:9) |
+| Search Results | `store/appstore/creative/search-results.png` | 3840 × 2560 (3:2) |
+
 The App Store icon comes from the build; `store/appstore/app-icon-1024.png` is a copy if a form
 asks for it.
 
