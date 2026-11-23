@@ -1,0 +1,113 @@
+# Builds the My Holiday Android app bundle (.aab) for Google Play, signed with the upload key.
+# Runs from the Actions tab ("Run workflow") or when an android-* tag is pushed, never on an
+# ordinary push. It does not publish anything: download the "my-holiday-aab" artifact from the run
+# and upload it in Google Play Console.
+#
+# Signing (repository secrets, Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64   the upload keystore (.jks), base64
+#   ANDROID_KEYSTORE_PASSWORD its password (also used for the key)
+#   ANDROID_KEY_ALIAS         the key's alias (e.g. upload)
+#
+# First run without these secrets: the run makes a new upload key, signs the bundle with it and
+# attaches it as the "upload-key-SAVE-THIS" artifact (kept 7 days). Save it somewhere safe and add
+# the three secrets from it, or every later run makes a different key, which Google Play refuses
+# once the first bundle is uploaded.
+name: Android release (.aab)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['android-*']
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Upload key
+        id: key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          KS="$RUNNER_TEMP/upload.jks"
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ] && [ -n "$ALIAS" ]; then
+            echo "$KEYSTORE" | base64 --decode > "$KS"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No upload key secrets: making a new upload key. Save the upload-key-SAVE-THIS artifact and add the three ANDROID_* secrets from it before the next run."
+            PASSWORD=$(openssl rand -hex 20)
+            ALIAS=upload
+            keytool -genkeypair -v -keystore "$KS" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias "$ALIAS" -storepass "$PASSWORD" -keypass "$PASSWORD" -dname "CN=Nestiy, O=Nestiy, C=SG"
+            mkdir -p "$RUNNER_TEMP/newkey"
+            cp "$KS" "$RUNNER_TEMP/newkey/upload.jks"
+            base64 -w0 "$KS" > "$RUNNER_TEMP/newkey/ANDROID_KEYSTORE_BASE64.txt"
+            printf '%s' "$PASSWORD" > "$RUNNER_TEMP/newkey/ANDROID_KEYSTORE_PASSWORD.txt"
+            printf '%s' "$ALIAS" > "$RUNNER_TEMP/newkey/ANDROID_KEY_ALIAS.txt"
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS" "$PASSWORD" "$ALIAS" "$PASSWORD" > android/key.properties
+          # SHA-1 of the upload key: add it (and Play's app signing key SHA-1) to the Android OAuth
+          # client in Google Cloud so Google sign-in works.
+          SHA1=$(keytool -list -v -keystore "$KS" -alias "$ALIAS" -storepass "$PASSWORD" | awk '/SHA1:/{print $2}')
+          echo "Upload key SHA-1: $SHA1"
+          echo "sha1=$SHA1" >> "$GITHUB_OUTPUT"
+
+      - name: Build the app bundle
+        run: |
+          flutter pub get
+          # Every upload to Google Play needs a higher version code.
+          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
+          echo "Version code: $BUILD_NUMBER"
+          flutter build appbundle --release --build-number=$BUILD_NUMBER
+          mkdir -p out
+          cp build/app/outputs/bundle/release/app-release.aab "out/my-holiday-$BUILD_NUMBER.aab"
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-holiday-aab
+          path: out/*.aab
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.new == 'true'
+        with:
+          name: upload-key-SAVE-THIS
+          path: ${{ runner.temp }}/newkey/
+          retention-days: 7
+
+      - name: Summary
+        run: |
+          {
+            echo "## My Holiday for Android, version code $BUILD_NUMBER"
+            echo "Download **my-holiday-aab** below and upload it in Google Play Console."
+            echo ""
+            echo "Upload key SHA-1: \`${{ steps.key.outputs.sha1 }}\`"
+            if [ "${{ steps.key.outputs.new }}" = "true" ]; then
+              echo ""
+              echo "**New upload key made.** Download **upload-key-SAVE-THIS**, keep it safe, and add its three"
+              echo "files' contents as the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f android/key.properties

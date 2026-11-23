@@ -196,6 +196,21 @@ first step and names it.
 
 Or, on a Mac: `flutter build ipa`, then upload `build/ios/ipa/*.ipa` with Transporter.
 
+## Google Play (Android app bundle)
+
+`.github/workflows/android-release.yml` builds a signed `.aab` on GitHub (Actions > Android release
+(.aab) > Run workflow, or an `android-*` tag). It publishes nothing: download the **my-holiday-aab**
+artifact from the run and upload it in Google Play Console. Version code = 100 + the run number.
+
+- **Upload key:** repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`. The first run without them makes a new upload key and attaches it as
+  **upload-key-SAVE-THIS** (kept 7 days): keep it safe and add the three secrets from it, as Google
+  Play only takes bundles signed with the key of the first upload. Use Play App Signing (the default).
+- **Google sign-in on Android:** add the SHA-1 of the upload key (in the run summary) and of Play's
+  app signing key (Play Console > Test and release > App integrity) to the Android OAuth client in
+  Google Cloud (package `com.nestiy.smartholiday`).
+- The same free-companion rule applies to the Play listing: no prices, plans or buying.
+
 ## Look and feel
 
 The **My Wallet** theme shared by the Nestiy apps (`nestiysg/MyWallet`, `lib/theme/app_theme.dart`):
