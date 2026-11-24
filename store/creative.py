@@ -4,7 +4,8 @@ Office does it.
     python3 store/creative.py   (after the screenshots: needs store/raw/iphone/)
 
 Writes store/appstore/creative/header.png (21:9, 3840 x 1646) and
-store/appstore/creative/search-results.png (3:2, 3840 x 2560).
+store/appstore/creative/search-results.png (3:2, 3840 x 2560), and for Google Play
+store/play/feature-graphic.png (1024 x 500) and store/play/icon-512.png.
 Nestiy (Eggi, My Holiday's character), the main subject, stays in the middle, where every device
 shows it. Eggi comes from its official 1254 px renders (WebSite repo brand/eggi/png, next to this
 repo) when they're there, else from the app's own copies in assets/nestiy.
@@ -143,9 +144,37 @@ def search_results():
     return c.convert("RGB")
 
 
+def feature_graphic():
+    """Google Play's feature graphic, 1024 x 500 (shown at the top of the listing; Play may put a
+    play button or the app name over the middle and bottom). Drawn at 2x, then scaled down."""
+    W, H = 2048, 1000
+    c = sky((W, H))
+    clouds(c, 60, seed=11, avoid=(1250, 120, 1900, 900))
+    d = ImageDraw.Draw(c)
+    h1 = font("ExtraBold", 132)
+    d.multiline_text((120, 250), "My Holiday", font=h1, fill=INK)
+    f2 = font("Bold", 64)
+    d.multiline_text((124, 430), "Your whole trip,\nplanned in one sentence", font=f2, fill=GREEN, spacing=14)
+    place(c, phone("01-explore", 420), (1150, 900), angle=-6)
+    glow(c, (1640, 470), 330)
+    place(c, nestiy("flying", 620), (1640, 470), shadow=False)
+    return c.convert("RGB").resize((1024, 500), Image.LANCZOS)
+
+
+def play_icon():
+    """Google Play's 512 x 512 icon: the app icon (the owner's artwork)."""
+    return Image.open(ROOT / "assets" / "icon" / "app_icon.png").convert("RGB").resize((512, 512), Image.LANCZOS)
+
+
 if __name__ == "__main__":
     DEST.mkdir(parents=True, exist_ok=True)
     for name, make in [("header", header), ("search-results", search_results)]:
         path = DEST / f"{name}.png"
         make().save(path, optimize=True)
         print(path, Image.open(path).size, Image.open(path).mode)
+    play = ROOT / "store" / "play"
+    play.mkdir(parents=True, exist_ok=True)
+    for name, make in [("feature-graphic", feature_graphic), ("icon-512", play_icon)]:
+        path = play / f"{name}.png"
+        make().save(path, optimize=True)
+        print(path, Image.open(path).size)

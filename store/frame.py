@@ -5,6 +5,7 @@
 
 Writes store/appstore/{iphone,iphone-large}/NN-name.png at the sizes App Store Connect asks for
 (iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868). The app is iPhone-only.
+Also writes the Google Play phone screenshots, store/play/phone/NN-name.png (1080 x 1920).
 Nestiy is Eggi's official render (assets/nestiy, made from brand/eggi/png in the website repo).
 """
 
@@ -36,6 +37,10 @@ DEVICES = {
     # canvas, screen width, top padding, corner radius, headline size, subline size, Nestiy size, status bar scale
     "iphone": dict(size=(1206, 2622), screen_w=960, pad=100, radius=88, h1=86, h2=42, nestiy=250, status=3),
     "iphone-large": dict(size=(1320, 2868), screen_w=1050, pad=110, radius=96, h1=94, h2=46, nestiy=270, status=3),
+    # Google Play phone screenshots (9:16; Play refuses a side more than twice the other), from the
+    # iPhone screens, with an Android-style clock
+    "play": dict(size=(1080, 1920), screen_w=800, pad=80, radius=66, h1=72, h2=34, nestiy=210, status=3,
+                 raw="iphone", out=ROOT / "store" / "play" / "phone", android=True),
 }
 
 INK = (17, 46, 34)
@@ -62,14 +67,14 @@ def gradient(size, dark=False):
     return col.resize((w, h))
 
 
-def status_bar(screen, scale, dark):
-    """The iPhone/iPad status bar (time, signal, wifi, battery)."""
+def status_bar(screen, scale, dark, clock="9:41"):
+    """The phone's status bar (time, signal, wifi, battery)."""
     d = ImageDraw.Draw(screen)
     col = (255, 255, 255) if dark else (20, 20, 20)
     s = scale
     w = screen.width
     y = 22 * s if s == 3 else 8 * s
-    d.text((52 * s if s == 3 else 24 * s, y), "9:41", font=font("Bold", 17 * s), fill=col)
+    d.text((52 * s if s == 3 else 24 * s, y), clock, font=font("Bold", 17 * s), fill=col)
     bx = w - (44 * s if s == 3 else 30 * s)
     d.rounded_rectangle((bx, y + 3 * s, bx + 25 * s, y + 15 * s), radius=4 * s, outline=col, width=max(2, s))
     d.rounded_rectangle((bx + 2 * s, y + 5 * s, bx + 23 * s, y + 13 * s), radius=2 * s, fill=col)
@@ -120,11 +125,11 @@ def frame(device, name):
     sy = sub_bottom + int(cfg["h2"] * 1.3)
 
     # the app screen, with a status bar, scaled down with rounded corners and a soft shadow
-    screen = Image.open(RAW / device / f"{name}.png").convert("RGB")
+    screen = Image.open(RAW / cfg.get("raw", device) / f"{name}.png").convert("RGB")
     if name == "04-flights":  # scrolled: give the status bar the app's background, as iOS does
         top = 62 * 3
         ImageDraw.Draw(screen).rectangle((0, 0, screen.width, top), fill=screen.getpixel((4, screen.height // 2)))
-    status_bar(screen, cfg["status"], dark=dark)
+    status_bar(screen, cfg["status"], dark=dark, clock="12:30" if cfg.get("android") else "9:41")
     sw = cfg["screen_w"]
     sh = round(screen.height * sw / screen.width)
     screen = rounded(screen.resize((sw, sh), Image.LANCZOS), cfg["radius"])
@@ -144,7 +149,7 @@ def frame(device, name):
     ny = y + max(0, (sub_y - y - pic.height) // 2)
     canvas.alpha_composite(pic, (nx, ny))
 
-    out = OUT / device / f"{name}.png"
+    out = cfg.get("out", OUT / device) / f"{name}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").save(out, optimize=True)  # App Store wants no transparency
     return out

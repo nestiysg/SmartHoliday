@@ -8,7 +8,7 @@
 #   ANDROID_KEYSTORE_PASSWORD its password (also used for the key)
 #   ANDROID_KEY_ALIAS         the key's alias (e.g. upload)
 #
-# Secrets added 24 Nov 2026 (the key in MY-HOLIDAY-ANDROID-KEY.txt). A run without them: the run makes a new upload key, signs the bundle with it and
+# Secrets added 24 Nov 2026 (the key in MY-HOLIDAY-ANDROID-KEY.txt); version code = 100 + run number. A run without them: the run makes a new upload key, signs the bundle with it and
 # attaches it as the "upload-key-SAVE-THIS" artifact (kept 7 days). Save it somewhere safe and add
 # the three secrets from it, or every later run makes a different key, which Google Play refuses
 # once the first bundle is uploaded.
