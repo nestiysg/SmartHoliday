@@ -1,6 +1,6 @@
 # My Holiday by Nestiy: Google Play submission
 
-Everything to fill in on Google Play Console, in order. Package `com.nestiy.myholiday`.
+Everything to fill in on Google Play Console, in order. Package `com.nestiy.smartholiday`.
 Same approach as the App Store (and My Wallet): the **free companion of nestiy.com**, no in-app
 purchases, no prices, plans, memberships or links to buy. Accounts have usage limits set by the
 website; when one is reached the app only says which limit.
@@ -14,12 +14,15 @@ website; when one is reached the app only says which limit.
 - [ ] The same **demo account** as for App Review (e.g. `appreview@nestiy.com`), with one trip and
       one Travel Bag document, and trip plans left this month.
 - [ ] **Google sign-in:** in Google Cloud (APIs & Services → Credentials → the Android OAuth client
-      for `com.nestiy.myholiday`) add the upload key's SHA-1
+      for `com.nestiy.smartholiday`) add the upload key's SHA-1
       `D1:25:C7:FE:0D:CF:06:EE:FE:11:F1:B8:50:23:C8:C9:89:1D:5A:69` and, after the first upload,
       Play's app signing key SHA-1 (Play Console → Test and release → App integrity). Until then,
       Google sign-in fails on Play builds; email sign-in works.
 
-## 1. Create app (All apps → Create app)
+## 1. The app on Play Console
+
+The Play app already exists with package `com.nestiy.smartholiday` (it can never change), so
+upload this bundle as an **update** to it. For a brand-new Play app (All apps → Create app):
 
 | Field | Value |
 | --- | --- |

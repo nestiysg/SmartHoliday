@@ -30,8 +30,10 @@ logo places still use the official logo.
 # My Holiday app (repository SmartHoliday)
 
 - The app's name is **My Holiday** (owner's request, Oct 2026): use it in everything people see in
-  the app. Its bundle ID and Android package are **`com.nestiy.myholiday`** (owner's request, 28 Nov
-  2026; it was `com.nestiy.smartholiday`). The website client name stays `smart-holiday-app`
+  the app. Its iPhone bundle ID is **`com.nestiy.myholiday`** (owner's request, 28 Nov 2026; it was
+  `com.nestiy.smartholiday`). On **Android (Google Play) the package stays `com.nestiy.smartholiday`**
+  (owner's decision, 28 Nov 2026: Play never lets a package name change); only the code namespace
+  is `com.nestiy.myholiday`. The website client name stays `smart-holiday-app`
   (nestiy.com's `APP_CLIENTS` knows it).
 - Same accounts and data as the website: the app only uses the WebSite repo's `api/` actions.
   Don't add app-only data on the server without a matching website change.

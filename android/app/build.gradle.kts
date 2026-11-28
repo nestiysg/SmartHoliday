@@ -25,7 +25,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nestiy.myholiday"
+        // Google Play's package name stays com.nestiy.smartholiday (owner's decision, 28 Nov 2026: the
+        // Play app keeps its listing and users; a package name can never change on Play). The iPhone
+        // bundle ID is com.nestiy.myholiday. The code's namespace is com.nestiy.myholiday.
+        applicationId = "com.nestiy.smartholiday"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
