@@ -15,7 +15,7 @@ val keyProps = Properties().apply {
 }
 
 android {
-    namespace = "com.nestiy.smartholiday"
+    namespace = "com.nestiy.myholiday"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nestiy.smartholiday"
+        applicationId = "com.nestiy.myholiday"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -1,9 +1,10 @@
 # My Holiday (iPhone and Android)
 
-**Name:** the app is called **My Holiday** (renamed from Smart Holiday in Oct 2026). Its identifiers stay
-as they were so accounts, purchases and updates carry on: bundle ID `com.nestiy.smartholiday`, the
-website client `smart-holiday-app` and this repository's name. On the
-website the planner is called My Holiday too.
+**Name:** the app is called **My Holiday** (renamed from Smart Holiday in Oct 2026). Its bundle ID
+and Android package are `com.nestiy.myholiday` (owner's request, 28 Nov 2026; before that
+`com.nestiy.smartholiday`, which only TestFlight builds used). The website client name
+`smart-holiday-app` and this repository's name stay as they were. On the website the planner is
+called My Holiday too.
 
 The Nestiy **My Holiday** app: AI trip plans, a travel checklist and a Travel Bag for every
 trip, with Nestiy (Eggi) as the guide. It uses the **same accounts, trips, checklists, Travel Bags and
@@ -130,14 +131,14 @@ removes everything.
    `claude/my-holiday-v82`, built on the website team's v81 in `main`). The app uses only the website's own actions.
 2. **App sign-in token**: the app sends `X-Nestiy-Client: smart-holiday-app`; the website gives it
    a sign-in token from release 59 (WebSite branch `claude/smart-holiday-app-v59`).
-3. **Bundle ID**: `com.nestiy.smartholiday` on both platforms. It must be in `apple_client_ids` in
+3. **Bundle ID**: `com.nestiy.myholiday` on both platforms. It must be in `apple_client_ids` in
    the website's live `api/config.php` for Sign in with Apple (release 59 explains the line).
 4. **Sign in with Google**: use the **same Google Cloud project and the same website (Web) client
    ID** as the website and Smart Office: the app asks the website for it, and Google's sign-in
    token is addressed to it, which is what keeps the accounts shared. Google ties each phone
    client to one app ID, so add two new clients to that project (Smart Office's are for
    `com.nestiy.smartoffice` and can't be reused):
-   - **iOS**: done. The iOS client for `com.nestiy.smartholiday` is in `ios/Runner/Info.plist`
+   - **iOS**: done. The iOS client for `com.nestiy.myholiday` is in `ios/Runner/Info.plist`
      (`GIDClientID` and its reversed form in `CFBundleURLSchemes`) and `AppConfig.googleIosClientId`;
      change all three together;
    - **Android**: done. The Android client is
@@ -183,13 +184,13 @@ in-app purchases). Screenshots are the real screens with sample data
 the same way as the Smart Office and main Nestiy apps. It uploads **only with the owner's approval
 each time**: from Actions > iOS TestFlight > Run workflow, or by pushing a `testflight-*` tag
 (e.g. `git tag testflight-109 && git push origin testflight-109`). An ordinary push uploads nothing. It signs with the Apple
-Distribution certificate and an App Store provisioning profile for `com.nestiy.smartholiday`
+Distribution certificate and an App Store provisioning profile for `com.nestiy.myholiday`
 (manual signing, only on the GitHub Mac) and uploads with the App Store Connect API key. Build
 number: 100 + the run number, so every upload is higher than the last.
 
 Repository secrets (Settings > Secrets and variables > Actions), the same as the other apps except
 the profile: `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`,
-`APPLE_PROVISIONING_PROFILE_BASE64` (an **App Store** profile for `com.nestiy.smartholiday`, base64:
+`APPLE_PROVISIONING_PROFILE_BASE64` (an **App Store** profile for `com.nestiy.myholiday`, base64:
 `base64 -i file.mobileprovision | pbcopy`), `APP_STORE_CONNECT_KEY_ID`,
 `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`. If one is missing, the run stops at its
 first step and names it.
@@ -208,7 +209,7 @@ artifact from the run and upload it in Google Play Console. Version code = 100 +
   Play only takes bundles signed with the key of the first upload. Use Play App Signing (the default).
 - **Google sign-in on Android:** add the SHA-1 of the upload key (in the run summary) and of Play's
   app signing key (Play Console > Test and release > App integrity) to the Android OAuth client in
-  Google Cloud (package `com.nestiy.smartholiday`).
+  Google Cloud (package `com.nestiy.myholiday`).
 - The same free-companion rule applies to the Play listing: no prices, plans or buying.
 
 ## Look and feel

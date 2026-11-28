@@ -1,4 +1,4 @@
-package com.nestiy.smart_holiday
+package com.nestiy.myholiday
 
 import io.flutter.embedding.android.FlutterActivity
 

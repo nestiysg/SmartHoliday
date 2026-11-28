@@ -23,7 +23,7 @@ class AppConfig {
   static const String clientName = String.fromEnvironment('NESTIY_CLIENT', defaultValue: 'smart-holiday-app');
 
   /// The iOS OAuth client ID from Google Cloud (same project as the website's Google client
-  /// ID), for com.nestiy.smartholiday. It must match `GIDClientID` and the URL scheme in
+  /// ID), for com.nestiy.myholiday. It must match `GIDClientID` and the URL scheme in
   /// ios/Runner/Info.plist; change all three together.
   static const String googleIosClientId = '599386397163-ab12378vfr3j4frss69prtcpmnj04hnv.apps.googleusercontent.com';
 

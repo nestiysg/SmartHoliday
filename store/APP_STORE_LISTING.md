@@ -1,6 +1,6 @@
 # My Holiday by Nestiy: App Store submission
 
-Everything to do and paste in App Store Connect, in order. Bundle ID `com.nestiy.smartholiday`,
+Everything to do and paste in App Store Connect, in order. Bundle ID `com.nestiy.myholiday`,
 version 1.0.0, **iPhone only**.
 
 My Holiday is the **free mobile companion of nestiy.com** (App Review guideline 3.1.3(f), "Free
@@ -19,7 +19,7 @@ reached. This is the method My Wallet used to pass App Review on the first try (
       phone). Nestiy's shot and own-words themes need `gemini_api_key` in the live config.
 - [ ] **Newest TestFlight build: 115** (uploaded 23 Nov 2026): no in-app purchases, iPhone only,
       Eggi as Nestiy, trip themes in your own words.
-- [ ] **Sign in with Apple works**: `com.nestiy.smartholiday` is in `apple_client_ids` in the live
+- [ ] **Sign in with Apple works**: `com.nestiy.myholiday` is in `apple_client_ids` in the live
       `api/config.php` (it is in the template). Try it once on the TestFlight build.
 - [ ] **Demo account for App Review** on nestiy.com, e.g. `appreview@nestiy.com` with a strong
       password. Sign in on nestiy.com, make one trip plan (e.g. "Japan for 2, SGD 6,000, 7 days")

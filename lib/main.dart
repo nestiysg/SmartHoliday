@@ -74,11 +74,11 @@ Future<void> main() async {
   // Send changes made offline as soon as the phone is back online.
   Connectivity().onConnectivityChanged.listen((r) => repo.connectionChanged(!r.contains(ConnectivityResult.none)));
 
-  runApp(const SmartHolidayApp());
+  runApp(const MyHolidayApp());
 }
 
-class SmartHolidayApp extends StatelessWidget {
-  const SmartHolidayApp({super.key});
+class MyHolidayApp extends StatelessWidget {
+  const MyHolidayApp({super.key});
 
   @override
   Widget build(BuildContext context) {
