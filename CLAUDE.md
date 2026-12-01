@@ -45,7 +45,9 @@ logo places still use the official logo.
 - **Free companion of nestiy.com, no in-app purchases** (owner's decision, Nov 2026, like My Wallet;
   App Review 3.1.3(f)): nothing people see in the app or its store listing mentions Pro, plans,
   prices, memberships, upgrades or buying, and nothing links to buy on nestiy.com. A reached
-  account limit shows only which limit (`lib/widgets/limit_notice.dart`). Keep
+  account limit shows only which limit (`lib/widgets/limit_notice.dart`), plus one plain-text line,
+  exactly "Manage your account at nestiy.com" (`limitNoticeAccountLine`; owner's decision for every
+  Nestiy app, 1 Dec 2026): never a link or button, and never the server's own message. Keep
   `expectNoSalesWords` in `test/screens_test.dart` passing. iPhone-only on iOS.
 - TestFlight uploads only with the owner's permission, asked each time (owner's rule, Oct 2026).
   `.github/workflows/ios-testflight.yml` runs from the Actions tab or a pushed `testflight-*` tag,

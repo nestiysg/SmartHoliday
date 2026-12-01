@@ -1,5 +1,6 @@
 // When the account reaches a limit, nestiy.com refuses with `code: plan_limit` and a message that
-// names plans. The app shows only which limit was reached (App Review 3.1.3(f)).
+// names plans. The app shows only which limit was reached, plus the plain-text line
+// "Manage your account at nestiy.com" (App Review 3.1.3(f)).
 
 import 'dart:convert';
 
@@ -29,7 +30,8 @@ void main() {
     } on ApiException catch (e) {
       expect(e.isPlanLimit, isTrue);
       expect(e.limit, AccountLimit.tripPlans);
-      expect(e.message, 'Your account has reached this month’s limit for new trip plans.');
+      expect(e.message, 'Your account has reached this month’s limit for new trip plans.\nManage your account at nestiy.com');
+      expect(salesWords.hasMatch(e.message), isFalse);
     }
   });
 
@@ -46,6 +48,7 @@ void main() {
     } on ApiException catch (e) {
       expect(e.limit, AccountLimit.storage);
       expect(e.message, contains('storage limit'));
+      expect(e.message, endsWith(limitNoticeAccountLine));
     }
   });
 
@@ -54,6 +57,9 @@ void main() {
       final (title, message) = limitNoticeText(l);
       expect(salesWords.hasMatch(title) || salesWords.hasMatch(message), isFalse, reason: '$l');
     }
+    // the account line (owner, 1 Dec 2026): exactly this, plain text, and no sales words
+    expect(limitNoticeAccountLine, 'Manage your account at nestiy.com');
+    expect(salesWords.hasMatch(limitNoticeAccountLine), isFalse);
   });
 
   test('other errors keep the server’s message', () async {

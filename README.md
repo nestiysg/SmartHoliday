@@ -165,7 +165,7 @@ Pro bought anywhere applies to the account, so it works in the app too.
 
 - Accounts still have limits (AI trip plans per month, storage), set and enforced by the website.
   Nothing about them shows until one is reached. Then the website answers `code: plan_limit`,
-  and the app shows only which limit was reached (`lib/widgets/limit_notice.dart`); the
+  and the app shows only which limit was reached, plus the plain-text line "Manage your account at nestiy.com" (not a link) (`lib/widgets/limit_notice.dart`); the
   server's message, which names plans, is never shown (`ApiClient` replaces it).
 - The Travel Bag shows only the space used, not the limit.
 - `test/screens_test.dart` checks every screen it shows for sales words (`salesWords`), and

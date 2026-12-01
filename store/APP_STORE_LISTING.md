@@ -7,7 +7,7 @@ My Holiday is the **free mobile companion of nestiy.com** (App Review guideline 
 stand-alone apps"): same Nestiy account, same trips. The app has **no in-app purchases** and never
 mentions plans, prices, memberships or buying, nor links to buy anything on the website. Accounts
 have usage limits that the website sets; when one is reached the app only says which limit was
-reached. This is the method My Wallet used to pass App Review on the first try (Oct 2026).
+reached, plus the plain-text line "Manage your account at nestiy.com" (not a link). This is the method My Wallet used to pass App Review on the first try (Oct 2026).
 
 ## 0. Before you start (do these first)
 
@@ -243,7 +243,7 @@ Leave this section empty: don't add any In-App Purchase or subscription to this 
 
 > My Holiday is the free mobile companion of nestiy.com (our My Holiday trip planner): it uses the same Nestiy account and the same trips as the website. The demo account above has a sample trip with a plan and a Travel Bag document.
 >
-> Account limits: the app contains no in-app purchases and no prices, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (new AI trip plans per month, and storage for Travel Bag documents), which the website sets for each account. When one is reached, the app only shows a notice saying which limit was reached.
+> Account limits: the app contains no in-app purchases and no prices, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (new AI trip plans per month, and storage for Travel Bag documents), which the website sets for each account. When one is reached, the app only shows a notice saying which limit was reached and the plain-text line "Manage your account at nestiy.com" (not a link).
 >
 > Sign in with Apple, Google and email are on the sign-in screen; a free account can also be created there. To delete an account: Profile → Delete account.
 > The camera is used only to scan tickets or passports into the Travel Bag; Photos access is used to add a photo, and to save the travel globe picture when sharing to Instagram.
@@ -261,7 +261,7 @@ Leave this section empty: don't add any In-App Purchase or subscription to this 
 
 If the rejected submission (guideline 3.1.1) is still open, reply there before you submit:
 
-> Thank you for the review. My Holiday is now the free companion of nestiy.com (guideline 3.1.3(f)): the app has no in-app purchases and no prices, plans, memberships, or links or calls to action to buy anything. Accounts have usage limits set by the website; when one is reached, the app only says which limit was reached. The demo account is in the review notes.
+> Thank you for the review. My Holiday is now the free companion of nestiy.com (guideline 3.1.3(f)): the app has no in-app purchases and no prices, plans, memberships, or links or calls to action to buy anything. Accounts have usage limits set by the website; when one is reached, the app only says which limit was reached, with the plain-text line "Manage your account at nestiy.com" (not a link). The demo account is in the review notes.
 
 ### Version Release
 
@@ -276,7 +276,7 @@ In-App Purchases.
 
 | Guideline | How My Holiday meets it |
 | --- | --- |
-| 3.1.1 / 3.1.3(f) | No in-app purchases, prices, plans, memberships or links to buy; a reached limit only says which limit (`lib/widgets/limit_notice.dart`); `test/screens_test.dart` fails if a screen shows a sales word |
+| 3.1.1 / 3.1.3(f) | No in-app purchases, prices, plans, memberships or links to buy; a reached limit only says which limit, plus the plain-text line "Manage your account at nestiy.com" (not a link) (`lib/widgets/limit_notice.dart`); `test/screens_test.dart` fails if a screen shows a sales word |
 | 2.3.1 Hidden features | The review notes describe the account limits honestly |
 | 2.1 Complete app | Demo account with a sample trip |
 | 4.8 Sign in with Apple | Offered next to Google and email |

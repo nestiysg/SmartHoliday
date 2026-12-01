@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_holiday/api/api_client.dart';
+import 'package:smart_holiday/widgets/limit_notice.dart';
 import 'package:smart_holiday/app/theme.dart';
 import 'package:smart_holiday/festival/festival.dart';
 import 'package:smart_holiday/getthere/get_there_service.dart';
@@ -396,6 +397,17 @@ void main() {
         await tester.enterText(find.byKey(const Key('own-theme-text')), 'Street food and night markets');
         await tester.pumpAndSettle();
         expect(find.text('Nestiy designs every day around it.'), findsOneWidget);
+      });
+
+      testWidgets('a reached limit: which limit, and the plain-text account line', (tester) async {
+        await pump(tester, PlanFormPage(preset: PlanPreset.examples.first));
+        showLimitNotice(ApiException('', code: 'plan_limit', limit: AccountLimit.tripPlans));
+        await tester.pumpAndSettle();
+        expect(find.text('That’s all for this month'), findsOneWidget);
+        expect(find.text('Manage your account at nestiy.com'), findsOneWidget);
+        // plain text: not a link or a button
+        expect(find.ancestor(of: find.text('Manage your account at nestiy.com'), matching: find.byType(InkWell)), findsNothing);
+        expectNoSalesWords(tester, 'limit notice');
       });
 
       testWidgets('planning: you can leave, Nestiy says when the trip is ready', (tester) async {

@@ -3,7 +3,8 @@
 Everything to fill in on Google Play Console, in order. Package `com.nestiy.smartholiday`.
 Same approach as the App Store (and My Wallet): the **free companion of nestiy.com**, no in-app
 purchases, no prices, plans, memberships or links to buy. Accounts have usage limits set by the
-website; when one is reached the app only says which limit.
+website; when one is reached the app only says which limit, plus
+the plain-text line "Manage your account at nestiy.com" (not a link).
 
 ## 0. Before you start
 

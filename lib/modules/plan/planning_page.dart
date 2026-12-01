@@ -87,7 +87,7 @@ class _PlanningPageState extends State<PlanningPage> {
         final p = _watcher.progress.value ?? const PlanProgress(step: 1, steps: 3);
         if (_limit != null) {
           final (title, message) = limitNoticeText(_limit!);
-          return NestiyMessage(pose: NestiyPose.thinking, title: title, text: message, action: 'OK', onAction: () => Get.back());
+          return NestiyMessage(pose: NestiyPose.thinking, title: title, text: '$message\n\n$limitNoticeAccountLine', action: 'OK', onAction: () => Get.back());
         }
         final error = _startError ?? _watcher.error.value;
         if (error != null) {

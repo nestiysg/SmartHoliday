@@ -193,7 +193,7 @@ class ApiClient {
         outdated
             ? 'This needs the latest update of the Nestiy website. Please try again after the website is updated.'
             : limit != null
-            ? limitNoticeText(limit).$2
+            ? '${limitNoticeText(limit).$2}\n$limitNoticeAccountLine'
             : (data['error'] as String?) ?? 'Request failed (${res.statusCode}).',
         status: res.statusCode,
         code: code,
