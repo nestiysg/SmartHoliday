@@ -1,3 +1,4 @@
+import FirebaseCore
 import Flutter
 import Photos
 import UIKit
@@ -9,6 +10,13 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Firebase Analytics, iPhone only, only so Google Ads can count installs (first_open; owner's
+    // decision, Dec 2026). FirebaseAnalyticsCore: no advertising ID, no tracking prompt; automatic
+    // screen reporting and ad personalisation signals are off in Info.plist. Starts only when
+    // GoogleService-Info.plist is in the app.
+    if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+      FirebaseApp.configure()
+    }
     // "Your trip is ready" notifications (background_downloader): taps reach the app.
     UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)

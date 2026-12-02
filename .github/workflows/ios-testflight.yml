@@ -14,6 +14,11 @@ name: iOS TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Upload to TestFlight (untick to only check that the app builds and signs)'
+        type: boolean
+        default: true
   push:
     tags: ['testflight-*']
 
@@ -129,6 +134,8 @@ jobs:
           ls -la build/ios/ipa
 
       - name: Upload to TestFlight
+        # a run with "upload" unticked only builds and signs (a check, nothing goes to Apple)
+        if: github.event_name != 'workflow_dispatch' || inputs.upload
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
