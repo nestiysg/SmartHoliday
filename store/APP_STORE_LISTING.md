@@ -87,10 +87,15 @@ Choose these data types. For **every** one the answers are the same:
 If you chose **Purchases** or **Payment Info** before, remove them. Don't choose: Location ("Get
 there" reads the phone's location only on the phone to work out distances, and never sends it:
 Apple counts only data sent off the device; "travelling from" is typed or picked by the user), Contacts,
-Health, Financial Info, Purchases, Browsing or Search History, Usage Data, Diagnostics, Device ID,
+Health, Financial Info, Purchases, Browsing or Search History, Diagnostics, Device ID,
 Advertising Data, Sensitive Info.
 
-**Tracking:** No (no ads, no analytics or tracking tools, no data brokers).
+**Also add (iPhone install counting, Dec 2026):** Usage Data → **Product Interaction**. *Used for:*
+**Analytics** and **Third-Party Advertising** (measuring installs from our Google Ads). *Linked to the
+user's identity:* **No**. *Used for tracking:* **No**. (Firebase Analytics without Apple's advertising
+identifier; Privacy Policy section 18, website v146.)
+
+**Tracking:** No (no ads in the app, no advertising identifier, no tracking prompt, no data brokers).
 
 ## 5. Version page (1.0 Prepare for Submission)
 
@@ -252,6 +257,7 @@ Leave this section empty: don't add any In-App Purchase or subscription to this 
 > Notifications: only "Your trip is ready" when a trip plan finishes while the app is in the background (no marketing, no push server).
 > Nestiy's shot (a day of a trip): the photo spots are described by our AI from public web search, and each picture is an original illustration of our character Nestiy (Eggi) drawn by AI for the guide; no one's photos are copied or shown. "See people's photos" opens a web search in the browser.
 > AI: trip plans, theme changes (including a theme the user types, e.g. "street food and night markets") and Nestiy's shot are made by our server with our AI providers, Anthropic (Claude) and Google (Gemini, with Google Search). Before the first plan the app asks the user to accept the My Holiday terms, which say this; the Privacy Policy (sections 15 and 18) names the providers. Only the trip details are sent, never the user's name or email. Each plan is labelled as AI-researched estimates, not bookings.
+> Install counting: the iPhone app includes Firebase Analytics without the advertising identifier (no AdSupport, no App Tracking Transparency prompt), only to count installs and app opens for our Google Ads measurement. No user data from the app is sent with it, and it does not track users across apps or websites.
 > Exchange rates come from ExchangeRate-API (credited in the converter).
 > Flight and hotel fares in a plan are AI estimates for the chosen dates; each has a link to check the live fare on Google Flights or Google Hotels.
 

@@ -52,5 +52,11 @@ logo places still use the official logo.
 - TestFlight uploads only with the owner's permission, asked each time (owner's rule, Oct 2026).
   `.github/workflows/ios-testflight.yml` runs from the Actions tab or a pushed `testflight-*` tag,
   never on an ordinary push, so pushing code to a branch doesn't upload a build.
+- **Firebase Analytics on iPhone only**, only so Google Ads can count installs (`first_open`; owner's
+  decision, Dec 2026): FirebaseCore + FirebaseAnalyticsCore 12.x (no advertising ID, no tracking
+  prompt; Firebase 13 clashes with Google Sign-In 8) in the iOS project, `FirebaseApp.configure()`
+  in `AppDelegate.swift`, `ios/Runner/GoogleService-Info.plist` (Firebase project nestiy-6a9d7). Ad
+  personalisation signals and automatic screen reporting are off. No Firebase on Android, and no
+  other Firebase parts. Privacy Policy section 18 (website v146) describes it.
 - Screens get trips only through `TripRepository` (`lib/offline/`), so the offline / online switch
   keeps working for every feature.
