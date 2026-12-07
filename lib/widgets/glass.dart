@@ -16,11 +16,12 @@ class GlassBackground extends StatelessWidget {
     final side = AppColors.dark ? const Color(0xFF34403A).withValues(alpha: 0.30) : const Color(0xFFE6EEE9);
     return Stack(
       children: [
+        // the page colour on its own: a BoxDecoration ignores its colour once it has a gradient
+        Positioned.fill(child: ColoredBox(color: AppColors.bg)),
         Positioned.fill(
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.bg,
                 gradient: RadialGradient(center: const Alignment(-1.1, -1.05), radius: 1.1, colors: [glow, AppColors.bg.withValues(alpha: 0)]),
               ),
               child: DecoratedBox(
