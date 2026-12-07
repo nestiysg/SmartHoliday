@@ -68,17 +68,17 @@ class ExploreTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            Material(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(999),
-              elevation: 0,
+            // a glass pill (the rim, no shadow)
+            DecoratedBox(
+              decoration: glassDecoration(radius: 29),
+              child: Material(
+              type: MaterialType.transparency,
               child: InkWell(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(29),
                 onTap: () => Get.to(() => const PlanFormPage()),
                 child: Container(
                   height: 58,
                   padding: const EdgeInsets.only(left: 20, right: 8),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), boxShadow: cardShadow()),
                   child: Row(
                     children: [
                       Icon(Icons.search_rounded, color: AppColors.ink),
@@ -89,6 +89,7 @@ class ExploreTab extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
             ),
             const SizedBox(height: 18),
             if (Get.isRegistered<FestivalService>())

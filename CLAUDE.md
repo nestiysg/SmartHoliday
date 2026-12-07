@@ -31,10 +31,12 @@ logo places still use the official logo.
 
 - **Glass theme** (owner, 7 Dec 2026; the Nestiy apps' benchmark from My Wallet, spec in
   nestiysg/mywallet `docs/glass-theme/README.md`): calm page `#F4F7F5` / `#141A18` with a faint mint
-  glow (`GlassBackground`), glass cards (`AppCard` → `glassDecoration()` in `lib/app/theme.dart`; the
-  1 px edge is an outline shadow, never a Border), glossy green (`AppColors.selectedGloss` +
-  `greenGlow`) for chosen items and main buttons, and the floating frosted `GlassTabBar`
-  (`lib/widgets/glass.dart`). Sheets and dialogs stay solid. Only the look changed: Eggi's artwork,
+  glow (`GlassBackground`); glass cards in one plain colour (`#FBFCFB` / `#282E2B`) whose thickness is
+  the `GlassRim` (a zero-size BoxBorder, `lib/app/theme.dart`; `AppCard` → `glassDecoration()`);
+  **no shadows** except the glossy green's glow (`AppColors.selectedGloss` + `greenGlow`) on chosen
+  items and main buttons; the floating frosted `GlassTabBar` with the rim (`lib/widgets/glass.dart`);
+  list rows together in one glass card (radius 20, thin dividers). Draw glass on a Container or
+  DecoratedBox, never an Ink. Final version: My Wallet build 38. Sheets and dialogs stay solid. Only the look changed: Eggi's artwork,
   the official logo and the app icon stay.
 - People only ever see the character called **Nestiy**: design names (Eggi, Fairy, Green, White) only
   in code comments and asset folders.

@@ -78,8 +78,8 @@ void drawSparkle(Canvas canvas, Offset c, double r, Color color) {
   canvas.drawPath(path, Paint()..color = color);
 }
 
-/// A glass card (Glass theme): the soft sheen, a 1 px bright edge and, in light, a soft green
-/// shadow. A card given its own [color] (a tinted panel) keeps that colour, with the same edge.
+/// A glass card (final Glass theme): one plain colour and the glass rim, no shadow. A card given
+/// its own [color] (a tinted status or notice panel) keeps that colour, with the same rim.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.radius = 24, this.color, this.shadow = true});
   final Widget child;
@@ -93,11 +93,7 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: color == null
         ? glassDecoration(radius: radius, shadow: shadow)
-        : BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(radius),
-            boxShadow: [BoxShadow(color: AppColors.glassEdge.withValues(alpha: AppColors.dark ? 0.6 : 0.9), spreadRadius: 1)],
-          ),
+        : BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius), border: GlassRim(dark: AppColors.dark)),
     child: Material(
       type: MaterialType.transparency,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),

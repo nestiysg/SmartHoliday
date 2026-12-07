@@ -81,10 +81,7 @@ class _GlassTabBarState extends State<GlassTabBar> {
       padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
       child: Container(
         height: GlassTabBar.height,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.45 : 0.12), blurRadius: 24, offset: const Offset(0, 8))],
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(32)),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(32),
           child: BackdropFilter(
@@ -99,7 +96,7 @@ class _GlassTabBarState extends State<GlassTabBar> {
                       ? [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0.07)]
                       : [Colors.white.withValues(alpha: 0.85), Colors.white.withValues(alpha: 0.62)],
                 ),
-                border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.18 : 0.9)),
+                border: GlassRim(dark: dark),
               ),
               child: LayoutBuilder(
                 builder: (context, c) {

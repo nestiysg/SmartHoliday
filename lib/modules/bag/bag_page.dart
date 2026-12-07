@@ -209,7 +209,20 @@ class _BagPageState extends State<BagPage> {
             ],
           ),
         ),
-      for (final g in groups) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: _groupCard(b, g)),
+      // the groups' rows together in one glass card (Glass theme lists)
+      if (groups.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: AppCard(
+            radius: 20,
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final (i, g) in groups.indexed) ...[if (i > 0) const Divider(height: 1, indent: 14, endIndent: 14), _groupCard(b, g)],
+              ],
+            ),
+          ),
+        ),
       if (quick.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
@@ -251,9 +264,10 @@ class _BagPageState extends State<BagPage> {
     final pdf = n(BagKind.file, image: false), photos = n(BagKind.file, image: true), links = n(BagKind.link), notes = n(BagKind.text);
     final colors = [(AppColors.peach, AppColors.accent), (AppColors.skyTint, AppColors.skyText), (AppColors.mint, AppColors.mintText), (AppColors.lavender, AppColors.lavenderText)];
     final (bg, fg) = colors[g.id.abs() % colors.length];
-    return AppCard(
-      padding: const EdgeInsets.all(14),
+    return InkWell(
       onTap: () => Get.to(() => BagGroupPage(tripId: widget.tripId, groupId: g.id)),
+      child: Padding(
+      padding: const EdgeInsets.all(14),
       child: Row(
         children: [
           CircleAvatar(
@@ -293,6 +307,7 @@ class _BagPageState extends State<BagPage> {
           Icon(Icons.chevron_right_rounded, color: AppColors.muted),
         ],
       ),
+      ),
     );
   }
 
@@ -301,10 +316,18 @@ class _BagPageState extends State<BagPage> {
     final names = {for (final g in b.groups) g.id: g.name};
     return [
       if (found.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text('Nothing found for “$_q”.', textAlign: TextAlign.center, style: body(14, color: AppColors.muted))),
-      for (final it in found)
+      if (found.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: AppCard(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: BagItemRow(controller: _c, item: it, groupName: names[it.groupId])),
+          child: AppCard(
+            radius: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Column(
+              children: [
+                for (final (i, it) in found.indexed) ...[if (i > 0) const Divider(height: 1), BagItemRow(controller: _c, item: it, groupName: names[it.groupId])],
+              ],
+            ),
+          ),
         ),
     ];
   }
@@ -375,11 +398,8 @@ class _BagGroupPageState extends State<BagGroupPage> {
             ),
           ],
         ),
-        floatingActionButton: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 6))],
-          ),
+        // the glossy green button with its own glow (Glass theme)
+        floatingActionButton: SizedBox(
           child: FilledButton.icon(
             style: FilledButton.styleFrom(minimumSize: const Size(120, 56), shape: const StadiumBorder()),
             onPressed: () => showAddSheet(_c, group),

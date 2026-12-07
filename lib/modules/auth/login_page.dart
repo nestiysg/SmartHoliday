@@ -107,7 +107,7 @@ class _LoginPageState extends State<LoginPage> {
                         const Nestiy(NestiyPose.hello, size: 210),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99), boxShadow: cardShadow()),
+                          decoration: glassDecoration(radius: 29),
                           child: Text('Hi, I’m Nestiy! Let’s plan a trip.', style: body(14, weight: FontWeight.w800)),
                         ),
                         const SizedBox(height: 8),
