@@ -29,6 +29,16 @@ logo places still use the official logo.
 
 # My Holiday app (repository SmartHoliday)
 
+- **Glass theme** (owner, 7 Dec 2026; the Nestiy apps' benchmark from My Wallet, spec in
+  nestiysg/mywallet `docs/glass-theme/README.md`): calm page `#F4F7F5` / `#141A18` with a faint mint
+  glow (`GlassBackground`), glass cards (`AppCard` → `glassDecoration()` in `lib/app/theme.dart`; the
+  1 px edge is an outline shadow, never a Border), glossy green (`AppColors.selectedGloss` +
+  `greenGlow`) for chosen items and main buttons, and the floating frosted `GlassTabBar`
+  (`lib/widgets/glass.dart`). Sheets and dialogs stay solid. Only the look changed: Eggi's artwork,
+  the official logo and the app icon stay.
+- People only ever see the character called **Nestiy**: design names (Eggi, Fairy, Green, White) only
+  in code comments and asset folders.
+
 - The app's name is **My Holiday** (owner's request, Oct 2026): use it in everything people see in
   the app. Its iPhone bundle ID is **`com.nestiy.myholiday`** (owner's request, 28 Nov 2026; it was
   `com.nestiy.smartholiday`). On **Android (Google Play) the package stays `com.nestiy.smartholiday`**

@@ -253,8 +253,9 @@ class _PlanFormPageState extends State<PlanFormPage> {
             children: [
               for (final t in TripTheme.values)
                 ChoiceChip(
-                  avatar: Icon(t.icon, size: 18, color: !_ownTheme && _theme == t ? AppColors.accent : AppColors.muted),
-                  label: Text(t.label),
+                  showCheckmark: false,
+                  avatar: Icon(t.icon, size: 18, color: !_ownTheme && _theme == t ? Colors.white : AppColors.muted),
+                  label: Text(t.label, style: body(13.5, color: !_ownTheme && _theme == t ? Colors.white : AppColors.ink, weight: FontWeight.w800)),
                   selected: !_ownTheme && _theme == t,
                   onSelected: (on) => setState(() {
                     _theme = on ? t : null;
@@ -263,8 +264,9 @@ class _PlanFormPageState extends State<PlanFormPage> {
                 ),
               ChoiceChip(
                 key: const Key('own-theme'),
-                avatar: Icon(Icons.edit_rounded, size: 18, color: _ownTheme ? AppColors.accent : AppColors.muted),
-                label: const Text('Your own'),
+                showCheckmark: false,
+                avatar: Icon(Icons.edit_rounded, size: 18, color: _ownTheme ? Colors.white : AppColors.muted),
+                label: Text('Your own', style: body(13.5, color: _ownTheme ? Colors.white : AppColors.ink, weight: FontWeight.w800)),
                 selected: _ownTheme,
                 onSelected: (on) => setState(() => _ownTheme = on),
               ),

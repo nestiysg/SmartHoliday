@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../offline/trip_repository.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/offline_toggle.dart';
 import '../plan/plan_form_page.dart';
 import 'trip_page.dart';
@@ -47,7 +48,7 @@ class _TripsTabState extends State<TripsTab> {
           final trips = _repo.trips.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
           final kept = _repo.offline.length;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+            padding: EdgeInsets.fromLTRB(16, 18, 16, GlassTabBar.room(context) + 8),
             children: [
               TabHeader(
                 'My trips',

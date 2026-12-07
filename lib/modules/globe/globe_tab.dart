@@ -18,6 +18,7 @@ import '../../offline/trip_repository.dart';
 import '../../services/auth_service.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/glass.dart';
 
 /// My travel globe: the website's cartoon 3D globe of the trips (countries visited in yellow,
 /// planned ones in mint, landmark badges, flight arcs from home), "I went" for the visited trips,
@@ -85,7 +86,7 @@ class _GlobeTabState extends State<GlobeTab> with SingleTickerProviderStateMixin
         final planned = data?.countryList.where((c) => !c.visited).toList() ?? [];
         final first = Get.find<AuthService>().user.value?.name.split(' ').first ?? '';
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+          padding: EdgeInsets.fromLTRB(16, 18, 16, GlassTabBar.room(context) + 8),
           children: [
             TabHeader(
               'My travel globe',

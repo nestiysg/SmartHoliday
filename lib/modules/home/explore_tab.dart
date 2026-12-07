@@ -8,6 +8,7 @@ import '../../offline/trip_repository.dart';
 import '../../services/auth_service.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/glass.dart';
 import '../plan/plan_form_page.dart';
 import '../trips/trip_page.dart';
 import 'home_shell.dart';
@@ -25,7 +26,7 @@ class ExploreTab extends StatelessWidget {
       child: RefreshIndicator(
         onRefresh: () => repo.loadTrips().catchError((_) {}),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+          padding: EdgeInsets.fromLTRB(20, 18, 20, GlassTabBar.room(context) + 8),
           children: [
             TabHeader(
               'My Holiday',

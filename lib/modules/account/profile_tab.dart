@@ -12,6 +12,7 @@ import '../../services/auth_service.dart';
 import '../../services/theme_controller.dart';
 import '../../trips/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/offline_toggle.dart';
 
 /// Account, sync, trips kept on the phone, theme, sign out.
@@ -26,7 +27,7 @@ class ProfileTab extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
+        padding: EdgeInsets.fromLTRB(16, 18, 16, GlassTabBar.room(context) + 8),
         children: [
           const TabHeader('Profile'),
           const SizedBox(height: 14),

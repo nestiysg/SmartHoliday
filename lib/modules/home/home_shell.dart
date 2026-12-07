@@ -6,6 +6,7 @@ import '../../offline/trip_repository.dart';
 import '../../services/holiday_api.dart';
 import '../../services/plan_watcher.dart';
 import '../../widgets/common.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/offline_toggle.dart';
 import '../account/profile_tab.dart';
 import '../globe/globe_tab.dart';
@@ -85,9 +86,12 @@ class HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final problems = _repo.problems;
     return Scaffold(
+      // the content scrolls behind the floating glass tab bar
+      extendBody: true,
       // One safe area for the whole screen: the tabs' own SafeArea then adds nothing on top
       // (before, the top inset was added twice, leaving a big gap above every tab).
-      body: SafeArea(
+      body: GlassBackground(
+        child: SafeArea(
         bottom: false,
         child: Column(
           children: [
@@ -114,9 +118,17 @@ class HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           ],
         ),
       ),
-      bottomNavigationBar: _NavBar(
-        index: _tab,
-        onTap: (i) {
+      ),
+      bottomNavigationBar: GlassTabBar(
+        tabs: const [
+          GlassTab(Icons.explore_outlined, 'Explore'),
+          GlassTab(Icons.luggage_outlined, 'Trips'),
+          GlassTab(Icons.add_rounded, 'Plan', action: true),
+          GlassTab(Icons.public_rounded, 'Globe'),
+          GlassTab(Icons.person_outline_rounded, 'Profile'),
+        ],
+        selected: _tab,
+        onSelect: (i) {
           if (i == 2) {
             // a plan is being made: show it (the website makes one plan at a time)
             final w = _watcher;
@@ -169,77 +181,6 @@ class _PlanningBanner extends StatelessWidget {
         ),
       );
     });
-  }
-}
-
-class _NavBar extends StatelessWidget {
-  const _NavBar({required this.index, required this.onTap});
-  final int index;
-  final ValueChanged<int> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    const items = [
-      (Icons.explore_outlined, 'Explore'),
-      (Icons.luggage_outlined, 'Trips'),
-      (Icons.add_rounded, 'Plan'),
-      (Icons.public_rounded, 'Globe'),
-      (Icons.person_outline_rounded, 'Profile'),
-    ];
-    return Container(
-      decoration: BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.line))),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 66,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: i == index,
-                    label: items[i].$2,
-                    excludeSemantics: true,
-                    child: InkWell(
-                      onTap: () => onTap(i),
-                      child: i == 2
-                          ? Stack(
-                              clipBehavior: Clip.none,
-                              alignment: Alignment.bottomCenter,
-                              children: [
-                                Positioned(
-                                  top: -14,
-                                  child: Container(
-                                    width: 54,
-                                    height: 54,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary,
-                                      shape: BoxShape.circle,
-                                      boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6))],
-                                    ),
-                                    child: Icon(Icons.add_rounded, color: AppColors.onPrimary, size: 30),
-                                  ),
-                                ),
-                                Positioned(bottom: 6, child: Text('Plan', style: body(12, weight: FontWeight.w800))),
-                              ],
-                            )
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(items[i].$1, size: 26, color: i == index ? AppColors.accent : AppColors.muted),
-                                const SizedBox(height: 2),
-                                Text(items[i].$2, style: body(12, color: i == index ? AppColors.accent : AppColors.muted, weight: i == index ? FontWeight.w900 : FontWeight.w700)),
-                              ],
-                            ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

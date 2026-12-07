@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Smart Holiday colours: the **My Wallet** theme shared by the Nestiy apps (nestiysg/MyWallet,
-/// lib/theme/app_theme.dart): Nestiy green on an off-white page, white cards with hairline borders,
-/// and green-tinted charcoal at night so Nestiy's glow stands out.
+/// My Holiday colours: the **Glass theme**, the Nestiy apps' benchmark (owner, 7 Dec 2026; spec in
+/// nestiysg/mywallet docs/glass-theme/README.md): a calm page with a faint mint glow, see-through
+/// glass cards with a 1 px bright edge, and glossy green for the chosen thing and main buttons.
 ///
 /// The colours follow [dark], which [ThemeController] sets before the app rebuilds.
 class AppColors {
@@ -14,7 +14,7 @@ class AppColors {
 
   static Color _p(int light, int night) => Color(dark ? night : light);
 
-  static Color get bg => _p(0xFFFAFAFA, 0xFF121614);
+  static Color get bg => _p(0xFFF4F7F5, 0xFF141A18);
   static Color get card => _p(0xFFFFFFFF, 0xFF1C211E);
 
   /// Soft fill for chips, progress tracks and selected states.
@@ -58,6 +58,72 @@ class AppColors {
 
   /// My Wallet's Nestiy green (logo tiles, selected pills).
   static const green = Color(0xFF70B275);
+
+  // ---- Glass theme (values from My Wallet's AppTheme) ----
+
+  /// Text fields on the glass pages.
+  static Color get glassField => dark ? const Color(0xFF242A27) : Colors.white.withValues(alpha: 0.88);
+
+  /// A row inside a glass card.
+  static Color get glassRow => dark ? const Color(0xFF272D2A) : Colors.white.withValues(alpha: 0.8);
+
+  /// A bar's empty track.
+  static Color get glassTrack => _p(0xFFE3E8E5, 0xFF3D4341);
+
+  /// The bright green of the glass look (chips, bars).
+  static Color get glassGreen => _p(0xFF2E9B57, 0xFF5EE08A);
+
+  /// The 1 px bright edge of glass cards.
+  static Color get glassEdge => dark ? const Color(0xFF3B423E) : Colors.white;
+
+  /// The selected item and main buttons: glossy green, dark enough for white text.
+  static const selectedGloss = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF6FD08B), Color(0xFF2F8F4E)]);
+
+  /// The glossy green as one colour (where a gradient can't be drawn, e.g. chips).
+  static const glossSolid = Color(0xFF3FA662);
+
+  /// The soft green glow under the selected gloss.
+  static List<BoxShadow> get greenGlow => [BoxShadow(color: const Color(0xFF2F8F4E).withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 4))];
+}
+
+/// A glass card: a soft sheen (brighter top left), a 1 px bright edge drawn as an outline shadow
+/// (it takes no layout room, so fixed-height tiles never overflow) and, in light, a soft green
+/// shadow. No blur. Radius 22 for tiles, 24 for big cards, 16 for bars.
+BoxDecoration glassDecoration({double radius = 22, bool shadow = true}) => BoxDecoration(
+  borderRadius: BorderRadius.circular(radius),
+  gradient: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: AppColors.dark
+        ? const [Color(0xFF2D332F), Color(0xFF282E2B), Color(0xFF252B28)]
+        : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.78), Colors.white.withValues(alpha: 0.66)],
+    stops: const [0, 0.45, 1],
+  ),
+  boxShadow: [
+    BoxShadow(color: AppColors.glassEdge, spreadRadius: 1),
+    if (shadow && !AppColors.dark) BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
+  ],
+);
+
+/// A smaller glass square inside a glass card (an icon or a picture).
+BoxDecoration glassInset({double radius = 16}) => BoxDecoration(
+  borderRadius: BorderRadius.circular(radius),
+  color: AppColors.dark ? const Color(0xFF353C38) : Colors.white.withValues(alpha: 0.85),
+  boxShadow: [BoxShadow(color: AppColors.dark ? const Color(0xFF454C48) : Colors.white, spreadRadius: 1)],
+);
+
+/// Draws a main button's background: the selected gloss with the green glow (grey when disabled).
+Widget _glossButtonBackground(BuildContext context, Set<WidgetState> states, Widget? child) {
+  final disabled = states.contains(WidgetState.disabled);
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(18),
+      gradient: disabled ? null : AppColors.selectedGloss,
+      color: disabled ? AppColors.glassTrack : null,
+      boxShadow: disabled ? null : AppColors.greenGlow,
+    ),
+    child: child,
+  );
 }
 
 const kFont = 'Manrope';
@@ -106,18 +172,22 @@ ThemeData buildTheme() {
     listTileTheme: ListTileThemeData(iconColor: AppColors.ink, textColor: AppColors.ink),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.card,
+      fillColor: AppColors.glassField,
       labelStyle: body(15, color: AppColors.muted),
       hintStyle: body(15, color: AppColors.muted, weight: FontWeight.w600),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.line, width: 1.5)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.line, width: 1.5)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.dark ? AppColors.glassEdge : AppColors.line, width: 1)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.accent, width: 2)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
+        // the glossy green with its glow (Glass theme), drawn by backgroundBuilder
+        backgroundColor: Colors.transparent,
+        disabledBackgroundColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        backgroundBuilder: _glossButtonBackground,
         minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: heading(17),
@@ -125,10 +195,10 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.card,
+        backgroundColor: AppColors.glassField,
         foregroundColor: AppColors.ink,
         minimumSize: const Size.fromHeight(52),
-        side: BorderSide(color: AppColors.line, width: 1.5),
+        side: BorderSide(color: AppColors.dark ? AppColors.glassEdge : AppColors.line, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: heading(15, weight: FontWeight.w800),
       ),
@@ -152,7 +222,21 @@ ThemeData buildTheme() {
     ),
     popupMenuTheme: PopupMenuThemeData(color: AppColors.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)), textStyle: body(15)),
     snackBarTheme: SnackBarThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)), behavior: SnackBarBehavior.floating),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.primary, linearTrackColor: AppColors.soft),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.glassGreen, linearTrackColor: AppColors.glassTrack),
+    // choices (themes, travel style, a trip's sections): glass when free, glossy green when chosen
+    chipTheme: ChipThemeData(
+      backgroundColor: AppColors.glassField,
+      selectedColor: AppColors.glossSolid,
+      secondarySelectedColor: AppColors.glossSolid,
+      checkmarkColor: Colors.white,
+      labelStyle: body(13.5, weight: FontWeight.w800),
+      secondaryLabelStyle: body(13.5, color: Colors.white, weight: FontWeight.w800),
+      side: BorderSide(color: AppColors.dark ? AppColors.glassEdge : Colors.white, width: 1),
+      shape: const StadiumBorder(),
+      selectedShadowColor: const Color(0x732F8F4E),
+      elevation: 0,
+      pressElevation: 0,
+    ),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.mintText : Colors.transparent),
