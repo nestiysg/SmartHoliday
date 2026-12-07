@@ -38,7 +38,6 @@ logo places still use the official logo.
   the official logo and the app icon stay.
 - People only ever see the character called **Nestiy**: design names (Eggi, Fairy, Green, White) only
   in code comments and asset folders.
-
 - The app's name is **My Holiday** (owner's request, Oct 2026): use it in everything people see in
   the app. Its iPhone bundle ID is **`com.nestiy.myholiday`** (owner's request, 28 Nov 2026; it was
   `com.nestiy.smartholiday`). On **Android (Google Play) the package stays `com.nestiy.smartholiday`**
