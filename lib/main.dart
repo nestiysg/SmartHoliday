@@ -31,7 +31,7 @@ Future<void> main() async {
     ),
   );
 
-  await Get.put(ThemeController(), permanent: true).init();
+  await _step('theme', Get.put(ThemeController(), permanent: true).init);
 
   final api = ApiClient();
   Get.put(api, permanent: true);
@@ -43,18 +43,18 @@ Future<void> main() async {
   // or the old one is gone) can't read older files, so those go; they can be downloaded again.
   final (vault, freshKey) = await Vault.fromKeychain();
   final store = OfflineStore(folder, vault);
-  if (freshKey) await store.wipe();
+  if (freshKey) await _step('wipe', store.wipe);
   final repo = Get.put(TripRepository(holiday: holiday, bags: bags, store: store, tempDir: getTemporaryDirectory), permanent: true);
-  await repo.init();
+  await _step('offline trips', repo.init);
 
   final auth = Get.put(AuthService(api), permanent: true);
   auth.onSignedOut = repo.wipe;
-  await auth.restore();
+  await _step('account', auth.restore);
 
   // A trip plan being made: followed here and, while the app is in the background, by the
   // phone's background download, which notifies the person when the trip is ready.
   final watcher = Get.put(PlanWatcher(holiday, BackgroundWatch(api, holiday)), permanent: true);
-  await watcher.init();
+  await _step('trip plans', watcher.init);
   auth.onSignedOut = () async {
     await repo.wipe();
     await watcher.forget();
@@ -75,6 +75,16 @@ Future<void> main() async {
   Connectivity().onConnectivityChanged.listen((r) => repo.connectionChanged(!r.contains(ConnectivityResult.none)));
 
   runApp(const MyHolidayApp());
+}
+
+/// Runs one start-up step so that it can never keep the app on its splash screen: an error or a
+/// step that hangs (Android Keystore, a slow network) is logged and the app starts anyway.
+Future<void> _step(String name, Future<void> Function() run) async {
+  try {
+    await run().timeout(const Duration(seconds: 12));
+  } catch (e) {
+    debugPrint('My Holiday start-up: $name: $e');
+  }
 }
 
 class MyHolidayApp extends StatelessWidget {

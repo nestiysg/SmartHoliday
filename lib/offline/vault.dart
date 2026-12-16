@@ -26,7 +26,17 @@ class Vault {
   /// The phone's key, made the first time. [fresh] tells the caller a new key was made, so
   /// anything kept under an old (lost) key can't be read and should be removed.
   static Future<(Vault, bool fresh)> fromKeychain({FlutterSecureStorage storage = const FlutterSecureStorage()}) async {
-    final saved = await storage.read(key: _storageKey, iOptions: _options);
+    // On Android the read can fail (e.g. after a reinstall, or when Google's backup restored the
+    // app's storage without its Keystore key): then the old key is gone, so start with a new one.
+    String? saved;
+    try {
+      saved = await storage.read(key: _storageKey, iOptions: _options).timeout(const Duration(seconds: 5));
+    } catch (_) {
+      saved = null;
+      try {
+        await storage.deleteAll(iOptions: _options);
+      } catch (_) {}
+    }
     if (saved != null) {
       try {
         final bytes = base64Decode(saved);
@@ -36,7 +46,11 @@ class Vault {
       }
     }
     final key = await _aes.newSecretKey();
-    await storage.write(key: _storageKey, value: base64Encode(await key.extractBytes()), iOptions: _options);
+    try {
+      await storage.write(key: _storageKey, value: base64Encode(await key.extractBytes()), iOptions: _options).timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // can't keep the key: offline trips work for this run and are made again next time
+    }
     return (Vault(key), true);
   }
 

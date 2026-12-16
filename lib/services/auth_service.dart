@@ -42,8 +42,8 @@ class AuthService extends GetxService {
     api.onUnauthorized = _onUnauthorized;
     String? saved, savedUser;
     try {
-      saved = await _storage.read(key: _tokenKey);
-      savedUser = await _storage.read(key: _userKey);
+      saved = await _storage.read(key: _tokenKey).timeout(const Duration(seconds: 5));
+      savedUser = await _storage.read(key: _userKey).timeout(const Duration(seconds: 5));
     } catch (_) {
       saved = null;
     }
@@ -55,10 +55,13 @@ class AuthService extends GetxService {
       } catch (_) {}
     }
     try {
-      await refresh();
+      // never hold up the app's start for long: the account is checked again later
+      await refresh().timeout(const Duration(seconds: 8));
     } on ApiException catch (e) {
       // Offline: keep the remembered account.
       if (!e.offline) await _clear();
+    } catch (_) {
+      // slow or unexpected network trouble: keep the remembered account
     }
   }
 
