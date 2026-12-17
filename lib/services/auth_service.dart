@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -96,7 +97,13 @@ class AuthService extends GetxService {
   Future<bool> signInWithGoogle() async {
     final google = await _googleClient();
     await google.signOut().catchError((_) => null); // always show the account picker
-    final account = await google.signIn();
+    GoogleSignInAccount? account;
+    try {
+      account = await google.signIn();
+    } on PlatformException catch (e) {
+      if (e.code == 'sign_in_canceled') return false;
+      throw ApiException(googleSignInError(e));
+    }
     if (account == null) return false;
     final idToken = (await account.authentication).idToken;
     if (idToken == null) throw ApiException('Google did not return a sign-in token. Please try again.');
@@ -112,6 +119,16 @@ class AuthService extends GetxService {
     final clientId = (cfg['googleClientId'] as String?) ?? '';
     if (clientId.isEmpty) throw ApiException('Google sign-in is not set up on the Nestiy website yet.');
     return _google = GoogleSignIn(scopes: const ['email', 'profile'], clientId: Platform.isIOS ? AppConfig.googleIosClientId : null, serverClientId: clientId);
+  }
+
+  /// A short message for a failed Google sign-in, never the raw PlatformException. Google's status
+  /// code (e.g. 10, "developer error": the app's signing key isn't registered for Google sign-in)
+  /// is read from the message, as release builds shorten Google's class names ("m2: 10: ").
+  static String googleSignInError(PlatformException e) {
+    final code = RegExp(r'(?:^|:\s*)(\d{1,5})\s*:').firstMatch(e.message ?? '')?.group(1);
+    final which = code != null ? ' (code $code)' : '';
+    if (e.code == 'network_error' || code == '7') return 'Google sign-in needs an internet connection. Please try again.';
+    return 'Google sign-in failed$which. Please try again, or sign in with your email.';
   }
 
   /// Returns false if the person closed the Apple sheet.
